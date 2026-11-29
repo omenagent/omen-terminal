@@ -172,9 +172,9 @@ h2{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.02em;color:va
 
 /* agent desk */
 .desk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.desk .card:nth-child(1),.desk .card:nth-child(2),.desk .card:nth-child(3){grid-column:span 2}
-.desk .card:nth-child(4),.desk .card:nth-child(5){grid-column:span 3}
-@media (max-width:980px){.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.desk .card{grid-column:span 1!important}.desk .card:nth-child(5){grid-column:1/-1!important}}
+.desk .card:nth-child(1),.desk .card:nth-child(2){grid-column:span 3}
+.desk .card:nth-child(3){grid-column:1/-1}
+@media (max-width:980px){.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.desk .card{grid-column:span 1!important}.desk .card:nth-child(3){grid-column:1/-1!important}}
 @media (max-width:640px){.desk{grid-template-columns:minmax(0,1fr)}.desk .card{grid-column:1/-1!important}}
 .mnum{font:12px var(--mono);color:var(--dim)}
 .desk h3{margin:6px 0 8px;font-size:18px;color:var(--ivory);font-weight:600;letter-spacing:-.01em}
@@ -380,7 +380,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
   <section id="desk">
     <div class="wrap">
-      <div class="sh"><div><h2>Autonomous Agent Desk</h2><p class="sub">Five Agent modules share the same live scan. Modules marked live run on real data today; the rest are in development and say so.</p></div></div>
+      <div class="sh"><div><h2>Autonomous Agent Desk</h2><p class="sub">Three Agent modules share the same live scan, and all of them run on real data.</p></div></div>
       <div class="desk">
         <div class="card">
           <span class="mnum">01</span> <span class="tag live">Live</span>
@@ -389,16 +389,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <div class="kv" id="m1"><span>Last target</span><span>—</span></div>
         </div>
         <div class="card">
-          <span class="mnum">02</span> <span class="tag dev">In development</span>
-          <h3>Guarded Execution Vaults</h3>
-          <p>Non-custodial execution gated by the forensic score. Policy preview for the current target:</p>
-          <div class="kv" id="m2"><span>Execution gate</span><span>—</span></div>
-        </div>
-        <div class="card">
-          <span class="mnum">05</span> <span class="tag dev">In development</span>
-          <h3>$OMEN Utility</h3>
-          <p>$OMEN is planned as the access and priority layer for the Agent: higher scan limits, vault policy slots and API quotas. Token parameters are not final and are not published here.</p>
-          <div class="kv"><span>Status</span><span>Design phase</span><span>Contract</span><span>Not deployed</span></div>
+          <span class="mnum">02</span> <span class="tag live">Live</span>
+          <h3>Buy/Sell Pressure</h3>
+          <p>Buys versus sells across four timeframes, from the pair's live transaction counts. Green is buying, red is selling.</p>
+          <div id="m4"><div class="radar"><span style="color:var(--dim)">—</span><span></span><span></span></div></div>
         </div>
         <div class="card">
           <span class="mnum">03</span> <span class="tag live">Live · paper</span>
@@ -411,12 +405,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           </div>
           <div class="kv" id="m3"><span>Run a scan first</span><span></span></div>
         </div>
-        <div class="card">
-          <span class="mnum">04</span> <span class="tag live">Live</span>
-          <h3>Smart Money Radar</h3>
-          <p>Order-flow imbalance across timeframes from the pair's live transaction counts. Wallet-level attribution is in development.</p>
-          <div id="m4"><div class="radar"><span style="color:var(--dim)">—</span><span></span><span></span></div></div>
-        </div>
       </div>
     </div>
   </section>
@@ -426,6 +414,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v0.9.2<small>Nov 2026</small></div><div><b>Leaner Agent Desk</b><p>Agent Desk now shows only modules that work today. Smart Money Radar is renamed Buy/Sell Pressure to match what it measures.</p></div></li>
           <li><div class="ver">v0.9.1<small>Nov 2026</small></div><div><b>Readability, speed and search</b><p>Higher-contrast secondary text, a lighter 3D library that is skipped in data-saver mode, larger buttons, a skip link and labels for keyboard and screen-reader users, plus robots.txt, sitemap, canonical URL and structured data.</p></div></li>
           <li><div class="ver">v0.9.0<small>Nov 2026</small></div><div><b>Wallet Forensics, official stablecoins, stricter ratings</b><p>Connect a wallet or paste an address: every holding is scored by the same engine, airdropped look-alikes of Stock Tokens and stablecoins are flagged, and the address is checked against GoPlus threat-intel. USDG is recognised by its exact Paxos contract and fake USDG tokens are flagged. A token whose liquidity one unlocked wallet can pull, that has under $50K of liquidity, or that has no GoPlus data, is capped at Elevated risk. A failed scan clears every panel.</p></div></li>
           <li><div class="ver">v0.8.0<small>Nov 2026</small></div><div><b>Copycat detection, locker recognition, risk labels</b><p>Ticker searches open the original token, copies are flagged, inflated liquidity is caught, and verified lockers count as locked. Verdicts now read Low, Elevated or High risk. Added About, Terms, Privacy and Risk disclosure, link previews and automatic API retries.</p></div></li>
@@ -883,7 +872,7 @@ function renderDesk(){
   $('m1').innerHTML=`<span>Last target</span><span>$${esc(p.baseToken.symbol)}</span><span>Score</span><span>${r.score}/100</span><span>Deductions</span><span>${r.d.filter(x=>typeof x[1]==='number').length}</span>`;
   const gate=r.score>=75?['Open','var(--sage)']:r.score>=45?['Reduced size','var(--amber)']:['Blocked','var(--crimson)'];
   const cap=r.score>=75?'100%':r.score>=45?'25%':'0%';
-  $('m2').innerHTML=`<span>Execution gate</span><span style="color:${gate[1]}">${gate[0]}</span><span>Max allocation</span><span>${cap} of policy</span><span>Slippage guard</span><span>${(p.liquidity?.usd||0)<5e4?'1.0%':'0.5%'}</span>`;
+  if($('m2'))$('m2').innerHTML=`<span>Execution gate</span><span style="color:${gate[1]}">${gate[0]}</span><span>Max allocation</span><span>${cap} of policy</span><span>Slippage guard</span><span>${(p.liquidity?.usd||0)<5e4?'1.0%':'0.5%'}</span>`;
   sim();
   const tf=[['5m','m5'],['1h','h1'],['6h','h6'],['24h','h24']];
   $('m4').innerHTML=tf.map(([l,k])=>{const b=p.txns?.[k]?.buys||0,s=p.txns?.[k]?.sells||0,t=b+s,bp=t?b/t*100:50;
