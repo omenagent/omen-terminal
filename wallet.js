@@ -1,4 +1,4 @@
-/* OMEN Wallet Forensics (v0.8.1)
+/* OMEN Wallet Forensics (v0.9.0)
    Read-only portfolio scan for Robinhood Chain (chain ID 4663).
    Data: Blockscout (holdings, scam reputation, activity), DexScreener (market),
          GoPlus (token security + address threat intel).
@@ -14,6 +14,7 @@ const DUST_USD = 1;      // holdings worth less than this are listed but not sco
 const GAP_MS = 1200;     // spacing between GoPlus calls (free tier allows roughly 10 calls a minute)
 const RATE_WAIT_S = 30;  // pause when GoPlus answers 4029 "too many requests"
 const RATE_RETRIES = 3;
+const MAX_LOOKALIKE = 20; // dust tokens with a Stock Token / stablecoin ticker checked for impersonation
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,13 +200,22 @@ function renderRep(addr, gp, info, counters) {
 }
 
 /* ---------- scoring one token with the page's own engine ---------- */
-function score(pair, raw, pv) {
+/* Mirrors the page's scan pipeline step for step (normalize → resolveLockers → copycatCheck →
+   inflated-liquidity check → scoreToken), so a holding gets the same verdict here as in the scanner. */
+async function score(pair, raw, pv) {
   const p = pair || {liquidity: {usd: 0}, volume: {}, priceChange: {}, txns: {m5: {}, h1: {}, h6: {}, h24: {buys: 0, sells: 0}}};
   if (typeof window.normalize !== 'function' || typeof window.scoreToken !== 'function')
     throw new Error('scoring engine not available on this page');
-  /* official Robinhood Stock Tokens are scored by the engine's issuer path even without GoPlus data */
-  if (!raw && !(pv && pv.official)) return {score: null, verdict: 'UNVERIFIED — NO SECURITY DATA', cls: 'b-caut', d: [['No security record from GoPlus', 'unscored']]};
-  return window.scoreToken(p, raw ? window.normalize(raw, p) : null, pv || null);
+  const issuer = pv && (pv.official || pv.stable);
+  /* official Stock Tokens and stablecoins are scored by the engine's issuer path even without GoPlus data */
+  if (!raw && !issuer) return {score: null, verdict: 'UNVERIFIED — NO SECURITY DATA', cls: 'b-caut', d: [['No security record from GoPlus', 'unscored']]};
+  const sec = raw ? window.normalize(raw, p) : null;
+  if (sec && typeof window.resolveLockers === 'function') { try { await window.resolveLockers(sec); } catch (e) {} }
+  const x = {};
+  if (pair && !issuer && typeof window.copycatCheck === 'function') { try { Object.assign(x, (await window.copycatCheck(pair)) || {}); } catch (e) {} }
+  const ageMs = (pv && pv.createdAt) || (pair && pair.pairCreatedAt) || null, liq = (p.liquidity && p.liquidity.usd) || 0;
+  x.inflated = !!(liq >= 25e4 && ((p.volume && p.volume.h24) || 0) < liq * 0.002 && ageMs && Date.now() - ageMs < 12096e5);
+  return window.scoreToken(p, sec, pv || null, x);
 }
 /* view a pool from its quote token's side (same as the page's asBase) */
 const flip = p => { if (typeof window.asBase === 'function') return window.asBase(p);
@@ -284,7 +294,7 @@ async function scanWallet(addr) {
     const notes = [];
     if (over > 0) notes.push(`${over} more holding${over > 1 ? 's' : ''} above $${DUST_USD} not scored here; use Full ↗ or the scanner above.`);
     if (dust.length) notes.push(`${dust.length} dust holding${dust.length > 1 ? 's' : ''} under $${DUST_USD} (often airdropped spam) listed without a score${dust.length > 15 ? ', first 15 shown' : ''}.`);
-    const extra = notes.join(' ');
+    let extra = notes.join(' ');
     $('wfCount').textContent = `${totalTokens} token${totalTokens === 1 ? '' : 's'}`;
     renderRows(extra); renderSummary();
 
@@ -296,10 +306,10 @@ async function scanWallet(addr) {
       const pvP = getProvenance(r.token.address);
       try {
         const raw = await goplusToken(r.token.address, s => setStatus(`GoPlus free-tier rate limit reached. Resuming in ${s}s (${done} of ${toScore.length})…`));
-        r.res = score(r.pair, raw, await pvP);
+        r.res = await score(r.pair, raw, await pvP);
       } catch (e) {
         const pv = await pvP;
-        r.res = pv && pv.official ? score(r.pair, null, pv)
+        r.res = pv && (pv.official || pv.stable) ? await score(r.pair, null, pv)
           : {score: null, verdict: 'UNVERIFIED — SECURITY DATA UNAVAILABLE', cls: 'b-caut', d: [['GoPlus unavailable: ' + e.message, 'unscored']]};
         agentLog(`Wallet: GoPlus unavailable for $${r.token.symbol}: ${e.message}`, 'warn');
       }
@@ -307,6 +317,34 @@ async function scanWallet(addr) {
       renderRows(extra); renderSummary();
       await sleep(GAP_MS);
     }
+    /* look-alikes: dust tokens that copy a Stock Token or stablecoin ticker are usually
+       airdropped bait. Check who deployed them (Blockscout only, no GoPlus quota used). */
+    const syms = new Set([...(window.STOCK_SYMS || []), ...(window.STABLE_SYMS || [])]);
+    const suspects = dust.filter(r => syms.has(String(r.token.symbol || '').trim().toUpperCase())).slice(0, MAX_LOOKALIKE);
+    let checked = 0;
+    for (const r of suspects) {
+      checked++; setStatus(`Checking look-alike tickers ${checked} of ${suspects.length}: $${r.token.symbol}…`);
+      const pv = await getProvenance(r.token.address);
+      if (pv && (pv.impersonation || pv.stableImpersonation)) {
+        r.dust = false; r.fake = true;
+        r.res = {score: 0, verdict: pv.stableImpersonation ? 'FAKE STABLECOIN — LOOK-ALIKE' : 'FAKE STOCK TOKEN — LOOK-ALIKE', cls: 'b-crit',
+          d: [[pv.stableImpersonation ? 'Copies a stablecoin ticker or name, not the official contract' : 'Copies a Stock Token ticker, not deployed by Robinhood StockFactory', '→ 0']]};
+        agentLog(`Wallet: $${r.token.symbol} ${short(r.token.address)} is a look-alike`, 'bad');
+      }
+      await sleep(150);
+    }
+    const fakes = dust.filter(r => r.fake);
+    if (fakes.length) {
+      rows = [...rows.filter(r => r.native), ...toScore, ...scam, ...fakes, ...dust.filter(r => !r.fake).slice(0, 15)];
+      const left = dust.length - fakes.length;
+      notes.length = 0;
+      if (over > 0) notes.push(`${over} more holding${over > 1 ? 's' : ''} above $${DUST_USD} not scored here; use Full ↗ or the scanner above.`);
+      notes.push(`${fakes.length} look-alike token${fakes.length > 1 ? 's' : ''} found among airdropped dust. Never trade or approve them.`);
+      if (left) notes.push(`${left} other dust holding${left > 1 ? 's' : ''} under $${DUST_USD} listed without a score${left > 15 ? ', first 15 shown' : ''}.`);
+      extra = notes.join(' ');
+      renderRows(extra); renderSummary();
+    }
+
     const crit = rows.filter(r => r.res && r.res.cls === 'b-crit').length;
     setStatus(crit ? `Scan complete. ${crit} holding${crit > 1 ? 's' : ''} rated critical risk.` : 'Scan complete. No critical-risk holdings found.', false);
     agentLog(`Wallet: scan complete, ${crit} critical`, crit ? 'bad' : 'ok');
@@ -339,15 +377,7 @@ function mount() {
   const sp = document.querySelector('#signModal p');
   if (sp && !sp.dataset.wf) { sp.dataset.wf = '1'; sp.textContent += ' Once connected, OMEN scans the wallet’s holdings for risky tokens and checks the address against threat-intel records.'; }
 
-  /* changelog + FAQ */
-  const cl = document.querySelector('#changelog .cl');
-  if (cl) {
-    /* insert in version order, so later entries written in index.html stay on top */
-    const vnum = t => { const m = String(t).match(/v(\d+)\.(\d+)\.(\d+)/); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; };
-    const html = `<li><div class="ver">v0.8.0<small>Nov 2026</small></div><div><b>Wallet Forensics</b><p>Connect a wallet or paste an address: every ERC-20 holding is scored by the same engine, with value-weighted portfolio safety and an address threat-intel check from GoPlus and Blockscout.</p></div></li>`;
-    const older = [...cl.children].find(li => vnum((li.querySelector('.ver') || li).textContent) < vnum('v0.8.0'));
-    older ? older.insertAdjacentHTML('beforebegin', html) : cl.insertAdjacentHTML('beforeend', html);
-  }
+  /* FAQ (the changelog entry for Wallet Forensics lives in index.html, v0.9.0) */
   const faq = $('faq');
   if (faq) faq.insertAdjacentHTML('beforeend', `<details><summary>What does connecting a wallet do?</summary><p>OMEN reads the public address only. It lists the wallet’s Robinhood Chain tokens from Blockscout, scores each one with the same engine as the scanner, and checks the address against GoPlus threat-intel. No signature, approval or transaction is ever requested.</p></details>`);
 
