@@ -84,6 +84,25 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,9,10,.92);border-botto
 .btn.primary:hover{background:#fff}
 .btn[disabled]{opacity:.5;cursor:wait}
 @media (max-width:860px){.navlinks{display:none}.kbd span{display:none}}
+/* mobile menu */
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line2);border-radius:8px;background:var(--carbon);color:var(--ivory);align-items:center;justify-content:center;padding:0;flex:none}
+.burger:hover{border-color:var(--slate)}
+.burger svg{width:20px;height:20px}
+@media (max-width:860px){.burger{display:inline-flex}header #openSignin,header .kbd{display:none}}
+.mnav{position:fixed;inset:0;z-index:45;background:var(--obsidian);display:none;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(4vw,16px) max(20px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.mnav.open{display:flex}
+.mnav-head{display:flex;align-items:center;justify-content:space-between;height:60px;flex:none}
+.mnav-close{width:44px;height:44px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--ivory);font-size:24px;line-height:1;display:grid;place-items:center;padding:0}
+.mnav-close:hover{border-color:var(--slate)}
+.mnav-links{list-style:none;margin:16px 0 0;padding:0;flex:1}
+.mnav-links a{display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--mute);font-size:22px;font-weight:500;letter-spacing:-.01em;text-decoration:none}
+.mnav-links a:hover,.mnav-links a:focus-visible{color:var(--ivory);text-decoration:none}
+.mnav-links a::after{content:"→";font:16px var(--mono);color:var(--dim)}
+.mnav-cta{display:grid;gap:10px;margin-top:28px;flex:none}
+.mnav-cta .btn{height:52px;justify-content:center;font-size:16px;width:100%}
+.mnav-addr{font:12px var(--mono);color:var(--dim);text-align:center}
+body.mnav-lock{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.mnav.open{animation:mnavIn .18s ease-out}@keyframes mnavIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}}
 
 /* hero */
 .hero{padding:clamp(56px,9vw,120px) 0 40px}
@@ -268,8 +287,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="spacer"></div>
     <button class="kbd" id="openCmd" aria-label="Open command palette"><span>Search commands</span><kbd>⌘K</kbd></button>
     <button class="btn primary" id="openSignin">Sign In</button>
+    <button class="burger" id="openMenu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mnav-head"><a class="logo" href="#top" id="mnavLogo" aria-label="OMEN home"><img src="/omen-logo.png" width="111" height="32" alt="OMEN" style="display:block"></a><button class="mnav-close" id="closeMenu" type="button" aria-label="Close menu">×</button></div>
+  <nav aria-label="Sections"><ul class="mnav-links" id="mnavLinks"></ul></nav>
+  <div class="mnav-cta"><button class="btn primary" id="mnavScan" type="button">Scan a token</button><button class="btn" id="mnavWallet" type="button">Connect wallet</button><div class="mnav-addr">Non-custodial · reads your public address only</div></div>
+</div>
 
 <main id="top">
   <section class="hero" id="scanner">
@@ -414,6 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v0.9.3<small>Nov 2026</small></div><div><b>Mobile menu</b><p>On phones the header now shows the OMEN mark and a menu button. The full-screen menu lists every section with large touch targets, plus Scan a token and Connect wallet.</p></div></li>
           <li><div class="ver">v0.9.2<small>Nov 2026</small></div><div><b>Leaner Agent Desk</b><p>Agent Desk now shows only modules that work today. Smart Money Radar is renamed Buy/Sell Pressure to match what it measures.</p></div></li>
           <li><div class="ver">v0.9.1<small>Nov 2026</small></div><div><b>Readability, speed and search</b><p>Higher-contrast secondary text, a lighter 3D library that is skipped in data-saver mode, larger buttons, a skip link and labels for keyboard and screen-reader users, plus robots.txt, sitemap, canonical URL and structured data.</p></div></li>
           <li><div class="ver">v0.9.0<small>Nov 2026</small></div><div><b>Wallet Forensics, official stablecoins, stricter ratings</b><p>Connect a wallet or paste an address: every holding is scored by the same engine, airdropped look-alikes of Stock Tokens and stablecoins are flagged, and the address is checked against GoPlus threat-intel. USDG is recognised by its exact Paxos contract and fake USDG tokens are flagged. A token whose liquidity one unlocked wallet can pull, that has under $50K of liquidity, or that has no GoPlus data, is capped at Elevated risk. A failed scan clears every panel.</p></div></li>
@@ -1112,6 +1138,30 @@ let qp='';try{qp=(new URLSearchParams(location.search).get('q')||'').trim()}catc
 const first=qp||(isAddr(location.hash.slice(1))?location.hash.slice(1):'');routeLegal();renderMine();
 if(first){$('caInput').value=first;scan(first).then(ticker)}else ticker();
 setInterval(ticker,60000);
+}
+</script>
+<script>
+/* ---------- mobile menu ---------- */
+{
+const $m=id=>document.getElementById(id);
+const menu=$m('mnav'),btn=$m('openMenu');let lastFocus=null;
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const build=()=>{const ul=$m('mnavLinks');ul.innerHTML='';document.querySelectorAll('.navlinks a').forEach(a=>{const li=document.createElement('li');const x=document.createElement('a');x.href=a.getAttribute('href');x.textContent=a.textContent;li.appendChild(x);ul.appendChild(li)})};
+const connected=()=>{const t=(($m('openSignin')||{}).textContent||'').trim();return /^0x/i.test(t)?t:''};
+const sync=()=>{const c=connected();$m('mnavWallet').textContent=c?'Wallet connected · '+c:'Connect wallet'};
+const open=()=>{build();sync();lastFocus=document.activeElement;menu.classList.add('open');document.body.classList.add('mnav-lock');btn.setAttribute('aria-expanded','true');setTimeout(()=>$m('closeMenu').focus(),0)};
+const close=(restore=true)=>{if(!menu.classList.contains('open'))return;menu.classList.remove('open');document.body.classList.remove('mnav-lock');btn.setAttribute('aria-expanded','false');if(restore&&lastFocus&&lastFocus.focus)lastFocus.focus()};
+btn.addEventListener('click',open);
+$m('closeMenu').addEventListener('click',()=>close());
+$m('mnavLinks').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();close(false);const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:smooth()})});
+$m('mnavLogo').addEventListener('click',e=>{e.preventDefault();close(false);scrollTo({top:0,behavior:smooth()})});
+$m('mnavScan').addEventListener('click',()=>{close(false);const sc=$m('scanner');if(sc)sc.scrollIntoView({behavior:smooth()});setTimeout(()=>{const i=$m('caInput');if(i)i.focus({preventScroll:true})},350)});
+$m('mnavWallet').addEventListener('click',()=>{close(false);const w=$m('wallet');if(connected()&&w){w.scrollIntoView({behavior:smooth()})}else{const b=$m('openSignin');if(b)b.click()}});
+document.addEventListener('keydown',e=>{if(!menu.classList.contains('open'))return;
+  if(e.key==='Escape'){close();return}
+  if(e.key==='Tab'){const f=[...menu.querySelectorAll('a,button')].filter(x=>x.offsetParent);const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}}});
+matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)close(false)});
 }
 </script>
 <script src="/wallet.js" defer></script>
