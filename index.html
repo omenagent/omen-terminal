@@ -1055,9 +1055,9 @@ const routeLegal=()=>{const h=location.hash.slice(1);if(LEGAL[h])openLegal(h)};a
 $('scanForm').addEventListener('submit',e=>{e.preventDefault();scan($('caInput').value)});
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('caInput').value=b.dataset.ca;scan(b.dataset.ca)});
 log('OMEN Agent online. Sources: DexScreener, GoPlus Security.','inf');
-const first=isAddr(location.hash.slice(1))?location.hash.slice(1):QUICK[0].ca;routeLegal();
-$('caInput').value=first;renderMine();
-scan(first).then(ticker);
+let qp='';try{qp=(new URLSearchParams(location.search).get('q')||'').trim()}catch(e){}
+const first=qp||(isAddr(location.hash.slice(1))?location.hash.slice(1):'');routeLegal();renderMine();
+if(first){$('caInput').value=first;scan(first).then(ticker)}else ticker();
 setInterval(ticker,60000);
 }
 </script>
