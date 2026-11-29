@@ -439,6 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v0.9.4<small>Nov 2026</small></div><div><b>LP lock expiry</b><p>Unlock dates are now read on-chain: LaunchLocker positions show as permanent and UNCX v3 locks show their unlock date. A lock ending within 30 days costs 15 points, within 7 days the rating is capped at Elevated, and an expired lock no longer counts as locked.</p></div></li>
           <li><div class="ver">v0.9.3<small>Nov 2026</small></div><div><b>Mobile menu</b><p>On phones the header now shows the OMEN mark and a menu button. The full-screen menu lists every section with large touch targets, plus Scan a token and Connect wallet.</p></div></li>
           <li><div class="ver">v0.9.2<small>Nov 2026</small></div><div><b>Leaner Agent Desk</b><p>Agent Desk now shows only modules that work today. Smart Money Radar is renamed Buy/Sell Pressure to match what it measures.</p></div></li>
           <li><div class="ver">v0.9.1<small>Nov 2026</small></div><div><b>Readability, speed and search</b><p>Higher-contrast secondary text, a lighter 3D library that is skipped in data-saver mode, larger buttons, a skip link and labels for keyboard and screen-reader users, plus robots.txt, sitemap, canonical URL and structured data.</p></div></li>
@@ -466,7 +467,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <details><summary>How does OMEN treat stablecoins?</summary><p>Official stablecoins are recognised by exact contract address, never by ticker. On Robinhood Chain that is USDG (Global Dollar, issued by Paxos) at <code>0x5fc5…d168</code>. Its upgradeable proxy, pause and compliance controls are issuer controls, so they are not scored as rug signals. Any other token that uses a stablecoin ticker or name is flagged as a fake (−40).</p></details>
         <details><summary>Can GoPlus be wrong on Robinhood Chain?</summary><p>Yes. Tokens from the Uniswap UERC20 v2.0.0 factory were reported as wrongly flagged as honeypots with a hidden owner. OMEN recognises that factory; if those flags appear it marks them as disputed and only clears the honeypot flag when the token has real sells in the last 24 hours. Recent samples come back clean. Some fields can also come back empty and show N/A, so treat the score as a first filter and check the explorer.</p></details>
         <details><summary>How does OMEN spot copycat tokens?</summary><p>Anyone can deploy a token with the same ticker. OMEN groups every Robinhood Chain token that shares a ticker and treats the one with a verified profile, the most pools and the longest history as the original. Ticker searches always open the original. Scanning a copy by address shows a copycat warning with a link to the original and costs 35 points. Huge liquidity with almost no trading on a young token is flagged too, because it is a common way to fake depth.</p></details>
-        <details><summary>How is locked liquidity detected?</summary><p>OMEN reads who owns each LP position. If the owner is a verified locker or vesting contract on the explorer (for example UNCX or LaunchLocker), or a burn address, that share counts as locked. Lock expiry dates are not read yet, so check the locker for the unlock date.</p></details>
+        <details><summary>How is locked liquidity detected?</summary><p>OMEN reads who owns each LP position. If the owner is a verified locker or vesting contract on the explorer (for example UNCX or LaunchLocker), or a burn address, that share counts as locked. OMEN reads the unlock date where it can: LaunchLocker positions are permanent because the contract has no withdraw function, and UNCX v3 unlock dates come from the locker's on-chain events. A lock that ends within 30 days costs 15 points, and an expired lock no longer counts as locked. Other lockers show "unlock date unknown".</p></details>
         <details><summary>Does top-10 concentration include LP and burn wallets?</summary><p>No. DEX pools (including the Uniswap v4 PoolManager) and burn addresses are removed first, and their shares are shown separately, so the bar measures real wallets only.</p></details>
         <details><summary>Does Sign In take custody of anything?</summary><p>No. It asks your wallet for its public address only. OMEN never requests a seed phrase, private key or transaction signature.</p></details>
       </div>
@@ -654,7 +655,7 @@ async function scan(q){
     const pvJob=provenance(ca).then(x=>{pv=x;log(pv.stable?'Blockscout: official '+pv.stable.sym+' stablecoin contract ('+pv.stable.issuer+')':pv.official?'Blockscout: deployed by Robinhood StockFactory (official Stock Token)':'Blockscout: deployer '+short(pv.creator)+(pv.deployed!=null?`, ${pv.deployed}${pv.deployedPartial?'+':''} contracts deployed`:''),(pv.official||pv.stable)?'ok':'')}).catch(e=>{pvErr=e.message;log('Blockscout: '+e.message,'warn')});
     const xJob=copycatCheck(pair).catch(()=>null);
     try{sec=await goplus(chain,ca,pair)}catch(e){secErr=e.message;log('GoPlus: '+e.message,'bad')}
-    if(sec)await resolveLockers(sec);
+    if(sec)await resolveLockers(sec,pair);
     await pvJob;const x=(await xJob)||{};
     if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='robinhood'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
       pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'contract':isFinite(firstPair)?'first pool':'';
@@ -737,7 +738,7 @@ function normalize(t,pair){
   const burned=all.filter(h=>h.kind==='burn').reduce((s,h)=>s+h.pct,0);
   const inPools=all.filter(h=>h.kind==='pool').reduce((s,h)=>s+h.pct,0);
   /* liquidity: share of LP that is locked or burned, and the largest unlocked LP holder */
-  const lp=(t.lp_holders||[]).map(h=>({addr:h.address||'',pct:(+h.percent||0)*100,locked:h.is_locked==1||BURN.has((h.address||'').toLowerCase()),contract:h.is_contract==1,tag:(h.tag||'').trim()}));
+  const lp=(t.lp_holders||[]).map(h=>({addr:h.address||'',pct:(+h.percent||0)*100,locked:h.is_locked==1||BURN.has((h.address||'').toLowerCase()),contract:h.is_contract==1,tag:(h.tag||'').trim(),unlock:lockEnd(h)}));
   const lpSecured=lp.length?Math.min(100,lp.filter(h=>h.locked).reduce((s,h)=>s+h.pct,0)):null;
   const lpTop=lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
   const owner={};OWNER_FLAGS.forEach(([k])=>{owner[k]=flag(t[k])});
@@ -793,6 +794,8 @@ function scoreToken(pair,s,pv,x={}){
       if(s.lpTop&&s.lpTop.pct>50){d.push([`One wallet controls ${s.lpTop.pct.toFixed(0)}% of LP (not locked)`,-25]);cap='one unlocked wallet can pull the liquidity'}
       else d.push([`Only ${s.lpSecured.toFixed(0)}% of LP locked or burned`,-10]);
     }
+    if(s.lockSoon)d.push([`LP lock on ${s.lockSoon.pct.toFixed(0)}% expires in ${s.lockSoon.days} day${s.lockSoon.days===1?'':'s'}`,-15]);
+    if(s.lockSoon&&s.lockSoon.days<=7)cap='the LP lock ends within a week';
     if(s.top10!=null&&s.top10>50)d.push([`Top-10 wallets hold ${s.top10.toFixed(1)}%`,-20]);
   }
   if(liq<1e4)d.push([`Liquidity ${usd(liq)} < $10K`,-35]);else if(liq<5e4)d.push([`Liquidity ${usd(liq)} < $50K`,-20]);
@@ -853,7 +856,7 @@ function renderSecurity(chain,s,err){
   const taxState=t=>t==null?['na','N/A']:t>15?['fail',t.toFixed(2)+'%']:t>5?['warn',t.toFixed(2)+'%']:['pass',t.toFixed(2)+'%'];
   const off=!!(current?.pv?.official||current?.pv?.stable);const issuer=r=>off&&r[0]==='fail'?['na','Issuer control']:r;
   const hp=s.honeypot===true&&(s.factory||off)?['warn','Disputed']:b(s.honeypot,false,'Detected','Clear');
-  const lpState=s.lpSecured==null?['na','N/A']:s.lpSecured>=90?['pass',s.lpSecured.toFixed(0)+'% secured']:s.lpTop&&s.lpTop.pct>50?['fail',s.lpTop.pct.toFixed(0)+'% one wallet']:['warn',s.lpSecured.toFixed(0)+'% secured'];
+  const lpState=s.lpSecured==null?['na','N/A']:s.lpSecured>=90?(s.lockSoon?['warn',s.lpSecured.toFixed(0)+'% · unlocks in '+s.lockSoon.days+'d']:['pass',s.lpSecured.toFixed(0)+'% secured']):s.lpTop&&s.lpTop.pct>50?['fail',s.lpTop.pct.toFixed(0)+'% one wallet']:['warn',s.lpSecured.toFixed(0)+'% secured'];
   const rows=[
     ['Honeypot simulation',...hp],
     ['Liquidity locked / burned',...lpState],
@@ -870,8 +873,8 @@ function renderSecurity(chain,s,err){
   if(s.hpNote)log(s.hpNote,'warn');
   /* liquidity ownership detail */
   $('lpBox').innerHTML=s.lp.length?`<div class="ct" style="margin:14px 0 8px"><span>Who controls the liquidity</span><span class="mono">${s.lpSecured.toFixed(0)}% locked/burned</span></div>`+
-    `<ul class="holders">${s.lp.slice(0,4).map((h,i)=>`<li><span style="color:var(--dim)">${i+1}</span><span class="a"><a href="${EXPLORER}/address/${esc(h.addr)}" target="_blank" rel="noopener" title="${esc(h.addr)}">${esc(short(h.addr))}</a> <span style="color:${h.locked?'var(--sage)':'var(--dim)'}">${esc(h.locked?(h.locker?'locked · '+h.locker:'locked'):h.contract?(h.label||'contract'):'wallet')}</span></span><span class="p">${h.pct.toFixed(1)}%</span></li>`).join('')}</ul>`+
-    `<p class="fine">On Uniswap v3/v4 the LP is an NFT position. OMEN counts it as locked when it sits in a verified locker or vesting contract, or at a burn address. Lock expiry dates are not checked yet.</p>`
+    `<ul class="holders">${s.lp.slice(0,4).map((h,i)=>`<li><span style="color:var(--dim)">${i+1}</span><span class="a"><a href="${EXPLORER}/address/${esc(h.addr)}" target="_blank" rel="noopener" title="${esc(h.addr)}">${esc(short(h.addr))}</a> <span style="color:${h.locked?'var(--sage)':'var(--dim)'}">${esc(h.locked?(h.locker?'locked · '+h.locker:'locked')+lockTxt(h):h.contract?(h.label||'contract'):'wallet')}</span></span><span class="p">${h.pct.toFixed(1)}%</span></li>`).join('')}</ul>`+
+    `<p class="fine">On Uniswap v3/v4 the LP is an NFT position. OMEN counts it as locked when it sits in a verified locker or vesting contract, or at a burn address. Unlock dates are read on-chain for LaunchLocker (permanent: it has no withdraw function) and UNCX v3 locks; a lock that ends within 30 days costs 15 points.</p>`
     :'<p class="fine">No LP ownership data returned for this token.</p>';
   log(s.lp.length?`Liquidity: ${s.lpSecured.toFixed(0)}% locked/burned${s.lpTop?`, largest unlocked LP holder ${s.lpTop.pct.toFixed(0)}%`:''}`:'Liquidity: no LP ownership data',s.lpTop&&s.lpTop.pct>50&&s.lpSecured<90?'bad':'');
   /* holders, excluding pools and burn */
@@ -1007,13 +1010,45 @@ async function copycatCheck(pair){
 }
 /* LP held by a verified locker / vesting contract counts as locked */
 const LOCKER_RE=/lock|vest|timelock|escrow/i;
-async function resolveLockers(s){
+const LAUNCH_LOCKER='0x7f03effbd7ceb22a3f80dd468f67ef27826acd85',UNCX_V3='0xf28704c691290547924e2129d407da36bda8ce0f';
+/* lock expiry: GoPlus locked_detail, LaunchLocker (no withdraw function = permanent), UNCX v3 locks from on-chain events */
+function lockEnd(h){const t=(h.locked_detail||[]).map(d=>{const v=d.end_time,n=+v;return n?(n>1e12?n:n*1e3):Date.parse(v)}).filter(x=>x>0);return t.length?Math.min(...t):null}
+let uncxMemo=null;
+async function uncxLocks(){
+  if(uncxMemo&&Date.now()-uncxMemo.t<6e5)return uncxMemo.m;
+  const ev=[];let q='';
+  for(let i=0;i<20;i++){const r=await getJSON(`${BS}/addresses/${UNCX_V3}/logs${q}`,'Blockscout',6e5);ev.push(...(r.items||[]));if(!r.next_page_params)break;q='?'+new URLSearchParams(r.next_page_params)}
+  ev.sort((a,b)=>(a.block_number-b.block_number)||(a.index-b.index));
+  const m={};
+  for(const l of ev){const dc=l.decoded;if(!dc)continue;const nm=dc.method_call.split('(')[0],p={};dc.parameters.forEach(x=>p[x.name]=x.value);
+    if(nm==='onLock')m[p.lock_id]={pool:String(p.poolAddress||'').toLowerCase(),unlock:String(p.unlockDate),open:true};
+    else if(nm==='onRelock'&&m[p.lockId])m[p.lockId].unlock=String(p.unlockDate);
+    else if(nm==='onWithdraw'&&m[p.lock_id])m[p.lock_id].open=false}
+  uncxMemo={t:Date.now(),m};return m;
+}
+const secMs=v=>v.length>12?Infinity:(+v)*1e3;
+async function lockExpiry(s,pair){
+  const pool=(pair?.pairAddress||'').toLowerCase(),now=Date.now();
+  for(const h of s.lp){const a=h.addr.toLowerCase();if(!h.locked||BURN.has(a))continue;
+    if(a===LAUNCH_LOCKER){h.unlock=Infinity;continue}
+    if(a===UNCX_V3&&pool){try{const ls=Object.values(await uncxLocks()).filter(l=>l.open&&l.pool===pool);if(ls.length)h.unlock=Math.min(...ls.map(l=>secMs(l.unlock)))}catch(e){}}
+  }
+  s.lp.forEach(h=>{if(h.locked&&h.unlock&&h.unlock!==Infinity&&h.unlock<=now){h.locked=false;h.label='lock expired';log(`Liquidity: lock on ${h.pct.toFixed(0)}% of LP has expired`,'bad')}});
+  s.lpSecured=Math.min(100,s.lp.filter(h=>h.locked).reduce((t,h)=>t+h.pct,0));
+  s.lpTop=s.lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
+  const soon=s.lp.filter(h=>h.locked&&h.pct>=10&&h.unlock&&h.unlock!==Infinity&&h.unlock-now<30*864e5).sort((a,b)=>a.unlock-b.unlock)[0];
+  s.lockSoon=soon?{pct:soon.pct,days:Math.max(1,Math.ceil((soon.unlock-now)/864e5))}:null;
+  s.lp.filter(h=>h.locked&&h.unlock).forEach(h=>log(`Liquidity: ${h.pct.toFixed(0)}% lock ${h.unlock===Infinity?'is permanent':'unlocks '+new Date(h.unlock).toISOString().slice(0,10)}`,h.unlock===Infinity||h.unlock-now>=30*864e5?'ok':'bad'));
+}
+function lockTxt(h){if(BURN.has((h.addr||'').toLowerCase()))return '';if(h.unlock===Infinity)return ' · permanent';if(h.unlock)return ' · until '+new Date(h.unlock).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});return h.locker?' · unlock date unknown':''}
+async function resolveLockers(s,pair){
   if(!s||!s.lp.length)return;
   const top=s.lp.filter(h=>!h.locked&&h.contract&&h.pct>=1).sort((a,b)=>b.pct-a.pct).slice(0,4);
   await Promise.all(top.map(h=>getJSON(`${BS}/addresses/${h.addr}`,'Blockscout',6e5).then(a=>{const n=a.name||'';
     if(a.is_verified&&LOCKER_RE.test(n)){h.locked=true;h.locker=n;log(`Liquidity: ${h.pct.toFixed(0)}% of LP held by verified locker ${n}`,'ok')}else if(n)h.label=n}).catch(()=>{})));
   s.lpSecured=Math.min(100,s.lp.filter(h=>h.locked).reduce((t,h)=>t+h.pct,0));
   s.lpTop=s.lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
+  await lockExpiry(s,pair);
 }
 /* ---------- provenance: official stock tokens, token age, deployer history (Blockscout) ---------- */
 const BS='https://robinhoodchain.blockscout.com/api/v2';
@@ -1120,7 +1155,7 @@ privacy:`<h3 id="legalTitle">Privacy</h3><p class="fine">Last updated 28 Novembe
 risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 28 November 2026</p>
 <p>Crypto assets are highly volatile and you can lose everything you put in.</p>
 <p><b>A score is not a guarantee.</b> "Low risk" means OMEN found no major warning signs in the data it can read. Developers can still remove liquidity when a lock expires, upgrade a contract, change permissions or abandon a project. Prices can fall to zero regardless of the score.</p>
-<p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Lock expiry dates and off-chain promises are not checked.</p>
+<p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Unlock dates are only read for LaunchLocker and UNCX v3 locks, and off-chain promises are not checked.</p>
 <p><b>Copycats and phishing.</b> Always confirm the contract address from the project's official links, and never share your seed phrase or private key with anyone, including anyone claiming to be OMEN.</p>
 <p>Do your own research and only risk what you can afford to lose.</p>`};
 function openLegal(k){$('legalBody').innerHTML=LEGAL[k];openM('legalModal')}
