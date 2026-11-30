@@ -282,7 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <img src="/omen-logo.png" width="111" height="32" alt="OMEN" style="display:block">
     </a>
     <nav class="navlinks" aria-label="Sections">
-      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
+      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
     </nav>
     <div class="spacer"></div>
     <button class="kbd" id="openCmd" aria-label="Open command palette"><span>Search commands</span><kbd>⌘K</kbd></button>
@@ -434,11 +434,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
   </section>
 
+  <section id="trade">
+    <div class="wrap">
+      <div class="sh"><div><h2>Trade Desk</h2><p class="sub">Buy and sell the token you just scanned with your own wallet, through Uniswap v4 on Elysium. Set a stop loss and a take profit and OMEN watches the price live while this tab is open.</p></div></div>
+      <div class="card" id="tradeDesk"><p style="color:var(--mute);margin:0">Loading Trade Desk…</p></div>
+      <p class="fine">Non-custodial: OMEN never holds your funds or keys, and every trade needs your own signature in your wallet. New tokens are very risky; only trade what you can afford to lose. Not financial advice.</p>
+    </div>
+  </section>
+
   <section>
     <div class="wrap two">
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v1.2.0<small>Nov 2026</small></div><div><b>Trade Desk</b><p>Buy and sell the scanned token from your own wallet through Uniswap v4 on Elysium, with live quotes, slippage control and a dry-run before every signature. A stop loss and take profit watcher tracks your position live while the tab is open and asks your wallet to confirm the exit when a level is hit. Top up HYPE through the official Kinetiq bridge.</p></div></li>
           <li><div class="ver">v1.1.0<small>Nov 2026</small></div><div><b>ElyScan simulation and Montra launch data</b><p>Every scan now also runs ElyScan, which simulates a real buy, sell and transfer without sending anything and reads the Montra launch on-chain: the real trading fee, the anti-snipe buy fee, graduation progress and the creator wallet with its holdings and launch count. The lower of the two scores is shown, and a sell that fails counts as a honeypot. RPC calls fall back to a second Elysium RPC when the first one rate-limits.</p></div></li>
           <li><div class="ver">v1.0.0<small>Nov 2026</small></div><div><b>Elysium only</b><p>OMEN now scans Elysium, Kinetiq's L2 on Hyperliquid (chain ID 99901), and nothing else. GoPlus does not cover Elysium, so contract checks are read directly over the Elysium RPC: Montra template detection, owner, proxy, mint, pause, blacklist and fee functions, and the Uniswap v4 pool fee. Holders and Kinetiq transfer scans come from the Elysium explorer. Wallet Forensics is paused until Elysium has a holdings API.</p></div></li>
           <li><div class="ver">v0.9.4<small>Nov 2026</small></div><div><b>LP lock expiry</b><p>Unlock dates are now read on-chain: LaunchLocker positions show as permanent and UNCX v3 locks show their unlock date. A lock ending within 30 days costs 15 points, within 7 days the rating is capped at Elevated, and an expired lock no longer counts as locked.</p></div></li>
@@ -469,7 +478,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <details><summary>Why scan by address instead of ticker?</summary><p>Anyone can deploy a token with the same name. A copycat can show more liquidity than the original, and ticker search picks the deepest pool, so it can land on the fake. When several tokens share a ticker the Agent warns you; always confirm the contract address from the project's official links.</p></details>
         <details><summary>How does OMEN spot copycat tokens?</summary><p>Anyone can deploy a token with the same ticker. OMEN groups every Elysium token that shares a ticker and treats the one with a verified profile, the most pools and the longest history as the original. Ticker searches always open the original. Scanning a copy by address shows a copycat warning with a link to the original and costs 35 points. Huge liquidity with almost no trading on a young token is flagged too, because it is a common way to fake depth.</p></details>
         <details><summary>Does top-10 concentration include pools and burn wallets?</summary><p>No. The Uniswap v4 PoolManager, every DEX pool of the token and burn addresses are left out, so the figure shows what real wallets hold. Multisigs and team contracts are counted, because they can sell.</p></details>
-        <details><summary>Does Sign In take custody of anything?</summary><p>No. It asks your wallet for its public address only. OMEN never requests a seed phrase, private key or transaction signature.</p></details>
+        <details><summary>Can I trade on OMEN?</summary><p>Yes, in the Trade Desk under every scan. OMEN routes the trade through the official Uniswap v4 contracts on Elysium (Universal Router <code>0xA13f…4b45</code>, Quoter, Permit2) for tokens that have a pool against native HYPE, which includes every Montra launch. Each trade is dry-run first and then signed in your own wallet. For a sell, your wallet approves exactly the amount you sell, valid for 30 minutes. Top up HYPE through the official Kinetiq bridge at <a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">elysium.kinetiq.xyz/bridge</a>.</p></details>
+        <details><summary>How do stop loss and take profit work?</summary><p>After you buy, or after you mark tokens you already hold as a position, OMEN quotes the value of the whole position every 4 seconds. When the loss reaches your stop loss or the gain reaches your take profit, OMEN builds the sell, beeps and notifies you, and your wallet asks you to confirm it. The watcher lives in your browser tab: if the tab or computer is closed, nothing is sold. OMEN can never sell without your signature.</p></details>
+        <details><summary>Does Sign In take custody of anything?</summary><p>No. Sign In only reads your public wallet address. OMEN never holds funds and never asks for a seed phrase or private key; the only transactions it asks you to sign are trades and approvals you start yourself in the Trade Desk.</p></details>
       </div>
     </div>
   </section>
@@ -478,7 +489,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" style="display:grid;gap:14px">
         <h2 style="font-size:24px">About OMEN</h2>
         <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source security scanner for tokens on Elysium, Kinetiq's L2 on Hyperliquid, with dedicated checks for Montra launches. It reads public data from DexScreener, the Elysium RPC and the Kinetiq Elysium explorer, and turns it into one transparent risk score. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
-        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Kinetiq, Hyperliquid, Montra, DexScreener or any token it scans. It never holds funds, never asks for a seed phrase or private key, and never asks you to sign a transaction.</p>
+        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Kinetiq, Hyperliquid, Montra, DexScreener or any token it scans. It never holds funds and never asks for a seed phrase or private key. The only transactions it asks you to sign are trades you start yourself in the Trade Desk.</p>
         <div class="kv" style="max-width:640px"><span>Source code</span><span><a href="https://github.com/omenagent/omen-terminal" target="_blank" rel="noopener">github.com/omenagent/omen-terminal</a></span><span>Report a bug or a wrong score</span><span><a href="https://github.com/omenagent/omen-terminal/issues" target="_blank" rel="noopener">GitHub Issues</a></span><span>Network</span><span>Elysium · chain ID 99901 · HYPE gas</span></div>
         <p class="fine" style="margin:0">Only trust links published here and in the GitHub repository. Anyone else claiming to be OMEN, or asking for your wallet keys, is not us.</p>
       </div>
@@ -665,13 +676,13 @@ async function scan(q){
     current={pair,sec,res,chain,ca,pv,x,rep,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
     if(pv&&!$('tokIcon').dataset.logo)setIcon($('tokIcon'),logoList(pair,pv),pair.baseToken.symbol,ca);
     $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No logo on DexScreener':'';
-    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
+    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:current}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
     $('scanTime').textContent='Scanned '+now()+' · '+(CHAIN_NAME[chain]||chain);
     log(`Verdict: ${res.verdict} (${res.score}/100)`,res.cls==='b-safe'?'ok':res.cls==='b-caut'?'warn':'bad');
     status(warn?'⚠ '+warn:secErr?'Market data loaded. Security data unavailable: '+secErr:'Scan complete.',!!(warn||secErr));
   }catch(e){status(e.message,true);log('Scan failed: '+e.message,'bad');
     /* never leave the previous token's verdict on screen after a failed scan */
-    current=null;try{history.replaceState(null,'',location.pathname)}catch(_){}
+    current=null;try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:null}))}catch(_){}try{history.replaceState(null,'',location.pathname)}catch(_){}
     if($('shareBar'))$('shareBar').style.visibility='hidden';
     ['sPrice','sChg','sLiq','sVol','sFdv','sHold','txTotal','topPct','pairLbl','scanTime'].forEach(id=>{const el=$(id);if(el)el.textContent='—'});if($('sChg'))$('sChg').className='';
     if($('buyBar'))$('buyBar').style.width='50%';if($('buys'))$('buys').textContent='Buys —';if($('sells'))$('sells').textContent='Sells —';
@@ -911,6 +922,7 @@ const cmds=[
   {l:'Go to scanner',h:'nav',run:()=>{go('#scanner');setTimeout(()=>$('caInput').focus(),300)}},
   {l:'Go to forensic verdict',h:'nav',run:()=>go('#dashboard')},
   {l:'Go to Agent Desk',h:'nav',run:()=>go('#desk')},
+  {l:'Go to Trade Desk',h:'nav',run:()=>go('#trade')},
   {l:'Go to changelog',h:'nav',run:()=>go('#changelog')},
   {l:'Go to FAQ',h:'nav',run:()=>go('#faq')},
   {l:'Toggle live chart',h:'view',run:()=>$('chartToggle').click()},
@@ -1179,13 +1191,13 @@ terms:`<h3 id="legalTitle">Terms of Use</h3><p class="fine">Last updated 30 Nove
 <p>OMEN is a free tool that summarises public blockchain and market data. By using it you agree to these terms.</p>
 <p><b>Information only.</b> Scores, labels and every other output are automated estimates. They are not financial, investment, legal or tax advice and are not a recommendation to buy, sell or hold any asset.</p>
 <p><b>No warranty.</b> OMEN is provided as is. Data comes from third parties (DexScreener, the Elysium RPC, the Kinetiq Elysium explorer) and can be wrong, delayed, incomplete or unavailable. OMEN may miss risks or flag safe tokens.</p>
-<p><b>No custody.</b> OMEN never holds funds, never asks for seed phrases or private keys, and never asks you to sign transactions. You are solely responsible for your wallet and your decisions.</p>
+<p><b>No custody.</b> OMEN never holds funds and never asks for seed phrases or private keys. It only asks you to sign trades you start yourself in the Trade Desk. Trades go from your wallet to Uniswap v4 contracts on Elysium and OMEN cannot stop, change or reverse them. You are solely responsible for your wallet and your decisions.</p>
 <p><b>Limitation of liability.</b> To the fullest extent permitted by law, the OMEN team is not liable for any loss arising from use of, or reliance on, the site.</p>
 <p><b>Fair use.</b> Do not attack, overload or misrepresent the service, and do not present OMEN results as a guarantee or endorsement.</p>
 <p><b>Changes.</b> These terms and the site may change at any time. Continued use means you accept the current version.</p>`,
 privacy:`<h3 id="legalTitle">Privacy</h3><p class="fine">Last updated 30 November 2026</p>
 <p><b>No account, no OMEN database.</b> OMEN has no server of its own. It sets no cookies and runs no analytics or advertising trackers.</p>
-<p><b>On your device.</b> Your watchlist and recent scans are stored in your browser's local storage and never leave your device. Clearing site data removes them.</p>
+<p><b>On your device.</b> Your watchlist, recent scans and Trade Desk positions (entry cost, size, stop loss and take profit) are stored in your browser's local storage and never leave your device. Clearing site data removes them.</p>
 <p><b>Wallet Sign In.</b> Sign In only reads your public wallet address so the watchlist can be kept per wallet. It stays in your browser and is not sent anywhere by OMEN.</p>
 <p><b>Third parties your browser contacts.</b> To work, your browser connects directly to DexScreener (market data, charts, logos), the public Elysium RPC at rpc.elysium.kinetiq.xyz (contract data), Google Fonts (fonts) and jsDelivr (3D library). Holder lists and Kinetiq transfer scans are requested through this site's own address on Netlify, which forwards them to the Kinetiq Elysium explorer. These services receive your IP address and the token addresses you scan, under their own privacy policies. Netlify may keep standard server logs.</p>`,
 risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 30 November 2026</p>
@@ -1193,6 +1205,7 @@ risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 30 No
 <p><b>A score is not a guarantee.</b> "Low risk" means OMEN found no major warning signs in the data it can read. Developers can still remove liquidity when a lock expires, upgrade a contract, change permissions or abandon a project. Prices can fall to zero regardless of the score.</p>
 <p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Locked liquidity can only be confirmed for Montra launches, function checks only find standard names, and off-chain promises are not checked.</p>
 <p><b>Copycats and phishing.</b> Always confirm the contract address from the project's official links, and never share your seed phrase or private key with anyone, including anyone claiming to be OMEN.</p>
+<p><b>Trading, stop loss and take profit.</b> The stop loss and take profit only run while OMEN is open in your browser, and each exit still needs your confirmation in the wallet. Prices can move past your level before the sell lands, and slippage, the Montra trading fee and gas reduce what you receive.</p>
 <p>Do your own research and only risk what you can afford to lose.</p>`};
 function openLegal(k){$('legalBody').innerHTML=LEGAL[k];openM('legalModal')}
 $('closeLegal').onclick=()=>{closeM('legalModal');try{history.replaceState(null,'',current?'#'+current.ca:location.pathname)}catch(e){}};
@@ -1234,5 +1247,6 @@ matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)close
 }
 </script>
 <script src="/elysium.js" defer></script>
+<script src="/trade.js" defer></script>
 </body>
 </html>
