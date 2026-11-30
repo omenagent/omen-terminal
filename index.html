@@ -662,8 +662,9 @@ async function scan(q){
     let pv=null,pvErr=null;
     const pvJob=provenance(ca).then(x=>{pv=x;log(pv.montra?'Elysium RPC: Montra launchpad token (EIP-1167 clone of the Montra template)':pv.clone?'Elysium RPC: minimal clone of '+short(pv.impl):pv.proxyImpl?'Elysium RPC: upgradeable proxy, logic at '+short(pv.proxyImpl):'Elysium RPC: custom contract, '+pv.size+' bytes',pv.montra?'ok':'')}).catch(e=>{pvErr=e.message;log('Elysium RPC: '+e.message,'warn')});
     const xJob=copycatCheck(pair).catch(()=>null);
-    const eJob=elyReport(ca);
     try{sec=await elySecurity(ca,pair)}catch(e){secErr=e.message;log('Security: '+e.message,'bad')}
+    /* ElyScan runs after the built-in checks: both at once trip the public RPC rate limit */
+    await pvJob;const eJob=elyReport(ca);
     await pvJob;const x=(await xJob)||{};
     if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='elysium'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
       pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'Montra launch':isFinite(firstPair)?'first pool':'';}
@@ -1094,9 +1095,9 @@ async function elySecurity(ca,pair){
 async function elyReport(ca){
   for(let i=0;i<30&&!window.ElyScan;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.ElyScan){log('ElyScan: engine not loaded, using the built-in checks only','warn');return null}
-  try{const r=await window.ElyScan.scan(ca,{onLog:m=>log('ElyScan: '+m)});
+  for(let a=0;;a++)try{const r=await window.ElyScan.scan(ca,{onLog:m=>log('ElyScan: '+m)});
     log(`ElyScan ${window.ElyScan.VERSION||''}: ${r.verdict} (${r.score}/100)`,r.score>=75?'ok':r.score>=45?'warn':'bad');return r}
-  catch(e){log('ElyScan: '+e.message,'warn');return null}}
+  catch(e){if(a<2&&/rate limit|failed to fetch|timed out/i.test(e.message||'')){log('ElyScan: RPC busy, retrying…','warn');await new Promise(z=>setTimeout(z,1500*(a+1)));continue}log('ElyScan: '+e.message,'warn');return null}}
 function applyEly(rep,s,pv){
   const m=rep.montra,c=rep.creator;
   if(s){
