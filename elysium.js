@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '1.1.1';
+  const VERSION = '1.2.0';
   const RPCS = ['https://rpc.elysium.kinetiq.xyz', 'https://rpc.elyscan.live'];
   const C = {
     CHAIN_ID: 99901,
@@ -750,11 +750,32 @@
     if (x.holderRewards) add('good', 'rewards', 'Fees go to holders', 0);
     if (x.graduated) add('good', 'grad', 'Reached graduation (16.8×)', 0);
     let s = 100 - f.reduce((a, b) => a + b.pts, 0);
-    if (x.sniperLivePct) s = Math.min(s, 74);
-    if (f.some(g => g.key === 'serial' && g.sev === 'high')) s = Math.min(s, 60); // serial launchers rarely support a token
+    if (x.ageMin != null && x.ageMin < 10 && !f.some(g => g.sev === 'high')) {
+      add('low', 'new', 'Launched minutes ago: holders and liquidity are still forming', 0);
+      s = Math.min(s, 89); // a token minutes old has no track record yet
+    }
+    if (x.sniperLivePct) s = Math.min(s, x.sniperLivePct >= 25 ? 44 : 74); // buying into a live anti-snipe fee loses that share at once
+    if (f.some(g => g.key === 'dumped')) s = Math.min(s, 44); // the creator already exited
+    if (span !== 'all' && nL >= 50) s = Math.min(s, 40); // 50+ launches a day is a token factory
+    else if (f.some(g => g.key === 'serial' && g.sev === 'high')) s = Math.min(s, 60); // serial launchers rarely support a token
     else if (f.some(g => g.key === 'serial' && g.sev === 'med')) s = Math.min(s, 74);
     s = Math.max(0, Math.min(100, Math.round(s)));
     return { score: s, verdict: s >= 75 ? 'LOW RISK' : s >= 45 ? 'ELEVATED RISK' : 'HIGH RISK', flags: f.sort((a, b) => b.pts - a.pts) };
+  }
+
+  // Elysium launch activity over the last 24h, from the launch index: how much of it comes from token factories.
+  async function pulse() {
+    const head = await syncIndex(24);
+    const cut = head - Math.round(86400 / BLOCK_SEC);
+    const live = IDX.list.filter(L => L.block >= cut);
+    const by = new Map();
+    for (const L of live) by.set(L.creator, (by.get(L.creator) || 0) + 1);
+    let serial = 0, factory = 0, single = 0;
+    for (const n of by.values()) { if (n >= 20) serial += n; if (n >= 50) factory++; if (n === 1) single++; }
+    const top = [...by.entries()].sort((a, b) => b[1] - a[1])[0] || null;
+    return { head, launches24h: live.length, perHour: Math.round(live.length / 24), creators24h: by.size, singleLaunchCreators: single,
+      serialLaunches: serial, serialSharePct: live.length ? Math.round((serial / live.length) * 100) : 0, factoryWallets: factory,
+      topCreator: top ? { address: top[0], launches: top[1] } : null };
   }
 
   // GeckoTerminal "new pools" (20 per page, newest first): symbol, price, liquidity, volume, trades for fresh launches.
@@ -1009,7 +1030,7 @@
     return { raw: BigInt(b || '0x0'), decimals: dec, amount: units(BigInt(b || '0x0'), dec) };
   }
 
-  const api = { VERSION, C, scan, rpc, rpcBatch, gtNew, simulate, dexPairs, keccak256, getLogs, radar, radarEnrich, creator, wallet, balanceOf, quickScore, syncIndex, _lim: LIM, _idx: IDX };
+  const api = { VERSION, C, scan, rpc, rpcBatch, gtNew, simulate, dexPairs, keccak256, getLogs, radar, radarEnrich, creator, wallet, balanceOf, quickScore, syncIndex, pulse, _lim: LIM, _idx: IDX };
   if (typeof window !== 'undefined') window.ElyScan = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
