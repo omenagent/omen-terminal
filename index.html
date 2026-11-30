@@ -282,7 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <img src="/omen-logo.png" width="111" height="32" alt="OMEN" style="display:block">
     </a>
     <nav class="navlinks" aria-label="Sections">
-      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
+      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="/radar">Radar</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
     </nav>
     <div class="spacer"></div>
     <button class="kbd" id="openCmd" aria-label="Open command palette"><span>Search commands</span><kbd>⌘K</kbd></button>
@@ -1130,7 +1130,7 @@ function applyEly(rep,s,pv){
   if(s){
     if(m){if(m.feePct!=null){s.poolFee=m.feePct;s.feeLabel='Montra trading fee'}
       if(m.sniper&&m.sniper.startPct>0){const left=m.launchedAt&&m.sniper.seconds?Math.max(0,m.launchedAt+m.sniper.seconds*1000-Date.now()):null;
-        s.early={max:m.sniper.startPct,win:m.sniper.seconds||0,left,active:!!left,now:m.sniper.activeNowPct??null}}
+        s.early={max:m.sniper.startPct,win:m.sniper.seconds||0,left,active:!!left||(m.buyFeeNowPct!=null&&m.feePct!=null&&m.buyFeeNowPct>m.feePct),now:m.sniper.activeNowPct??m.buyFeeNowPct??null}}
       s.grad=m.priceX!=null?{x:+m.priceX,graduated:!!m.graduated,line:!!m.pastLpLine,pct:m.gradProgressPct}:null}
     if(c){if(c.address)s.creator=c.address;if(c.holdsPct!=null)s.creatorPct=c.holdsPct}
     s.sim=rep.sim||null;
