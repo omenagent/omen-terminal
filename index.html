@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OMEN — Token Forensics Terminal</title>
-<meta name="description" content="OMEN scans any Robinhood Chain token in seconds: honeypots, owner powers, locked liquidity, copycats, deployer history and official Stock Tokens. Free, open source, non-custodial.">
+<meta name="description" content="OMEN scans any Elysium token in seconds: Montra launch checks, honeypots, owner powers, pool fees, locked liquidity, copycats and holder concentration. Free, open source, non-custodial.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OMEN">
-<meta property="og:title" content="OMEN · Token forensics for Robinhood Chain">
-<meta property="og:description" content="Scan any Robinhood Chain token: honeypots, owner powers, locked liquidity, copycats and deployer history. Free and open source.">
+<meta property="og:title" content="OMEN · Token forensics for Elysium">
+<meta property="og:description" content="Scan any Elysium token: Montra launch checks, honeypots, owner powers, pool fees and copycats. Free and open source.">
 <meta property="og:image" content="https://omen-terminal.netlify.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="OMEN · Token forensics for Robinhood Chain">
-<meta name="twitter:description" content="Scan any Robinhood Chain token: honeypots, owner powers, locked liquidity, copycats and deployer history.">
+<meta name="twitter:title" content="OMEN · Token forensics for Elysium">
+<meta name="twitter:description" content="Scan any Elysium token: Montra launch checks, honeypots, owner powers, pool fees and copycats.">
 <meta name="twitter:image" content="https://omen-terminal.netlify.app/og.png">
 <link rel="canonical" href="https://omen-terminal.netlify.app/">
 <meta name="theme-color" content="#08090A">
 <meta name="robots" content="index,follow">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OMEN","url":"https://omen-terminal.netlify.app/","description":"Free, open-source token forensics for Robinhood Chain: honeypots, owner powers, locked liquidity, copycats, deployer history, official Stock Tokens and stablecoins.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/omenagent/omen-terminal"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OMEN","url":"https://omen-terminal.netlify.app/","description":"Free, open-source token forensics for Elysium, the Hyperliquid L2 by Kinetiq: Montra launch checks, honeypots, owner powers, pool fees, locked liquidity and copycats.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/omenagent/omen-terminal"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -268,7 +268,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <body>
 <a class="skiplink" href="#scanner">Skip to scanner</a>
 <noscript><div class="noscript">OMEN needs JavaScript to fetch live market and security data. Please enable it to scan tokens.</div></noscript>
-<div id="intro" aria-label="OMEN"><button class="skip" type="button">Skip</button><div class="tile"><img src="/omen-mark.png" alt=""></div><h1>OMEN</h1><p>Token forensics for Robinhood Chain</p><div class="bar"><i></i></div></div>
+<div id="intro" aria-label="OMEN"><button class="skip" type="button">Skip</button><div class="tile"><img src="/omen-mark.png" alt=""></div><h1>OMEN</h1><p>Token forensics for Elysium</p><div class="bar"><i></i></div></div>
 <script>(function(){var el=document.getElementById('intro');if(!el)return;var seen=null;try{seen=sessionStorage.getItem('omenIntro')}catch(e){}if(seen||location.hash){el.remove();return}var root=document.documentElement;root.style.overflow='hidden';function done(){if(!el.parentNode||el.classList.contains('out'))return;el.classList.add('out');root.style.overflow='';try{sessionStorage.setItem('omenIntro','1')}catch(e){}setTimeout(function(){el.remove()},700)}el.querySelector('.skip').addEventListener('click',done);addEventListener('keydown',function(e){if(e.key==='Escape')done()});setTimeout(done,2900)})();</script>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -299,18 +299,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <main id="top">
   <section class="hero" id="scanner">
     <div class="wrap">
-      <span class="eyebrow"><span class="dot"></span>Live · Robinhood Chain · ID 4663</span>
+      <span class="eyebrow"><span class="dot"></span>Live · Elysium · ID 99901</span>
       <h1>Forensic verdicts on any token, before you sign.</h1>
-      <p class="lede">Built for Robinhood Chain. Paste a token address or ticker; the OMEN Agent pulls live market structure and on-chain security flags, then scores the token on a deterministic 0–100 scale.</p>
+      <p class="lede">Built for Elysium, the Hyperliquid L2, and Montra launches. Paste a token address or ticker; the OMEN Agent pulls live market structure and on-chain security flags, then scores the token on a deterministic 0–100 scale.</p>
       <form class="scanner" id="scanForm" autocomplete="off">
-        <input id="caInput" aria-label="Contract address or ticker" placeholder="0x… Robinhood Chain token address, or ticker" spellcheck="false">
+        <input id="caInput" aria-label="Contract address or ticker" placeholder="0x… Elysium token address, or ticker" spellcheck="false">
         <button class="btn primary" id="scanBtn" type="submit">Run Scan</button>
       </form>
       <div class="quick">
         <span class="lbl">Quick-Scan</span>
-        <button class="chip" data-ca="0x020bfC650A365f8BB26819deAAbF3E21291018b4">CASHCAT<i>HOOD</i></button>
-        <button class="chip" data-ca="0x5Cb6F181081301b44905F3ae15419112ecaBd8A6">PIPEDOG<i>HOOD</i></button>
-        <button class="chip" data-ca="0x2103faA9D1762e27a716C61718b3aCf3Ec1F9bf1">FOX<i>HOOD</i></button>
+        <button class="chip" data-ca="0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327">MONTRA<i>ELY</i></button>
+        <button class="chip" data-ca="0x32193Afd14c53f12c45A4c04ECA9F7Ba98e3ec71">EACCAT<i>ELY</i></button>
+        <button class="chip" data-ca="0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0">KNTQ<i>ELY</i></button>
       </div>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </div>
@@ -374,7 +374,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
         <div class="col span-r">
           <div class="card">
-            <div class="ct"><span>GoPlus security checklist</span><span class="mono" id="gpChain">—</span></div>
+            <div class="ct"><span>On-chain security checklist</span><span class="mono" id="gpChain">—</span></div>
             <ul class="checks" id="checks"><li class="skel"><span></span><span>Awaiting scan</span><span></span></li></ul>
           </div>
           <div class="card">
@@ -385,7 +385,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <div id="lpBox"></div>
           </div>
           <div class="card">
-            <div class="ct"><span>Origin &amp; deployer</span><span class="mono">Blockscout</span></div>
+            <div class="ct"><span>Origin &amp; contract</span><span class="mono">Elysium RPC</span></div>
             <div class="kv" id="originKv"><span>Awaiting scan</span><span></span></div>
           </div>
         </div>
@@ -410,7 +410,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="card">
           <span class="mnum">01</span> <span class="tag live">Live</span>
           <h3>Contract Forensics</h3>
-          <p>Bytecode-level flags from GoPlus, merged with DexScreener liquidity and holder structure into one deterministic score.</p>
+          <p>Bytecode-level flags read from the Elysium contract, merged with DexScreener liquidity and holder structure into one deterministic score.</p>
           <div class="kv" id="m1"><span>Last target</span><span>—</span></div>
         </div>
         <div class="card">
@@ -439,6 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v1.0.0<small>Nov 2026</small></div><div><b>Elysium only</b><p>OMEN now scans Elysium, Kinetiq's L2 on Hyperliquid (chain ID 99901), and nothing else. GoPlus does not cover Elysium, so contract checks are read directly over the Elysium RPC: Montra template detection, owner, proxy, mint, pause, blacklist and fee functions, and the Uniswap v4 pool fee. Holders and Kinetiq transfer scans come from the Elysium explorer. Wallet Forensics is paused until Elysium has a holdings API.</p></div></li>
           <li><div class="ver">v0.9.4<small>Nov 2026</small></div><div><b>LP lock expiry</b><p>Unlock dates are now read on-chain: LaunchLocker positions show as permanent and UNCX v3 locks show their unlock date. A lock ending within 30 days costs 15 points, within 7 days the rating is capped at Elevated, and an expired lock no longer counts as locked.</p></div></li>
           <li><div class="ver">v0.9.3<small>Nov 2026</small></div><div><b>Mobile menu</b><p>On phones the header now shows the OMEN mark and a menu button. The full-screen menu lists every section with large touch targets, plus Scan a token and Connect wallet.</p></div></li>
           <li><div class="ver">v0.9.2<small>Nov 2026</small></div><div><b>Leaner Agent Desk</b><p>Agent Desk now shows only modules that work today. Smart Money Radar is renamed Buy/Sell Pressure to match what it measures.</p></div></li>
@@ -456,19 +457,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div>
       <div class="card" id="faq">
         <h2 style="font-size:24px;margin-bottom:18px">Technical FAQ</h2>
-        <details open><summary>Where does the data come from?</summary><p>Market data from <code>api.dexscreener.com</code> and security flags from <code>api.gopluslabs.io</code>, both called directly from your browser. There is no OMEN backend in between and no demo data.</p></details>
-        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract for every risk found. Honeypot → 0. Contract: not open source −25, mintable −20, proxy −15, tax &gt;5% −15 or &gt;15% −35. Owner powers: cannot sell all −40, owner can change balances −35, creator made honeypots before −30, hidden owner / reclaimable ownership / self-destruct −25 each, buying restricted or tax changeable −20, pausable transfers / blacklist / per-wallet tax −15, cooldown −10, external calls −5. Liquidity: one wallet controls &gt;50% of unlocked LP −25 and the rating is capped at Elevated risk, otherwise &lt;90% locked or burned −10. Origin: impersonates an official Stock Token or stablecoin −40, copies the ticker of an established token −35, flagged as scam on the explorer −40, younger than 24h −20 or 7 days −10, deployer launched 10+ contracts −20 or 5+ −10, deployer holds &gt;25% −20 or &gt;10% −10. Market: liquidity &lt;$50k −20 or &lt;$10k −35, liquidity far larger than trading on a young token −20, top-10 wallets &gt;50% −20.</p><p>Without GoPlus security data, or with less than $50k of liquidity, the rating is also capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated risk, below 45 High risk. Low risk is not a guarantee: locks expire, upgradeable contracts change, and prices can still fall to zero.</p></details>
-        <details><summary>How does OMEN know a Stock Token is official?</summary><p>Every official Robinhood Stock Token is deployed by one contract, the StockFactory at <code>0x4783…C046</code>. OMEN asks the Robinhood Chain explorer who created the token. If it is the StockFactory, the token gets the Official badge. If the ticker or name copies a stock but the creator is anyone else, it is flagged as a look-alike.</p></details>
+        <details open><summary>Where does the data come from?</summary><p>Market data from <code>api.dexscreener.com</code>. Contract data straight from the public Elysium RPC <code>rpc.elysium.kinetiq.xyz</code>: bytecode, owner, total supply and Uniswap v4 pool fees. Holder lists and Kinetiq's transfer scans come from the official Elysium explorer at <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>. No demo data.</p></details>
+        <details><summary>Which chain does OMEN support?</summary><p>Only Elysium, the L2 that Kinetiq runs on Hyperliquid: chain ID <code>99901</code>, HYPE for gas, settling to HyperEVM. Not HyperEVM itself (chain 999) and not other networks called Elysium. Tokens on other chains are rejected. Verify any address on <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>.</p></details>
+        <details><summary>How does OMEN check a Montra launch?</summary><p>Every token launched on Montra is a minimal clone (EIP-1167) of one template contract, <code>0x10b0…f55f</code>. OMEN reads the token's bytecode over the RPC and confirms it points to that template. A genuine Montra token has no owner, no mint, no transfer tax, no pause and no blacklist, and its launch supply sits in one Uniswap v4 position that the launchpad locks for good. A token that only uses the Montra name does not pass this check.</p></details>
+        <details><summary>Is a Montra token automatically safe?</summary><p>No. The template rules out owner tricks and liquidity pulls on the launch position, but the creator picks a pool fee of 1–10% that every trade pays, a few wallets can still hold most of the supply, and the price can still fall to zero. OMEN reads the pool fee on-chain and deducts for high fees and concentrated holders.</p></details>
+        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract for every risk found. Honeypot (blocked by Kinetiq's transfer scan) → 0. Contract: mint function −20, upgradeable proxy −15, transfer tax &gt;5% −15 or &gt;15% −35, pool swap fee &gt;5% −10 or &gt;10% −25. Owner powers, counted only while an owner or role admin is active: changeable tax −20, pausable transfers −15, blacklist −15. Market and origin: copies the ticker of an established token −35, liquidity far larger than trading on a young token −20, brand new (&lt;24h) −20 or young (&lt;7 days) −10, liquidity &lt;$50k −20 or &lt;$10k −35, top-10 wallets &gt;50% −20.</p><p>When the liquidity lock cannot be verified on-chain (every token that is not a Montra launch), or liquidity is under $50k, the rating is capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated, below 45 High.</p></details>
+        <details><summary>Why doesn't OMEN use GoPlus on Elysium?</summary><p>GoPlus does not support Elysium yet. OMEN reads the contract itself: minimal-clone and EIP-1967 proxy detection, <code>owner()</code>, and a scan of the function selectors in the bytecode for mint, pause, blacklist, fee setters and upgrades. This finds standard function names; a custom contract can hide powers under other names, which is one more reason only verified launches can be rated Low risk. Sell blocks and hidden taxes come from Kinetiq's own transfer scans.</p></details>
         <details><summary>Can I share a scan?</summary><p>Yes. The address bar updates to <code>#0x…</code> after every scan, so the link opens the same token for anyone. Use Copy link, Share on X or Telegram above the dashboard.</p></details>
-        <details><summary>What is a soft-rug and how does OMEN catch it?</summary><p>A token with clean code whose liquidity sits in one wallet. When buyers pile in, that wallet pulls the pool and holders are left with nothing to sell into. OMEN reads who owns the LP positions and how much is locked or burned, and deducts when a single unlocked owner controls most of it.</p></details>
         <details><summary>Which pair is used when a token trades in many pools?</summary><p>The pair with the highest <code>liquidity.usd</code>. Thin pools are easy to manipulate, so the deepest pool is the most honest price.</p></details>
-        <details><summary>Which chain does OMEN support?</summary><p>Only Robinhood Chain, the Ethereum L2 by Robinhood (chain ID <code>4663</code>, ETH for gas). Tokens on other chains are rejected. Verify any address on <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">robinhoodchain.blockscout.com</a>.</p></details>
         <details><summary>Why scan by address instead of ticker?</summary><p>Anyone can deploy a token with the same name. A copycat can show more liquidity than the original, and ticker search picks the deepest pool, so it can land on the fake. When several tokens share a ticker the Agent warns you; always confirm the contract address from the project's official links.</p></details>
-        <details><summary>How does OMEN treat stablecoins?</summary><p>Official stablecoins are recognised by exact contract address, never by ticker. On Robinhood Chain that is USDG (Global Dollar, issued by Paxos) at <code>0x5fc5…d168</code>. Its upgradeable proxy, pause and compliance controls are issuer controls, so they are not scored as rug signals. Any other token that uses a stablecoin ticker or name is flagged as a fake (−40).</p></details>
-        <details><summary>Can GoPlus be wrong on Robinhood Chain?</summary><p>Yes. Tokens from the Uniswap UERC20 v2.0.0 factory were reported as wrongly flagged as honeypots with a hidden owner. OMEN recognises that factory; if those flags appear it marks them as disputed and only clears the honeypot flag when the token has real sells in the last 24 hours. Recent samples come back clean. Some fields can also come back empty and show N/A, so treat the score as a first filter and check the explorer.</p></details>
-        <details><summary>How does OMEN spot copycat tokens?</summary><p>Anyone can deploy a token with the same ticker. OMEN groups every Robinhood Chain token that shares a ticker and treats the one with a verified profile, the most pools and the longest history as the original. Ticker searches always open the original. Scanning a copy by address shows a copycat warning with a link to the original and costs 35 points. Huge liquidity with almost no trading on a young token is flagged too, because it is a common way to fake depth.</p></details>
-        <details><summary>How is locked liquidity detected?</summary><p>OMEN reads who owns each LP position. If the owner is a verified locker or vesting contract on the explorer (for example UNCX or LaunchLocker), or a burn address, that share counts as locked. OMEN reads the unlock date where it can: LaunchLocker positions are permanent because the contract has no withdraw function, and UNCX v3 unlock dates come from the locker's on-chain events. A lock that ends within 30 days costs 15 points, and an expired lock no longer counts as locked. Other lockers show "unlock date unknown".</p></details>
-        <details><summary>Does top-10 concentration include LP and burn wallets?</summary><p>No. DEX pools (including the Uniswap v4 PoolManager) and burn addresses are removed first, and their shares are shown separately, so the bar measures real wallets only.</p></details>
+        <details><summary>How does OMEN spot copycat tokens?</summary><p>Anyone can deploy a token with the same ticker. OMEN groups every Elysium token that shares a ticker and treats the one with a verified profile, the most pools and the longest history as the original. Ticker searches always open the original. Scanning a copy by address shows a copycat warning with a link to the original and costs 35 points. Huge liquidity with almost no trading on a young token is flagged too, because it is a common way to fake depth.</p></details>
+        <details><summary>Does top-10 concentration include pools and burn wallets?</summary><p>No. The Uniswap v4 PoolManager, every DEX pool of the token and burn addresses are left out, so the figure shows what real wallets hold. Multisigs and team contracts are counted, because they can sell.</p></details>
         <details><summary>Does Sign In take custody of anything?</summary><p>No. It asks your wallet for its public address only. OMEN never requests a seed phrase, private key or transaction signature.</p></details>
       </div>
     </div>
@@ -477,16 +476,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="wrap">
       <div class="card" style="display:grid;gap:14px">
         <h2 style="font-size:24px">About OMEN</h2>
-        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source security scanner for tokens on Robinhood Chain. It reads public data from DexScreener, GoPlus Security and the Robinhood Chain explorer, and turns it into one transparent risk score. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
-        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Robinhood, DexScreener, GoPlus or any token it scans. It never holds funds, never asks for a seed phrase or private key, and never asks you to sign a transaction.</p>
-        <div class="kv" style="max-width:640px"><span>Source code</span><span><a href="https://github.com/omenagent/omen-terminal" target="_blank" rel="noopener">github.com/omenagent/omen-terminal</a></span><span>Report a bug or a wrong score</span><span><a href="https://github.com/omenagent/omen-terminal/issues" target="_blank" rel="noopener">GitHub Issues</a></span><span>Network</span><span>Robinhood Chain · ID 4663</span></div>
+        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source security scanner for tokens on Elysium, Kinetiq's L2 on Hyperliquid, with dedicated checks for Montra launches. It reads public data from DexScreener, the Elysium RPC and the Kinetiq Elysium explorer, and turns it into one transparent risk score. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
+        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Kinetiq, Hyperliquid, Montra, DexScreener or any token it scans. It never holds funds, never asks for a seed phrase or private key, and never asks you to sign a transaction.</p>
+        <div class="kv" style="max-width:640px"><span>Source code</span><span><a href="https://github.com/omenagent/omen-terminal" target="_blank" rel="noopener">github.com/omenagent/omen-terminal</a></span><span>Report a bug or a wrong score</span><span><a href="https://github.com/omenagent/omen-terminal/issues" target="_blank" rel="noopener">GitHub Issues</a></span><span>Network</span><span>Elysium · chain ID 99901 · HYPE gas</span></div>
         <p class="fine" style="margin:0">Only trust links published here and in the GitHub repository. Anyone else claiming to be OMEN, or asking for your wallet keys, is not us.</p>
       </div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 OMEN · Data: DexScreener, GoPlus Security, Robinhood Chain explorer</span><span style="display:flex;gap:14px;flex-wrap:wrap"><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="#risk">Risk disclosure</a><a href="#about">About</a></span><span>Automated analysis from public data. Not financial advice.</span></div></footer>
+<footer><div class="wrap"><span>© 2026 OMEN · Data: DexScreener, Elysium RPC, Kinetiq Elysium explorer</span><span style="display:flex;gap:14px;flex-wrap:wrap"><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="#risk">Risk disclosure</a><a href="#about">About</a></span><span>Automated analysis from public data. Not financial advice.</span></div></footer>
 <div class="modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="panel signin" style="max-width:680px;max-height:80vh;overflow-y:auto">
     <button class="x" id="closeLegal" aria-label="Close">×</button>
@@ -507,7 +506,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <button class="x" id="closeSign" aria-label="Close">×</button>
     <h3 id="signTitle">Sign In</h3>
     <p>Non-custodial. OMEN reads your public address only; it never asks for a seed phrase or private key.</p>
-    <button class="wallet" id="wEvm">Connect wallet <small>MetaMask, Rabby, Coinbase · Robinhood Chain</small></button>
+    <button class="wallet" id="wEvm">Connect wallet <small>MetaMask, Rabby, Coinbase · Elysium</small></button>
     <div class="status" id="signStatus"></div>
   </div>
 </div>
@@ -564,12 +563,13 @@ try{
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CHAIN={robinhood:'4663'};const EXPLORER='https://robinhoodchain.blockscout.com';
-const CHAIN_NAME={robinhood:'Robinhood Chain'};
+const CHAIN={elysium:'99901'};const EXPLORER='https://elysium.kinetiq.xyz';
+const CHAIN_NAME={elysium:'Elysium'};
+const RPC='https://rpc.elysium.kinetiq.xyz',KQ='/ely';
 const QUICK=[
-  {sym:'CASHCAT',chain:'HOOD',ca:'0x020bfC650A365f8BB26819deAAbF3E21291018b4'},
-  {sym:'PIPEDOG',chain:'HOOD',ca:'0x5Cb6F181081301b44905F3ae15419112ecaBd8A6'},
-  {sym:'FOX',chain:'HOOD',ca:'0x2103faA9D1762e27a716C61718b3aCf3Ec1F9bf1'}];
+  {sym:'MONTRA',chain:'ELY',ca:'0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327'},
+  {sym:'EACCAT',chain:'ELY',ca:'0x32193Afd14c53f12c45A4c04ECA9F7Ba98e3ec71'},
+  {sym:'KNTQ',chain:'ELY',ca:'0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0'}];
 let current=null,chartOn=true,busy=false,lastPairs=[];
 
 /* formatting */
@@ -609,7 +609,7 @@ function twinGroups(pairs,sym){const g={};
     x.pairs.push(p);x.first=Math.min(x.first,p.pairCreatedAt||Infinity);x.profile=x.profile||!!(p.info?.imageUrl||(p.info?.websites||[]).length||(p.info?.socials||[]).length)}
   const list=Object.values(g);list.forEach(x=>{x.rank=(x.profile?1e6:0)+x.pairs.length*1e3+(isFinite(x.first)?(Date.now()-x.first)/864e5:0)});
   return list.sort((a,b)=>b.rank-a.rank)}
-const onHood=pairs=>(pairs||[]).filter(p=>p&&p.baseToken&&p.chainId==='robinhood');
+const onHood=pairs=>(pairs||[]).filter(p=>p&&p.baseToken&&p.chainId==='elysium');
 const bestPair=pairs=>onHood(pairs).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
 /* a token that only trades as the quote side (USDG in X/USDG pools): read the deepest pool from its side */
 const asBase=p=>{if(!p)return null;const pn=+p.priceNative,pu=+p.priceUsd;const sw=o=>o&&{buys:o.sells,sells:o.buys};
@@ -631,44 +631,36 @@ async function scan(q){
         ||asBase(bestPair((d.pairs||[]).filter(x=>x.quoteToken?.address?.toLowerCase()===q.toLowerCase())))
         ||bestPair(d.pairs);
       if(pair&&pair.quoteSide)log(`DexScreener: token trades as the quote side; using deepest pool ${pair.quoteToken.symbol}/${pair.baseToken.symbol}`,'inf');
-      if(!pair){
-        const pv0=await provenance(q).catch(()=>null);
-        if(pv0&&pv0.stableImpersonation){log('Warning: ticker/name copies a stablecoin but this is not the official contract','bad');throw new Error('Fake stablecoin: this contract copies a stablecoin ticker or name and has no trading pool. Official USDG on Robinhood Chain is 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168.')}
-        throw new Error((d.pairs||[]).length?'This token has no pool on Robinhood Chain. OMEN scans Robinhood Chain only.':'No Robinhood Chain pool found for this address.');
-      }
+      if(!pair)throw new Error((d.pairs||[]).length?'This token has no pool on Elysium. OMEN scans Elysium (chain ID 99901) only.':'No Elysium pool found for this address.');
     }else{
-      log('DexScreener: ticker search q='+q+' (Robinhood Chain only)');
+      log('DexScreener: ticker search q='+q+' (Elysium only)');
       const d=await getJSON('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q),'DexScreener');lastPairs=d.pairs||[];
       const any=bestPair(d.pairs);
-      if(!any)throw new Error('No Robinhood Chain token found for "'+q+'".');
+      if(!any)throw new Error('No Elysium token found for "'+q+'".');
       const qs=q.replace(/^\$/,'').trim().toLowerCase();
       let groups=twinGroups(d.pairs,qs);if(!groups.length)groups=twinGroups(d.pairs,any.baseToken.symbol.trim().toLowerCase());
       pair=bestPair(groups[0].pairs);
-      if(groups.length>1){warn=`${groups.length} Robinhood Chain tokens use the ticker $${groups[0].sym}. Showing the original (verified profile, most pools, oldest). The others are flagged as copycats.`;log('Warning: '+warn,'warn')}
+      if(groups.length>1){warn=`${groups.length} Elysium tokens use the ticker $${groups[0].sym}. Showing the original (verified profile, most pools, oldest). The others are flagged as copycats.`;log('Warning: '+warn,'warn')}
     }
     log(`Selected pool: ${pair.dexId} ${pair.baseToken.symbol}/${pair.quoteToken?.symbol||'?'} · liq ${usd(pair.liquidity?.usd)}`,'ok');
     const ca=pair.baseToken.address,chain=pair.chainId;
     renderMarket(pair);
-    status('Querying GoPlus Security…');
+    status('Reading the Elysium contract…');
     let sec=null,secErr=null;
     let pv=null,pvErr=null;
-    const pvJob=provenance(ca).then(x=>{pv=x;log(pv.stable?'Blockscout: official '+pv.stable.sym+' stablecoin contract ('+pv.stable.issuer+')':pv.official?'Blockscout: deployed by Robinhood StockFactory (official Stock Token)':'Blockscout: deployer '+short(pv.creator)+(pv.deployed!=null?`, ${pv.deployed}${pv.deployedPartial?'+':''} contracts deployed`:''),(pv.official||pv.stable)?'ok':'')}).catch(e=>{pvErr=e.message;log('Blockscout: '+e.message,'warn')});
+    const pvJob=provenance(ca).then(x=>{pv=x;log(pv.montra?'Elysium RPC: Montra launchpad token (EIP-1167 clone of the Montra template)':pv.clone?'Elysium RPC: minimal clone of '+short(pv.impl):pv.proxyImpl?'Elysium RPC: upgradeable proxy, logic at '+short(pv.proxyImpl):'Elysium RPC: custom contract, '+pv.size+' bytes',pv.montra?'ok':'')}).catch(e=>{pvErr=e.message;log('Elysium RPC: '+e.message,'warn')});
     const xJob=copycatCheck(pair).catch(()=>null);
-    try{sec=await goplus(chain,ca,pair)}catch(e){secErr=e.message;log('GoPlus: '+e.message,'bad')}
-    if(sec)await resolveLockers(sec,pair);
+    try{sec=await elySecurity(ca,pair)}catch(e){secErr=e.message;log('Security: '+e.message,'bad')}
     await pvJob;const x=(await xJob)||{};
-    if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='robinhood'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
-      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'contract':isFinite(firstPair)?'first pool':'';
-      pv.impersonation=!pv.official&&(STOCK_SYMS.has(pair.baseToken.symbol.trim().toUpperCase())||/robinhood token/i.test(pair.baseToken.name||''));
-      if(pv.impersonation)log('Warning: name/ticker matches an official Stock Token but it was not deployed by Robinhood StockFactory','bad');
-      if(pv.stableImpersonation)log('Warning: ticker/name copies a stablecoin but this is not the official contract','bad')}
+    if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='elysium'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
+      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'contract':isFinite(firstPair)?'first pool':'';}
     const ageMs=pv?.ageMs||(pair.pairCreatedAt||null);const liq=pair.liquidity?.usd||0;
     x.inflated=liq>=25e4&&(pair.volume?.h24||0)<liq*0.002&&ageMs&&Date.now()-ageMs<12096e5;
     if(x.inflated)log(`Warning: ${usd(liq)} liquidity but only ${usd(pair.volume?.h24||0)} traded in 24h on a young token`,'warn');
     const res=scoreToken(pair,sec,pv,x);
     current={pair,sec,res,chain,ca,pv,x,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
     if(pv&&!$('tokIcon').dataset.logo)setIcon($('tokIcon'),logoList(pair,pv),pair.baseToken.symbol,ca);
-    $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No verified logo on DexScreener or the explorer':'';
+    $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No logo on DexScreener':'';
     renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
     $('scanTime').textContent='Scanned '+now()+' · '+(CHAIN_NAME[chain]||chain);
     log(`Verdict: ${res.verdict} (${res.score}/100)`,res.cls==='b-safe'?'ok':res.cls==='b-caut'?'warn':'bad');
@@ -692,17 +684,6 @@ async function scan(q){
   finally{busy=false;$('scanBtn').disabled=false;$('scanBtn').textContent='Run Scan'}
 }
 
-async function goplus(chain,ca,pair){
-  const id=CHAIN[chain];if(!id)throw new Error(`chain "${chain}" is not Robinhood Chain`);
-  const url=`https://api.gopluslabs.io/api/v1/token_security/${id}?contract_addresses=${encodeURIComponent(ca)}`;
-  log('GoPlus: GET /token_security/'+id);
-  const d=await getJSON(url,'GoPlus');
-  if(d.code!==1&&d.code!=='1'&&!d.result)throw new Error(d.message||'GoPlus returned no result');
-  const r=d.result||{};const key=Object.keys(r).find(k=>k.toLowerCase()===ca.toLowerCase())||Object.keys(r)[0];
-  if(!key)throw new Error('GoPlus has no record for this token yet');
-  log('GoPlus: security record received','ok');
-  return normalize(r[key],pair);
-}
 /* ---------- deterministic scoring ---------- */
 const UERC20_FACTORY='0x000000e200088d55c39a11f609e5f667729ad49b';
 const BURN=new Set(['0x0000000000000000000000000000000000000000','0x000000000000000000000000000000000000dead','0xdead000000000000000042069420694206942069']);
@@ -723,30 +704,6 @@ const OWNER_FLAGS=[
   ['external_call','External calls in transfer',-5,'warn']];
 /* flags GoPlus is known to raise wrongly on UERC20 v2.0.0 factory tokens */
 const UERC20_FP=new Set(['hidden_owner','owner_change_balance']);
-
-function normalize(t,pair){
-  const flag=v=>v===''||v==null?null:v=='1';
-  const factory=(t.creator_address||'').toLowerCase()===UERC20_FACTORY;
-  /* pools: every DEX pair GoPlus lists + the v4 PoolManager + the DexScreener pair */
-  const pools=new Set([(pair?.pairAddress||'').toLowerCase()]);
-  (t.dex||[]).forEach(x=>{if(x.pair)pools.add(x.pair.toLowerCase());if(x.pool_manager)pools.add(x.pool_manager.toLowerCase())});
-  const all=(t.holders||[]).map(h=>({addr:h.address||'',pct:(+h.percent||0)*100,tag:(h.tag||'').trim(),contract:h.is_contract==1,locked:h.is_locked==1}));
-  const kind=h=>{const a=h.addr.toLowerCase();if(BURN.has(a)||/dead|burn/i.test(h.tag))return 'burn';if(pools.has(a)||/pool|pair|uniswap|lp/i.test(h.tag))return 'pool';return 'holder'};
-  all.forEach(h=>h.kind=kind(h));
-  const wallets=all.filter(h=>h.kind==='holder').slice(0,10);
-  const top10=wallets.reduce((s,h)=>s+h.pct,0);
-  const burned=all.filter(h=>h.kind==='burn').reduce((s,h)=>s+h.pct,0);
-  const inPools=all.filter(h=>h.kind==='pool').reduce((s,h)=>s+h.pct,0);
-  /* liquidity: share of LP that is locked or burned, and the largest unlocked LP holder */
-  const lp=(t.lp_holders||[]).map(h=>({addr:h.address||'',pct:(+h.percent||0)*100,locked:h.is_locked==1||BURN.has((h.address||'').toLowerCase()),contract:h.is_contract==1,tag:(h.tag||'').trim(),unlock:lockEnd(h)}));
-  const lpSecured=lp.length?Math.min(100,lp.filter(h=>h.locked).reduce((s,h)=>s+h.pct,0)):null;
-  const lpTop=lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
-  const owner={};OWNER_FLAGS.forEach(([k])=>{owner[k]=flag(t[k])});
-  return {honeypot:flag(t.is_honeypot),open:flag(t.is_open_source),proxy:flag(t.is_proxy),mint:flag(t.is_mintable),
-    buyTax:num(t.buy_tax)!=null?num(t.buy_tax)*100:null,sellTax:num(t.sell_tax)!=null?num(t.sell_tax)*100:null,
-    holderCount:num(t.holder_count),holders:wallets,top10:wallets.length?top10:null,burned,inPools,
-    lp,lpSecured,lpTop,owner,factory,creator:t.creator_address||'',creatorPct:num(t.creator_percent)!=null?num(t.creator_percent)*100:null,name:t.token_name};
-}
 
 function scoreToken(pair,s,pv,x={}){
   const d=[];let score=100;const liq=pair.liquidity?.usd||0;const sells=pair.txns?.h24?.sells||0;let cap=null;
@@ -788,6 +745,7 @@ function scoreToken(pair,s,pv,x={}){
     if(s.proxy===true)d.push(['Upgradeable proxy',-15]);
     const tax=Math.max(s.buyTax||0,s.sellTax||0);
     if(tax>15)d.push([`Tax ${tax.toFixed(1)}% > 15%`,-35]);else if(tax>5)d.push([`Tax ${tax.toFixed(1)}% > 5%`,-15]);
+    if(s.poolFee!=null){if(s.poolFee>10)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-25]);else if(s.poolFee>5)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-10])}
     OWNER_FLAGS.forEach(([k,label,pts])=>{if(s.owner[k]===true&&!(s.factory&&UERC20_FP.has(k)))d.push([label,pts])});
     /* soft-rug: liquidity controlled by one wallet that has not locked or burned it */
     if(s.lpSecured!=null&&s.lpSecured<90){
@@ -801,13 +759,14 @@ function scoreToken(pair,s,pv,x={}){
   if(liq<1e4)d.push([`Liquidity ${usd(liq)} < $10K`,-35]);else if(liq<5e4)d.push([`Liquidity ${usd(liq)} < $50K`,-20]);
   d.forEach(x=>{if(typeof x[1]==='number')score+=x[1]});score=Math.max(0,Math.min(100,score));
   /* never rate Low risk when the liquidity can be pulled, is thin, or when GoPlus returned nothing */
-  if(!s&&!cap)cap='no security data from GoPlus';
+  if(!s&&!cap)cap='no on-chain security data';
+  if(s&&!s.lp.length&&!cap)cap='the liquidity lock could not be verified on-chain';
   if(liq<5e4&&!cap)cap=`thin liquidity (${usd(liq)} < $50K)`;
   if(cap&&score>=75){score=74;d.push([`Capped at Elevated risk: ${cap}`,'≤74'])}
   const verdict=score>=75?'LOW RISK':score>=45?'ELEVATED RISK':'HIGH RISK';
   const cls=score>=75?'b-safe':score>=45?'b-caut':'b-crit';
   if(!s)d.push(['Security data unavailable','unscored']);
-  else if(!s.lp.length)d.push(['LP ownership data unavailable','unscored']);
+  else if(!s.lp.length)d.push(['Liquidity lock not verifiable on-chain','unscored']);
   return {score,verdict,cls,d};
 }
 
@@ -848,22 +807,23 @@ const ICON={pass:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" s
   na:'<svg class="ic" viewBox="0 0 16 16"><path d="M4 8h8" stroke="#5B6370" stroke-width="1.8"/></svg>'};
 function renderSecurity(chain,s,err){
   $('gpChain').textContent='chain '+(CHAIN[chain]||chain);
-  if(!s){$('checks').innerHTML=`<li><span>${ICON.warn}</span><span>GoPlus data unavailable</span><span class="r" style="color:var(--amber)">${esc(err||'')}</span></li>`;
+  if(!s){$('checks').innerHTML=`<li><span>${ICON.warn}</span><span>Security data unavailable</span><span class="r" style="color:var(--amber)">${esc(err||'')}</span></li>`;
     $('sHold').textContent='—';$('topPct').textContent='—';$('topBar').style.width='0';$('holders').innerHTML='';$('lpBox').innerHTML='';return}
   const color=st=>st==='pass'?'var(--sage)':st==='fail'?'var(--crimson)':st==='warn'?'var(--amber)':'var(--dim)';
   const row=(label,state,val)=>`<li><span>${ICON[state]}</span><span>${esc(label)}</span><span class="r" style="color:${color(state)}">${esc(val)}</span></li>`;
   const b=(v,good,yes,no)=>v==null?['na','N/A']:v===good?['pass',good?yes:no]:['fail',good?no:yes];
   const taxState=t=>t==null?['na','N/A']:t>15?['fail',t.toFixed(2)+'%']:t>5?['warn',t.toFixed(2)+'%']:['pass',t.toFixed(2)+'%'];
   const off=!!(current?.pv?.official||current?.pv?.stable);const issuer=r=>off&&r[0]==='fail'?['na','Issuer control']:r;
-  const hp=s.honeypot===true&&(s.factory||off)?['warn','Disputed']:b(s.honeypot,false,'Detected','Clear');
+  const hp=s.honeypot==null&&s.hpSrc?['na',s.hpSrc]:b(s.honeypot,false,'Detected',s.hpClear||'Clear');
   const lpState=s.lpSecured==null?['na','N/A']:s.lpSecured>=90?(s.lockSoon?['warn',s.lpSecured.toFixed(0)+'% · unlocks in '+s.lockSoon.days+'d']:['pass',s.lpSecured.toFixed(0)+'% secured']):s.lpTop&&s.lpTop.pct>50?['fail',s.lpTop.pct.toFixed(0)+'% one wallet']:['warn',s.lpSecured.toFixed(0)+'% secured'];
   const rows=[
-    ['Honeypot simulation',...hp],
+    ['Honeypot / sell block',...hp],
     ['Liquidity locked / burned',...lpState],
-    ['Source code verified',...b(s.open,true,'Verified','Unverified')],
+    ['Contract type',...(s.template?['pass',s.template]:['na',s.ctype||'Custom contract'])],
     ['Proxy / upgradeable',...issuer(b(s.proxy,false,'Proxy','None'))],
-    ['Mint function',...issuer(b(s.mint,false,'Active','Renounced'))],
+    ['Mint function',...issuer(b(s.mint,false,'Present','None'))],
     ['Buy tax',...taxState(s.buyTax)],['Sell tax',...taxState(s.sellTax)]];
+  if(s.poolFee!=null)rows.push(['Pool swap fee',...(s.poolFee>10?['fail',s.poolFee.toFixed(2)+'%']:s.poolFee>5?['warn',s.poolFee.toFixed(2)+'%']:['pass',s.poolFee.toFixed(2)+'%'])]);
   let passed=0,unknown=0;
   OWNER_FLAGS.forEach(([k,label,,sev])=>{const v=s.owner[k];
     if(v===true){rows.push([label,...(off?['na','Issuer control']:s.factory&&UERC20_FP.has(k)?['warn','Disputed']:[sev,'Yes'])])}else if(v===false)passed++;else unknown++});
@@ -874,9 +834,9 @@ function renderSecurity(chain,s,err){
   /* liquidity ownership detail */
   $('lpBox').innerHTML=s.lp.length?`<div class="ct" style="margin:14px 0 8px"><span>Who controls the liquidity</span><span class="mono">${s.lpSecured.toFixed(0)}% locked/burned</span></div>`+
     `<ul class="holders">${s.lp.slice(0,4).map((h,i)=>`<li><span style="color:var(--dim)">${i+1}</span><span class="a"><a href="${EXPLORER}/address/${esc(h.addr)}" target="_blank" rel="noopener" title="${esc(h.addr)}">${esc(short(h.addr))}</a> <span style="color:${h.locked?'var(--sage)':'var(--dim)'}">${esc(h.locked?(h.locker?'locked · '+h.locker:'locked')+lockTxt(h):h.contract?(h.label||'contract'):'wallet')}</span></span><span class="p">${h.pct.toFixed(1)}%</span></li>`).join('')}</ul>`+
-    `<p class="fine">On Uniswap v3/v4 the LP is an NFT position. OMEN counts it as locked when it sits in a verified locker or vesting contract, or at a burn address. Unlock dates are read on-chain for LaunchLocker (permanent: it has no withdraw function) and UNCX v3 locks; a lock that ends within 30 days costs 15 points.</p>`
-    :'<p class="fine">No LP ownership data returned for this token.</p>';
-  log(s.lp.length?`Liquidity: ${s.lpSecured.toFixed(0)}% locked/burned${s.lpTop?`, largest unlocked LP holder ${s.lpTop.pct.toFixed(0)}%`:''}`:'Liquidity: no LP ownership data',s.lpTop&&s.lpTop.pct>50&&s.lpSecured<90?'bad':'');
+    `<p class="fine">${esc(s.lpNote||'')}</p>`
+    :'<p class="fine">'+esc(s.lpNote||'No liquidity lock data for this token.')+'</p>';
+  log(s.lp.length?`Liquidity: launch position ${s.lpSecured.toFixed(0)}% locked${s.lpTop?`, largest unlocked LP holder ${s.lpTop.pct.toFixed(0)}%`:''}`:'Liquidity: lock not verifiable on-chain (not a Montra launch)',s.lpTop&&s.lpTop.pct>50&&s.lpSecured<90?'bad':'');
   /* holders, excluding pools and burn */
   $('sHold').textContent=s.holderCount!=null?s.holderCount.toLocaleString():'—';
   const extra=[s.inPools?`${s.inPools.toFixed(1)}% in DEX pools`:'',s.burned?`${s.burned.toFixed(1)}% burned`:''].filter(Boolean).join(' · ');
@@ -931,7 +891,7 @@ async function ticker(){
       const lg=safeImg(p.info?.imageUrl);if(lg){logoCache[q.ca.toLowerCase()]=lg;const chip=document.querySelector(`.chip[data-ca="${q.ca}"]`);if(chip&&!chip.querySelector('img'))chip.insertAdjacentHTML('afterbegin',miniLogo(lg,q.sym,q.ca))}
       return `<span>${miniLogo(lg,q.sym,q.ca)}<b>$${esc(q.sym)}</b> ${esc(price(p.priceUsd))} <span class="${c>0?'up':'dn'}">${esc(pct(c))}</span> · liq ${esc(usd(p.liquidity?.usd))} · vol ${esc(usd(p.volume?.h24))}</span>`}).filter(Boolean);
     if(current){const p=current.pair;items.push(`<span><b>LAST SCAN</b> $${esc(p.baseToken.symbol)} · score ${current.res.score} · ${esc(current.res.verdict)}</span>`)}
-    items.push(`<span><b>SOURCES</b> DexScreener · GoPlus Security · ${esc(now())}</span>`);
+    items.push(`<span><b>SOURCES</b> DexScreener · Elysium RPC · Kinetiq explorer · ${esc(now())}</span>`);
     $('ticker').innerHTML=items.join('')+items.join('');
   }catch(e){$('ticker').innerHTML=`<span class="dn">Telemetry unavailable: ${esc(e.message)}</span>`}
 }
@@ -975,16 +935,16 @@ const signed=(addr)=>{const g=store.get('guest');wallet=addr;const w=store.get()
 $('wEvm').onclick=async()=>{const eth=window.ethereum;
   if(!eth){$('signStatus').textContent='No EVM wallet detected in this browser.';$('signStatus').className='status err';return}
   try{const [a]=await eth.request({method:'eth_requestAccounts'});
-    try{await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1237'}]})}
-    catch(e){if(e&&e.code===4902)await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1237',chainName:'Robinhood Chain',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:['https://rpc.mainnet.chain.robinhood.com'],blockExplorerUrls:['https://robinhoodchain.blockscout.com']}]})}
+    try{await eth.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1863d'}]})}
+    catch(e){if(e&&(e.code===4902||e.data?.originalError?.code===4902))await eth.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1863d',chainName:'Elysium',nativeCurrency:{name:'HYPE',symbol:'HYPE',decimals:18},rpcUrls:['https://rpc.elysium.kinetiq.xyz'],blockExplorerUrls:['https://elysium.kinetiq.xyz']}]})}
     signed(a)}catch(e){$('signStatus').textContent=e.message||'Request rejected';$('signStatus').className='status err'}};
 
 
-/* ---------- real token logos: DexScreener -> Blockscout/CoinGecko -> Robinhood CDN -> monogram ---------- */
+/* ---------- real token logos: DexScreener -> monogram ---------- */
 const safeImg=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:'';
 const logoCache={};
 function logoList(p,pv){const ca=p.baseToken.address.toLowerCase();
-  const l=[safeImg(p.info?.imageUrl),safeImg(pv?.icon),pv?.official?`https://cdn.robinhood.com/ncw_assets/logos/${ca}.png`:'',logoCache[ca]].filter(Boolean);return [...new Set(l)]}
+  const l=[safeImg(p.info?.imageUrl),safeImg(pv?.icon),logoCache[ca]].filter(Boolean);return [...new Set(l)]}
 function mono(sym,ca){let h=0;for(const ch of (ca||sym||'x'))h=(h*31+ch.charCodeAt(0))%360;return {txt:(sym||'?').replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'?',bg:`hsl(${h} 18% 22%)`}}
 function setIcon(el,list,sym,ca){
   el.innerHTML='';const m=mono(sym,ca);el.style.background=m.bg;el.title='';
@@ -997,7 +957,7 @@ function setIcon(el,list,sym,ca){
 const miniLogo=(u,sym,ca)=>{const s=safeImg(u);const m=mono(sym,ca);return s?`<img class="mini" src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mini mono-m',textContent:'${esc(m.txt)}'}))">`:`<span class="mini mono-m" style="background:${m.bg}">${esc(m.txt)}</span>`};
 
 
-/* copycat: compare this token with every Robinhood Chain token that shares its ticker */
+/* copycat: compare this token with every Elysium token that shares its ticker */
 async function copycatCheck(pair){
   const sym=pair.baseToken.symbol.trim();if(!sym)return null;
   const d=await getJSON('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(sym),'DexScreener');
@@ -1008,105 +968,131 @@ async function copycatCheck(pair){
   if(copy)log(`Warning: $${sym} copies the ticker of an older token ${short(orig.ca)} with ${orig.pairs.length} pools${orig.profile?' and a verified profile':''}`,'bad');
   return {twins:groups.length,copycatOf:copy?orig.ca:null};
 }
-/* LP held by a verified locker / vesting contract counts as locked */
-const LOCKER_RE=/lock|vest|timelock|escrow/i;
-const LAUNCH_LOCKER='0x7f03effbd7ceb22a3f80dd468f67ef27826acd85',UNCX_V3='0xf28704c691290547924e2129d407da36bda8ce0f';
-/* lock expiry: GoPlus locked_detail, LaunchLocker (no withdraw function = permanent), UNCX v3 locks from on-chain events */
-function lockEnd(h){const t=(h.locked_detail||[]).map(d=>{const v=d.end_time,n=+v;return n?(n>1e12?n:n*1e3):Date.parse(v)}).filter(x=>x>0);return t.length?Math.min(...t):null}
-let uncxMemo=null;
-async function uncxLocks(){
-  if(uncxMemo&&Date.now()-uncxMemo.t<6e5)return uncxMemo.m;
-  const ev=[];let q='';
-  for(let i=0;i<20;i++){const r=await getJSON(`${BS}/addresses/${UNCX_V3}/logs${q}`,'Blockscout',6e5);ev.push(...(r.items||[]));if(!r.next_page_params)break;q='?'+new URLSearchParams(r.next_page_params)}
-  ev.sort((a,b)=>(a.block_number-b.block_number)||(a.index-b.index));
-  const m={};
-  for(const l of ev){const dc=l.decoded;if(!dc)continue;const nm=dc.method_call.split('(')[0],p={};dc.parameters.forEach(x=>p[x.name]=x.value);
-    if(nm==='onLock')m[p.lock_id]={pool:String(p.poolAddress||'').toLowerCase(),unlock:String(p.unlockDate),open:true};
-    else if(nm==='onRelock'&&m[p.lockId])m[p.lockId].unlock=String(p.unlockDate);
-    else if(nm==='onWithdraw'&&m[p.lock_id])m[p.lock_id].open=false}
-  uncxMemo={t:Date.now(),m};return m;
-}
-const secMs=v=>v.length>12?Infinity:(+v)*1e3;
-async function lockExpiry(s,pair){
-  const pool=(pair?.pairAddress||'').toLowerCase(),now=Date.now();
-  for(const h of s.lp){const a=h.addr.toLowerCase();if(!h.locked||BURN.has(a))continue;
-    if(a===LAUNCH_LOCKER){h.unlock=Infinity;continue}
-    if(a===UNCX_V3&&pool){try{const ls=Object.values(await uncxLocks()).filter(l=>l.open&&l.pool===pool);if(ls.length)h.unlock=Math.min(...ls.map(l=>secMs(l.unlock)))}catch(e){}}
-  }
-  s.lp.forEach(h=>{if(h.locked&&h.unlock&&h.unlock!==Infinity&&h.unlock<=now){h.locked=false;h.label='lock expired';log(`Liquidity: lock on ${h.pct.toFixed(0)}% of LP has expired`,'bad')}});
-  s.lpSecured=Math.min(100,s.lp.filter(h=>h.locked).reduce((t,h)=>t+h.pct,0));
-  s.lpTop=s.lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
-  const soon=s.lp.filter(h=>h.locked&&h.pct>=10&&h.unlock&&h.unlock!==Infinity&&h.unlock-now<30*864e5).sort((a,b)=>a.unlock-b.unlock)[0];
-  s.lockSoon=soon?{pct:soon.pct,days:Math.max(1,Math.ceil((soon.unlock-now)/864e5))}:null;
-  s.lp.filter(h=>h.locked&&h.unlock).forEach(h=>log(`Liquidity: ${h.pct.toFixed(0)}% lock ${h.unlock===Infinity?'is permanent':'unlocks '+new Date(h.unlock).toISOString().slice(0,10)}`,h.unlock===Infinity||h.unlock-now>=30*864e5?'ok':'bad'));
-}
+
 function lockTxt(h){if(BURN.has((h.addr||'').toLowerCase()))return '';if(h.unlock===Infinity)return ' · permanent';if(h.unlock)return ' · until '+new Date(h.unlock).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});return h.locker?' · unlock date unknown':''}
-async function resolveLockers(s,pair){
-  if(!s||!s.lp.length)return;
-  const top=s.lp.filter(h=>!h.locked&&h.contract&&h.pct>=1).sort((a,b)=>b.pct-a.pct).slice(0,4);
-  await Promise.all(top.map(h=>getJSON(`${BS}/addresses/${h.addr}`,'Blockscout',6e5).then(a=>{const n=a.name||'';
-    if(a.is_verified&&LOCKER_RE.test(n)){h.locked=true;h.locker=n;log(`Liquidity: ${h.pct.toFixed(0)}% of LP held by verified locker ${n}`,'ok')}else if(n)h.label=n}).catch(()=>{})));
-  s.lpSecured=Math.min(100,s.lp.filter(h=>h.locked).reduce((t,h)=>t+h.pct,0));
-  s.lpTop=s.lp.filter(h=>!h.locked).sort((a,b)=>b.pct-a.pct)[0]||null;
-  await lockExpiry(s,pair);
-}
-/* ---------- provenance: official stock tokens, token age, deployer history (Blockscout) ---------- */
-const BS='https://robinhoodchain.blockscout.com/api/v2';
-const STOCK_FACTORY='0x4783c67b63de2b358ac5951a7d41f47a38f3c046';
-/* official stablecoins on Robinhood Chain, matched by exact contract address only: scam tokens copy tickers and names */
-const STABLES={'0x5fc5360d0400a0fd4f2af552add042d716f1d168':{sym:'USDG',issuer:'Paxos · Global Dollar Network'}};
-const STABLE_SYMS=new Set('USDG USDC USDT PYUSD USDP DAI USDS USD1 RLUSD FDUSD TUSD USDE'.split(' '));
-const STOCK_SYMS=new Set('TSLA NVDA AAPL MSFT AMZN GOOGL GOOG META COIN SPCX SPY QQQ PLTR AVGO MU INTC SKHY APP AVAV AXON AXTI NFLX LLY DELL HOOD AMD CRCL MSTR USAR CBRS CCL CELH CLSK ELF LITE NNE PENG ORCL IBM JPM V MA WMT DIS BA UBER SHOP SNOW ARM TSM ASML SMCI'.split(' '));
-async function provenance(ca){
-  const o={};let jobsIcon=Promise.resolve();
-  const a=await getJSON(`${BS}/addresses/${ca}`,'Blockscout');
-  o.creator=a.creator_address_hash||'';o.tokenScam=!!a.is_scam;
-  jobsIcon=getJSON(`${BS}/tokens/${ca}`,'Blockscout').then(t=>{o.icon=safeImg(t.icon_url);o.bsHolders=num(t.holders_count)}).catch(()=>{});
-  o.official=o.creator.toLowerCase()===STOCK_FACTORY;
-  o.stable=STABLES[String(ca).toLowerCase()]||null;
-  {const tk=a.token||{};const sym=String(tk.symbol||'').trim().toUpperCase();
-   o.impersonation=!o.official&&(STOCK_SYMS.has(sym)||/robinhood token/i.test(tk.name||''));
-   o.stableImpersonation=!o.stable&&(STABLE_SYMS.has(sym)||/global dollar|tether|usd coin/i.test(tk.name||''));}
-  const jobs=[];
-  if(a.creation_transaction_hash)jobs.push(getJSON(`${BS}/transactions/${a.creation_transaction_hash}`,'Blockscout').then(t=>{o.createdAt=Date.parse(t.timestamp)||null}).catch(()=>{}));
-  if(o.creator&&!o.official&&!o.stable){
-    jobs.push(getJSON(`${BS}/addresses/${o.creator}`,'Blockscout').then(c=>{o.creatorScam=!!c.is_scam;o.creatorContract=!!c.is_contract;o.creatorName=c.name||''}).catch(()=>{}));
-    jobs.push(getJSON(`${BS}/addresses/${o.creator}/counters`,'Blockscout').then(c=>{o.creatorTx=num(c.transactions_count)}).catch(()=>{}));
-    jobs.push(getJSON(`${BS}/addresses/${o.creator}/transactions`,'Blockscout').then(t=>{const it=t.items||[];
-      o.deployed=it.filter(x=>x.created_contract).length;o.deployedPartial=!!t.next_page_params;
-      const ts=it.map(x=>Date.parse(x.timestamp)).filter(Boolean);o.firstSeen=ts.length&&!t.next_page_params?Math.min(...ts):null}).catch(()=>{}));
+/* ---------- Elysium engine: contract reads over the public RPC, Kinetiq explorer data through /ely (Netlify proxy) ---------- */
+const MONTRA_IMPL='0x10b0292fb853966d3039d80bbef98b1a9507f55f';
+const POOL_MANAGER='0xe2e105d3f7209a9da11f83ccf3e7398a753823f1';
+const EIP1967='0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
+const SEL={mint:['40c10f19','a0712d68'],pause:['8456cb59'],black:['f9f92be4','44337ea1','0ecb93c0','153b0d1e','455a4396','d01dd6d2','9155e083','9c0db5f3','342aa8b5'],
+  fee:['69fe0e2d','0b78f9c0','c647b20e','dc1052e2','8cd09d50','6db79437','667f6526','34e19907'],upgrade:['3659cfe6','4f1ef286'],roles:['91d14854']};
+let rpcId=0;
+async function rpc(method,params){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(RPC,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
+    if(!r.ok)throw new Error('Elysium RPC HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.error.message||'RPC error');return j.result}
+  catch(e){throw new Error(e.name==='AbortError'?'Elysium RPC timed out':e.message)}finally{clearTimeout(to)}}
+const ethCall=(to,data)=>rpc('eth_call',[{to,data},'latest']).catch(e=>{if(/revert|execution|invalid opcode/i.test(e.message))return null;throw e});
+/* function selectors pushed in the bytecode (PUSH4, and PUSH3 for selectors with a leading zero byte) */
+function selectors(code){const s=new Set(),b=(code||'').replace(/^0x/,'');
+  for(let i=0;i<b.length;i+=2){const op=parseInt(b.slice(i,i+2),16);if(op>=0x60&&op<=0x7f){const n=op-0x5f;if(op===0x63)s.add(b.slice(i+2,i+10).toLowerCase());else if(op===0x62)s.add('00'+b.slice(i+2,i+8).toLowerCase());i+=2*n}}return s}
+const isZero=a=>!a||/^0x0{40}$/i.test(a)||BURN.has(a.toLowerCase());
+const codeMemo={};
+function elyContract(ca){const k=ca.toLowerCase();if(codeMemo[k])return codeMemo[k];
+  return codeMemo[k]=(async()=>{
+    const code=await rpc('eth_getCode',[ca,'latest']);if(!code||code==='0x')throw new Error('no contract at this address on Elysium');
+    const o={size:(code.length-2)/2};
+    const m=/^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/i.exec(code);
+    if(m){o.clone=true;o.impl='0x'+m[1].toLowerCase();o.montra=o.impl===MONTRA_IMPL}
+    const [slot,own,ts,dec]=await Promise.all([rpc('eth_getStorageAt',[ca,EIP1967,'latest']).catch(()=>null),ethCall(ca,'0x8da5cb5b'),ethCall(ca,'0x18160ddd'),ethCall(ca,'0x313ce567')]);
+    if(slot&&/[1-9a-f]/i.test(slot.slice(-40)))o.proxyImpl='0x'+slot.slice(-40).toLowerCase();
+    o.owner=own&&own.length>=66?'0x'+own.slice(-40):null;
+    o.decimals=dec&&dec.length>2?Number(BigInt(dec)):18;
+    o.supplyRaw=ts&&ts.length>2?BigInt(ts):null;o.supply=o.supplyRaw!=null?Number(o.supplyRaw)/10**o.decimals:null;
+    let logic=code;const impl=o.impl||o.proxyImpl;
+    if(impl&&!o.montra){const c2=await rpc('eth_getCode',[impl,'latest']).catch(()=>null);if(c2&&c2!=='0x')logic=c2}
+    o.sel=selectors(logic);return o})().catch(e=>{delete codeMemo[k];throw e})}
+const kqScans=()=>getJSON(KQ+'/token-scans','Kinetiq explorer',6e5).then(d=>d.tokens||[]);
+/* keccak-256 (for the Uniswap v4 pool state slot) */
+const KRC=[1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
+const KR=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+function keccakHex(hex){const M=(1n<<64n)-1n,rl=(x,n)=>n?((x<<BigInt(n))|(x>>BigInt(64-n)))&M:x;
+  const b=[];for(let i=0;i<hex.length;i+=2)b.push(parseInt(hex.slice(i,i+2),16));b.push(1);while(b.length%136)b.push(0);b[b.length-1]|=0x80;
+  const A=new Array(25).fill(0n);
+  for(let o=0;o<b.length;o+=136){for(let j=0;j<17;j++){let v=0n;for(let k=7;k>=0;k--)v=(v<<8n)|BigInt(b[o+8*j+k]);A[j]^=v}
+    for(const rc of KRC){const C=[0,1,2,3,4].map(x=>A[x]^A[x+5]^A[x+10]^A[x+15]^A[x+20]);
+      for(let x=0;x<5;x++){const D=C[(x+4)%5]^rl(C[(x+1)%5],1);for(let y=0;y<25;y+=5)A[x+y]^=D}
+      const B=new Array(25);for(let x=0;x<5;x++)for(let y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rl(A[x+5*y],KR[x+5*y]);
+      for(let x=0;x<5;x++)for(let y=0;y<5;y++)A[x+5*y]=B[x+5*y]^((~B[(x+1)%5+5*y])&M&B[(x+2)%5+5*y]);A[0]^=rc}}
+  let s='';for(let j=0;j<4;j++){let v=A[j];for(let k=0;k<8;k++){s+=Number(v&255n).toString(16).padStart(2,'0');v>>=8n}}return s}
+/* LP fee of a Uniswap v4 pool, read from PoolManager slot0 (units of 0.0001%) */
+async function poolFee(pair){const id=String(pair?.pairAddress||'');if(pair?.dexId!=='uniswap'||!/^0x[0-9a-f]{64}$/i.test(id))return null;
+  const slot=keccakHex(id.slice(2).toLowerCase()+'0'.repeat(63)+'6');
+  const r=await ethCall(POOL_MANAGER,'0x1e2eaeaf'+slot);if(!r||r.length<66)return null;
+  const v=BigInt(r);if(!(v&((1n<<160n)-1n)))return null;return Number((v>>208n)&0xffffffn)/1e4}
+async function elySecurity(ca,pair){
+  log('Elysium RPC: eth_getCode · owner() · totalSupply() · EIP-1967 slot · v4 pool fee');
+  const [o,scans,hd,fee]=await Promise.all([elyContract(ca),
+    kqScans().catch(e=>{log('Kinetiq explorer: '+e.message,'warn');return null}),
+    getJSON(KQ+'/lists/token-holders?address='+encodeURIComponent(ca),'Kinetiq explorer',12e4).catch(e=>{log('Kinetiq explorer: holders '+e.message,'warn');return null}),
+    poolFee(pair).catch(()=>null)]);
+  const kq=(scans||[]).find(t=>(t.address||'').toLowerCase()===ca.toLowerCase())||null;
+  const has=l=>l.some(x=>o.sel.has(x));
+  /* who can call privileged functions: an active owner, a role admin, nobody (renounced) or unknown (no owner() at all) */
+  const ctl=o.owner&&!isZero(o.owner)?'owner':has(SEL.roles)?'roles':o.owner?'renounced':'unknown';
+  const priv=l=>has(l)?ctl!=='renounced':false;
+  const s={factory:false,creator:'',creatorPct:null,holderCount:null,name:pair?.baseToken?.name||'',owner:{},lp:[],lpSecured:null,lpTop:null,lockSoon:null,poolFee:fee,open:null,ctl};
+  OWNER_FLAGS.forEach(([k])=>s.owner[k]=null);
+  if(o.montra){
+    s.template='Montra template';s.honeypot=kq?.result==='blocked';s.hpClear='Clear (template)';
+    s.mint=false;s.proxy=false;s.buyTax=0;s.sellTax=kq?.result==='taxed'?(kq.takenBps||0)/100:0;
+    ['transfer_pausable','is_blacklisted','slippage_modifiable','personal_slippage_modifiable','hidden_owner','can_take_back_ownership','owner_change_balance','cannot_sell_all','cannot_buy','trading_cooldown'].forEach(k=>s.owner[k]=false);
+    s.lp=[{addr:POOL_MANAGER,pct:100,locked:true,contract:true,locker:'Montra launch position',unlock:Infinity}];s.lpSecured=100;
+    s.lpNote="Montra puts the token's launch supply into one Uniswap v4 position that the launchpad locks for good, so nobody can withdraw it. OMEN confirms on-chain that this token is the Montra template. Liquidity that other wallets add in other pools is not covered by that lock.";
+    log('Montra template: no owner, no mint, no transfer tax, no pause, no blacklist','ok');
+  }else{
+    const blocked=kq?.result==='blocked';
+    s.honeypot=blocked?true:null;s.hpSrc=blocked?null:'Not flagged by Kinetiq';
+    s.mint=priv(SEL.mint);s.proxy=!!o.proxyImpl||has(SEL.upgrade);
+    s.owner.transfer_pausable=priv(SEL.pause);s.owner.is_blacklisted=priv(SEL.black);s.owner.slippage_modifiable=priv(SEL.fee);
+    s.buyTax=null;s.sellTax=kq?.result==='taxed'?(kq.takenBps||0)/100:null;
+    s.ctype=o.clone?'Minimal clone':o.proxyImpl?'Upgradeable proxy':'Custom contract';
+    s.lpNote='This is not a Montra launch, so OMEN cannot confirm on-chain who controls the liquidity. Treat it as unlocked unless the team shows a lock you can verify.';
+    log(`Contract: ${s.ctype}, control ${ctl}${s.mint?' · mint function':''}${s.owner.transfer_pausable?' · pause':''}${s.owner.is_blacklisted?' · blacklist':''}${s.owner.slippage_modifiable?' · fee setter':''}`,ctl==='owner'||ctl==='roles'?'warn':'');
   }
-  await Promise.all([...jobs,jobsIcon]);
-  return o;
+  if(kq)log(`Kinetiq transfer scan: ${kq.result}${kq.takenBps?' ('+kq.takenBps/100+'% taken)':''}`,'bad');
+  if(fee!=null)log(`Pool swap fee on the selected pool: ${fee}%`,fee>5?'warn':'');
+  const pools=new Set([POOL_MANAGER,String(pair?.pairAddress||'').toLowerCase()]);(lastPairs||[]).forEach(p=>{if(p&&p.pairAddress)pools.add(p.pairAddress.toLowerCase())});
+  const sup=o.supplyRaw;
+  if(hd&&sup&&sup>0n){
+    const all=(hd.items||[]).map(i=>{const a=i.address||{},addr=a.hash||'',nm=(a.name||'').trim(),l=addr.toLowerCase();let v=0n;try{v=BigInt(i.value||'0')}catch(e){}
+      return {addr,pct:Number(v*1000000n/sup)/1e4,tag:nm||(a.is_contract?'contract':''),contract:!!a.is_contract,kind:BURN.has(l)?'burn':pools.has(l)||/pool|pair|router/i.test(nm)?'pool':'holder'}});
+    const w=all.filter(x=>x.kind==='holder').slice(0,10);
+    s.holders=w;s.top10=w.length?w.reduce((t,x)=>t+x.pct,0):null;
+    s.burned=all.filter(x=>x.kind==='burn').reduce((t,x)=>t+x.pct,0);s.inPools=all.filter(x=>x.kind==='pool').reduce((t,x)=>t+x.pct,0);
+  }else{s.holders=[];s.top10=null;s.burned=0;s.inPools=0}
+  return s;
+}
+/* ---------- provenance: Montra template, contract type, owner (Elysium RPC) ---------- */
+async function provenance(ca){
+  const o=await elyContract(ca);let kq=null;
+  try{kq=(await kqScans()).find(t=>(t.address||'').toLowerCase()===ca.toLowerCase())||null}catch(e){}
+  return {montra:!!o.montra,clone:!!o.clone,impl:o.impl||null,proxyImpl:o.proxyImpl||null,size:o.size,owner:o.owner,supply:o.supply,kq,
+    official:false,stable:null,impersonation:false,stableImpersonation:false,creator:'',createdAt:null,deployed:null,creatorContract:false};
 }
 const ago=ms=>{if(!ms)return '—';const s=(Date.now()-ms)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min';if(s<86400)return Math.round(s/3600)+' h';return Math.round(s/86400)+' d'};
+
 function renderOrigin(p,pv,err){
-  const box=$('originKv');
-  if(!pv){box.innerHTML=`<span>Explorer data</span><span style="color:var(--amber)">${esc(err||'unavailable')}</span>`;const c0=current?.x?.copycatOf;$('offBadge').innerHTML=c0?`<a class="badge b-crit" style="margin-bottom:12px;text-decoration:none" href="#${esc(c0)}">⚠ POSSIBLE COPYCAT · scan the original ${esc(short(c0))} →</a>`:'';return}
-  const rows=[['Token age',pv.ageMs?ago(pv.ageMs)+(pv.ageSrc?' ('+pv.ageSrc+')':''):'—']];
-  if(pv.official)rows.push(['Issuer','Robinhood StockFactory']);
-  else if(pv.stable)rows.push(['Issuer',pv.stable.issuer]);
-  else{
-    rows.push(['Deployer',`<a href="${EXPLORER}/address/${esc(pv.creator)}" target="_blank" rel="noopener">${esc(short(pv.creator))}</a>${pv.creatorContract?' <span style="color:var(--dim)">contract'+(pv.creatorName?' · '+esc(pv.creatorName):'')+'</span>':''}`,true]);
-    if(!pv.creatorContract){
-      rows.push(['Deployer transactions',pv.creatorTx!=null?pv.creatorTx.toLocaleString():'—']);
-      rows.push(['Contracts deployed',pv.deployed!=null?pv.deployed+(pv.deployedPartial?'+ (recent)':''):'—']);
-      rows.push(['Deployer first seen',pv.firstSeen?ago(pv.firstSeen)+' ago':pv.deployedPartial?'older than recent history':'—']);
-    }
-    if(current?.sec?.creatorPct!=null)rows.push(['Deployer holds',current.sec.creatorPct.toFixed(2)+'%']);
-    if(current?.sec?.owner?.honeypot_with_same_creator!=null)rows.push(['Past honeypots by deployer',current.sec.owner.honeypot_with_same_creator?'<span style="color:var(--crimson)">Yes</span>':'None found',true]);
-    if(pv.creatorScam||pv.tokenScam)rows.push(['Explorer flag','<span style="color:var(--crimson)">Marked as scam</span>',true]);
-  }
+  const box=$('originKv');const cc=current?.x?.copycatOf;
+  const ccB=cc?`<a class="badge b-crit" style="margin-bottom:12px;text-decoration:none" href="#${esc(cc)}">⚠ POSSIBLE COPYCAT · scan the original ${esc(short(cc))} →</a>`:'';
+  if(!pv){box.innerHTML=`<span>Contract data</span><span style="color:var(--amber)">${esc(err||'unavailable')}</span>`;$('offBadge').innerHTML=ccB;return}
+  const lnk=a=>`<a href="${EXPLORER}/address/${esc(a)}" target="_blank" rel="noopener">${esc(short(a))}</a>`;
+  const rows=[['Token age',pv.ageMs?ago(pv.ageMs)+(pv.ageSrc?' ('+pv.ageSrc+')':''):'—'],
+    ['Launchpad',pv.montra?'Montra':'Not a Montra launch'],
+    ['Contract type',pv.montra?'Montra template (EIP-1167 clone)':pv.clone?'Minimal clone':pv.proxyImpl?'Upgradeable proxy':'Custom contract · '+(pv.size||0).toLocaleString()+' bytes']];
+  if(pv.impl||pv.proxyImpl)rows.push([pv.proxyImpl?'Logic contract':'Template',lnk(pv.impl||pv.proxyImpl),true]);
+  rows.push(['Owner',pv.owner==null?'No owner() function':isZero(pv.owner)?'Renounced':lnk(pv.owner),!!pv.owner&&!isZero(pv.owner)]);
+  if(pv.supply!=null)rows.push(['Total supply',pv.supply.toLocaleString('en-US',{maximumFractionDigits:0})]);
+  if(pv.kq)rows.push(['Kinetiq transfer scan',pv.kq.result==='blocked'?'<span style="color:var(--crimson)">Blocked</span>':'<span style="color:var(--amber)">Taxed '+((pv.kq.takenBps||0)/100)+'%</span>',true]);
   box.innerHTML=rows.map(([k,v,html])=>`<span>${esc(k)}</span><span>${html?v:esc(v)}</span>`).join('');
-  const cc=current?.x?.copycatOf;
-  $('offBadge').innerHTML=pv.stable?'<div class="badge b-safe" style="margin-bottom:12px">✓ OFFICIAL STABLECOIN · '+esc(pv.stable.sym)+'</div>':pv.stableImpersonation?'<div class="badge b-crit" style="margin-bottom:12px">⚠ FAKE STABLECOIN · NOT THE OFFICIAL CONTRACT</div>':pv.official?'<div class="badge b-safe" style="margin-bottom:12px">✓ OFFICIAL ROBINHOOD STOCK TOKEN</div>':pv.impersonation?'<div class="badge b-crit" style="margin-bottom:12px">⚠ NOT THE OFFICIAL STOCK TOKEN</div>':cc?`<a class="badge b-crit" style="margin-bottom:12px;text-decoration:none" href="#${esc(cc)}">⚠ POSSIBLE COPYCAT · scan the original ${esc(short(cc))} →</a>`:'';
+  $('offBadge').innerHTML=ccB||(pv.montra?'<div class="badge b-idle" style="margin-bottom:12px">MONTRA LAUNCH · STANDARD TEMPLATE</div>':'');
 }
 
 /* ---------- share links ---------- */
 function setShare(p,res){
   const url=`${location.origin}${location.pathname}#${p.baseToken.address}`;
   try{history.replaceState(null,'','#'+p.baseToken.address)}catch(e){}
-  const text=`$${p.baseToken.symbol} on Robinhood Chain: OMEN score ${res.score}/100 · ${res.verdict}`;
+  const text=`$${p.baseToken.symbol} on Elysium: OMEN score ${res.score}/100 · ${res.verdict}`;
   $('shareX').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
   $('shareTg').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
   $('shareBar').style.visibility='visible';$('shareBar').dataset.url=url;
@@ -1139,36 +1125,34 @@ $('clearHist').onclick=()=>{const s=store.get();s.hist=[];store.set(s);renderMin
 
 /* ---------- legal pages (#terms #privacy #risk) ---------- */
 const LEGAL={
-terms:`<h3 id="legalTitle">Terms of Use</h3><p class="fine">Last updated 28 November 2026</p>
+terms:`<h3 id="legalTitle">Terms of Use</h3><p class="fine">Last updated 30 November 2026</p>
 <p>OMEN is a free tool that summarises public blockchain and market data. By using it you agree to these terms.</p>
 <p><b>Information only.</b> Scores, labels and every other output are automated estimates. They are not financial, investment, legal or tax advice and are not a recommendation to buy, sell or hold any asset.</p>
-<p><b>No warranty.</b> OMEN is provided as is. Data comes from third parties (DexScreener, GoPlus Security, the Robinhood Chain explorer) and can be wrong, delayed, incomplete or unavailable. OMEN may miss risks or flag safe tokens.</p>
+<p><b>No warranty.</b> OMEN is provided as is. Data comes from third parties (DexScreener, the Elysium RPC, the Kinetiq Elysium explorer) and can be wrong, delayed, incomplete or unavailable. OMEN may miss risks or flag safe tokens.</p>
 <p><b>No custody.</b> OMEN never holds funds, never asks for seed phrases or private keys, and never asks you to sign transactions. You are solely responsible for your wallet and your decisions.</p>
 <p><b>Limitation of liability.</b> To the fullest extent permitted by law, the OMEN team is not liable for any loss arising from use of, or reliance on, the site.</p>
 <p><b>Fair use.</b> Do not attack, overload or misrepresent the service, and do not present OMEN results as a guarantee or endorsement.</p>
 <p><b>Changes.</b> These terms and the site may change at any time. Continued use means you accept the current version.</p>`,
-privacy:`<h3 id="legalTitle">Privacy</h3><p class="fine">Last updated 28 November 2026</p>
+privacy:`<h3 id="legalTitle">Privacy</h3><p class="fine">Last updated 30 November 2026</p>
 <p><b>No account, no OMEN database.</b> OMEN has no server of its own. It sets no cookies and runs no analytics or advertising trackers.</p>
 <p><b>On your device.</b> Your watchlist and recent scans are stored in your browser's local storage and never leave your device. Clearing site data removes them.</p>
 <p><b>Wallet Sign In.</b> Sign In only reads your public wallet address so the watchlist can be kept per wallet. It stays in your browser and is not sent anywhere by OMEN.</p>
-<p><b>Third parties your browser contacts.</b> To work, your browser connects directly to DexScreener (market data, charts, logos), GoPlus Security (security data), the Robinhood Chain explorer on Blockscout (contract data, logos), CoinGecko and Robinhood image servers (token logos), Google Fonts (fonts) and jsDelivr (3D library). These services receive your IP address and the token addresses you scan, under their own privacy policies. The hosting provider, Netlify, may keep standard server logs.</p>`,
-risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 28 November 2026</p>
+<p><b>Third parties your browser contacts.</b> To work, your browser connects directly to DexScreener (market data, charts, logos), the public Elysium RPC at rpc.elysium.kinetiq.xyz (contract data), Google Fonts (fonts) and jsDelivr (3D library). Holder lists and Kinetiq transfer scans are requested through this site's own address on Netlify, which forwards them to the Kinetiq Elysium explorer. These services receive your IP address and the token addresses you scan, under their own privacy policies. Netlify may keep standard server logs.</p>`,
+risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 30 November 2026</p>
 <p>Crypto assets are highly volatile and you can lose everything you put in.</p>
 <p><b>A score is not a guarantee.</b> "Low risk" means OMEN found no major warning signs in the data it can read. Developers can still remove liquidity when a lock expires, upgrade a contract, change permissions or abandon a project. Prices can fall to zero regardless of the score.</p>
-<p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Unlock dates are only read for LaunchLocker and UNCX v3 locks, and off-chain promises are not checked.</p>
+<p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Locked liquidity can only be confirmed for Montra launches, function checks only find standard names, and off-chain promises are not checked.</p>
 <p><b>Copycats and phishing.</b> Always confirm the contract address from the project's official links, and never share your seed phrase or private key with anyone, including anyone claiming to be OMEN.</p>
 <p>Do your own research and only risk what you can afford to lose.</p>`};
 function openLegal(k){$('legalBody').innerHTML=LEGAL[k];openM('legalModal')}
 $('closeLegal').onclick=()=>{closeM('legalModal');try{history.replaceState(null,'',current?'#'+current.ca:location.pathname)}catch(e){}};
 document.getElementById('legalModal').addEventListener('click',e=>{if(e.target.id==='legalModal')$('closeLegal').click()});
 const routeLegal=()=>{const h=location.hash.slice(1);if(LEGAL[h])openLegal(h)};addEventListener('hashchange',routeLegal);
-/* ---------- engine hooks for wallet.js ---------- */
-window.normalize=normalize;window.scoreToken=scoreToken;window.provenance=provenance;window.STOCK_SYMS=STOCK_SYMS;window.STABLE_SYMS=STABLE_SYMS;window.resolveLockers=resolveLockers;window.copycatCheck=copycatCheck;
 
 /* ---------- wiring ---------- */
 $('scanForm').addEventListener('submit',e=>{e.preventDefault();scan($('caInput').value)});
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('caInput').value=b.dataset.ca;scan(b.dataset.ca)});
-log('OMEN Agent online. Sources: DexScreener, GoPlus Security.','inf');
+log('OMEN Agent online · Elysium (chain ID 99901). Sources: DexScreener, Elysium RPC, Kinetiq explorer.','inf');
 let qp='';try{qp=(new URLSearchParams(location.search).get('q')||'').trim()}catch(e){}
 const first=qp||(isAddr(location.hash.slice(1))?location.hash.slice(1):'');routeLegal();renderMine();
 if(first){$('caInput').value=first;scan(first).then(ticker)}else ticker();
@@ -1199,6 +1183,5 @@ document.addEventListener('keydown',e=>{if(!menu.classList.contains('open'))retu
 matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)close(false)});
 }
 </script>
-<script src="/wallet.js" defer></script>
 </body>
 </html>
