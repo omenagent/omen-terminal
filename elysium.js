@@ -1,12 +1,13 @@
 /*! OMEN · elysium.js — on-chain token forensics for Elysium (Kinetiq, chain 99901) and Montra launches.
  *  No DOM access. Public API:
  *    ElyScan.scan(ca, {onLog}) -> Promise<report>
- *    ElyScan.rpc(method, params), ElyScan.simulate(token, from, amount), ElyScan.dexPairs(ca), ElyScan.VERSION, ElyScan.C
+ *    ElyScan.radar({limit, blocks, fromBlock}), ElyScan.creator(addr), ElyScan.wallet(addr, {onLog}), ElyScan.balanceOf(token, holder)
+ *    ElyScan.rpc(method, params), ElyScan.rpcBatch(calls), ElyScan.simulate(token, from, amount), ElyScan.dexPairs(ca), ElyScan.VERSION, ElyScan.C
  *  Nothing is signed or sent: every check is a read (eth_call / eth_getLogs) or a simulation with state overrides.
  */
 (function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const RPCS = ['https://rpc.elysium.kinetiq.xyz', 'https://rpc.elyscan.live'];
   const C = {
     CHAIN_ID: 99901,
@@ -96,23 +97,55 @@
   const units = (v, d) => { const s = 10n ** BigInt(d || 0); return Number(v / s) + Number(v % s) / Number(s); };
   const pct = (a, b) => b > 0n ? Number((a * 1000000n) / b) / 10000 : 0;
 
+  /* ---- adaptive rate limiter (Conduit node answers -32017 or drops CORS when flooded) ---- */
+  const LIM = { max: 40, rate: 40, tokens: 40, last: Date.now(), pauseUntil: 0, hits: 0 };
+  // rough compute-unit weights: the node tolerates ~40 eth_blockNumber/s but far fewer eth_call / eth_getLogs
+  const weight = m => (m === 'eth_getLogs' ? 7 : m === 'eth_blockNumber' || m === 'eth_chainId' ? 1 : 2.5);
+  async function take(n) {
+    n = Math.min(n, LIM.rate * 1.5);
+    for (;;) {
+      const now = Date.now();
+      if (now < LIM.pauseUntil) { await sleep(LIM.pauseUntil - now); continue; }
+      LIM.tokens = Math.min(LIM.rate, LIM.tokens + ((now - LIM.last) / 1000) * LIM.rate); LIM.last = now;
+      if (LIM.tokens >= Math.min(n, LIM.rate)) { LIM.tokens -= n; return; }
+      await sleep(Math.max(40, ((n - LIM.tokens) / LIM.rate) * 1000));
+    }
+  }
+  function throttled() { LIM.hits++; LIM.rate = Math.max(10, Math.floor(LIM.rate * 0.6)); LIM.tokens = 0; LIM.pauseUntil = Date.now() + 1200; }
+  function relax() { if (LIM.rate < LIM.max) LIM.rate = Math.min(LIM.max, LIM.rate * 1.15 + 1); }
+  const isRL = e => !!e && (e.code === -32017 || e.code === 429 || /rate limit/i.test(e.message || ''));
+  // rpc.elyscan.live caps eth_getLogs at 20,000 blocks: only use it for small log ranges
+  function urlsFor(method, params) {
+    if (method !== 'eth_getLogs') return RPCS;
+    const f = params && params[0] || {};
+    const a = f.fromBlock && /^0x/.test(f.fromBlock) ? parseInt(f.fromBlock, 16) : null, b = f.toBlock && /^0x/.test(f.toBlock) ? parseInt(f.toBlock, 16) : null;
+    return a != null && b != null && b - a <= 20000 ? RPCS : [RPCS[0]];
+  }
+
   let rid = 0;
   async function rpc(method, params, tries) {
     let last;
-    for (const url of RPCS) {
-      for (let i = 0; i < (tries || 2); i++) {
+    const urls = urlsFor(method, params);
+    for (let attempt = 0; attempt < (tries || 4); attempt++) {
+      for (const url of urls) {
+        await take(weight(method));
         const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const to = ac ? setTimeout(() => ac.abort(), 15000) : null;
         try {
           const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }), signal: ac && ac.signal });
+          if (r.status === 429) { if (to) clearTimeout(to); throttled(); last = new Error('Rate limited'); continue; }
           const j = await r.json();
           if (to) clearTimeout(to);
-          if (j.error) { const e = new Error(j.error.message || 'rpc error'); e.rpc = j.error; throw e; }
+          if (j.error) {
+            if (isRL(j.error)) { throttled(); last = new Error(j.error.message); continue; }
+            const e = new Error(j.error.message || 'rpc error'); e.rpc = j.error; throw e;
+          }
+          relax();
           return j.result;
         } catch (e) {
           if (to) clearTimeout(to);
-          if (e.rpc) throw e; // a real answer from the node (revert, bad range…) — don't retry elsewhere
-          last = e; await sleep(250 * (i + 1));
+          if (e.rpc) throw e; // a real answer from the node (revert, bad range…)
+          last = e; throttled(); // "Failed to fetch" is usually a 429 without CORS headers
         }
       }
     }
@@ -408,6 +441,14 @@
           m.gradProgressPct = Math.max(0, Math.min(100, (Math.log(Math.max(m.priceX, 1)) / Math.log(g)) * 100));
         }
       } catch (e) { /* optional */ }
+      // live fees straight from the hook (fee can only be lowered; buy fee includes anti-snipe while it runs)
+      try {
+        const [fNow, bNow] = await Promise.all([call(C.MONTRA_HOOK, '0xa795c647' + pad(launch.poolId) + pad(ZERO)), call(C.MONTRA_HOOK, '0x3e75c024' + pad(launch.poolId))]);
+        const fn = Number(BigInt(fNow.slice(0, 66))) / 10000, bn = Number(BigInt(bNow.slice(0, 66))) / 10000;
+        m.feeAtLaunchPct = m.feePct; m.feePct = fn; m.buyFeeNowPct = bn;
+        if (m.feeAtLaunchPct != null && fn < m.feeAtLaunchPct) rep.notes.push(`Creator lowered the fee from ${m.feeAtLaunchPct}% to ${fn}%.`);
+        if (bn > fn + 0.05) m.sniperLiveFromHook = Math.round(bn * 10) / 10;
+      } catch (e) { /* fall back to launch config */ }
       // fee tier
       if (m.feePct != null) {
         const f = m.feePct;
@@ -418,9 +459,13 @@
         else flag('good', 'fee', `Lowest Montra fee tier (${f}%)`, 0);
       }
       // sniper fee
-      if (m.sniper && m.launchedAt) {
+      if (m.sniperLiveFromHook) {
+        m.sniper = Object.assign(m.sniper || {}, { activeNowPct: m.sniperLiveFromHook });
+        const left = m.sniper.seconds && m.launchedAt ? Math.max(0, Math.ceil(m.sniper.seconds - (Date.now() - m.launchedAt) / 1000)) : null;
+        flag('high', 'sniper_live', `Anti-snipe fee is live: buying now costs ${m.sniperLiveFromHook}%` + (left != null ? ` (falls to ${m.feePct}% within ${left}s)` : ''), 15);
+      } else if (m.sniper && m.launchedAt) {
         const age = (Date.now() - m.launchedAt) / 1000;
-        if (age < m.sniper.seconds) {
+        if (age < m.sniper.seconds && m.buyFeeNowPct == null) {
           const now = m.sniper.startPct - (m.sniper.startPct - (m.feePct || 0)) * (age / m.sniper.seconds);
           m.sniper.activeNowPct = Math.round(now * 10) / 10;
           flag('high', 'sniper_live', `Anti-snipe fee is live: buying now costs about ${m.sniper.activeNowPct}% (falls to ${m.feePct}% within ${Math.ceil(m.sniper.seconds - age)}s)`, 15);
@@ -573,7 +618,386 @@
     return rep;
   }
 
-  const api = { VERSION, C, scan, rpc, simulate, dexPairs, keccak256, getLogs };
+  /* ======================================================================
+   *  v1.1 — batch reads, Launch Radar, creator reputation, wallet check
+   * ====================================================================== */
+  const T_APPROVAL = '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925';
+  let BLOCK_SEC = 0.11; // Elysium averages ~0.11 s per block (measured 30 Nov 2026); recalibrated by syncIndex()
+  // In-memory index of every Montra launch in the last 24 h: one wide read, then only new blocks.
+  const IDX = { from: null, to: null, list: [], seen: new Set(), byCreator: new Map(), headTs: null, headBlock: null, calibrated: false, busy: null };
+  function syncIndex(hours) {
+    if (IDX.busy) return IDX.busy;
+    IDX.busy = syncIndexRun(hours).finally(() => { IDX.busy = null; });
+    return IDX.busy;
+  }
+  async function syncIndexRun(hours) {
+    const head = Number(await rpc('eth_blockNumber', []));
+    if (!IDX.calibrated) {
+      try {
+        const [b1, b0] = await Promise.all([rpc('eth_getBlockByNumber', ['0x' + head.toString(16), false]), rpc('eth_getBlockByNumber', ['0x' + Math.max(1, head - 200000).toString(16), false])]);
+        const dt = (Number(b1.timestamp) - Number(b0.timestamp)) / 200000; if (dt > 0.01 && dt < 5) BLOCK_SEC = dt;
+        IDX.headTs = Number(b1.timestamp) * 1000; IDX.headBlock = head; IDX.calibrated = true;
+      } catch (e) { /* keep default */ }
+    }
+    const span = Math.round(((hours || 24) * 3600) / BLOCK_SEC);
+    const from = IDX.to == null ? Math.max(0, head - span) : IDX.to + 1;
+    if (from <= head) {
+      const r = await getLogs({ address: C.MONTRA_LAUNCHER, topics: [C.T_LAUNCH] }, from, head, 40000);
+      for (const l of r.logs) {
+        const L = decodeLaunch(l);
+        if (IDX.seen.has(L.token)) continue; IDX.seen.add(L.token); IDX.list.push(L);
+        if (!IDX.byCreator.has(L.creator)) IDX.byCreator.set(L.creator, []);
+        IDX.byCreator.get(L.creator).push(L.token);
+      }
+      if (IDX.from == null) IDX.from = from;
+      IDX.to = head;
+    }
+    return head;
+  }
+  const blockTime = (b, head) => (IDX.calibrated ? IDX.headTs + (b - IDX.headBlock) * BLOCK_SEC * 1000 : Date.now() - (head - b) * BLOCK_SEC * 1000);
+
+  // JSON-RPC batch through the same limiter; rate-limited items are retried, others fall back to single calls.
+  async function rpcBatch(calls, chunk) {
+    chunk = chunk || 20;
+    const out = new Array(calls.length);
+    let todo = calls.map((c, i) => i);
+    for (let round = 0; round < 5 && todo.length; round++) {
+      const retry = [];
+      for (let i = 0; i < todo.length; i += chunk) {
+        const ids = todo.slice(i, i + chunk);
+        await take(ids.reduce((s, k) => s + weight(calls[k][0]), 0));
+        try {
+          const body = ids.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] }));
+          const r = await fetch(RPCS[0], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+          if (r.status === 429) { throttled(); retry.push(...ids); continue; }
+          const j = await r.json();
+          if (!Array.isArray(j)) { if (j && j.error && isRL(j.error)) { throttled(); retry.push(...ids); continue; } throw new Error('no batch'); }
+          let rl = false;
+          for (const x of j) {
+            if (x.error && isRL(x.error)) { rl = true; retry.push(x.id); }
+            else out[x.id] = x.error ? { error: x.error } : { result: x.result };
+          }
+          for (const k of ids) if (out[k] === undefined && !retry.includes(k)) retry.push(k);
+          if (rl) throttled(); else relax();
+        } catch (e) {
+          throttled(); retry.push(...ids);
+        }
+      }
+      todo = retry;
+      if (todo.length) chunk = Math.max(5, Math.floor(chunk / 2));
+    }
+    for (const k of todo) { // last resort, one by one
+      try { out[k] = { result: await rpc(calls[k][0], calls[k][1]) }; } catch (e) { out[k] = { error: { message: e.message } }; }
+    }
+    return out;
+  }
+  const res = x => (x && !x.error ? x.result : null);
+
+  function decodeLaunch(l) {
+    const w = words(l.data);
+    return {
+      token: tAddr(l.topics[1]), creator: tAddr(l.topics[2]), poolId: lc(l.topics[3]), tx: l.transactionHash, block: Number(l.blockNumber),
+      quote: w[1] ? wAddr(w[1]) : ZERO, supply: w[3] ? wBig(w[3]) : 0n, openTick: w[4] ? Number(wInt(w[4])) : null,
+      feeRecipient: w[5] ? wAddr(w[5]) : null, holderRoute: w[6] ? wBig(w[6]) === 1n : false,
+      creatorBuyIn: w[7] ? wBig(w[7]) : 0n, creatorBuyTokens: w[8] ? wBig(w[8]) : 0n
+    };
+  }
+  function decodeCfg(l) {
+    const v = words(l.data).map(wBig);
+    return { feePct: Number(v[2] || 0n) / 10000, holderRewards: (v[6] || 0n) === 1n, sniperStartPct: Number(v[7] || 0n) / 10000, sniperSeconds: Number(v[8] || 0n), gradTicks: Number(v[11] || 0n) || 28200, lineTicks: Number(v[12] || 0n) || 49600 };
+  }
+  const slot0Call = poolId => ['eth_call', [{ to: C.POOL_MANAGER, data: '0x1e2eaeaf' + pad(keccak256(pad(poolId) + pad('0x6'))) }, 'latest']];
+  function tickOf(hex) {
+    if (!hex) return null; const v = BigInt(hex); if (v === 0n) return null;
+    let t = Number((v >> 160n) & 0xffffffn); if (t >= 0x800000) t -= 0x1000000; return t;
+  }
+  function priceMultiple(L, tick) {
+    if (tick == null || L.openTick == null) return null;
+    const tokenIs0 = L.quote !== ZERO && lc(L.token) < lc(L.quote);
+    return Math.pow(1.0001, tokenIs0 ? tick - L.openTick : L.openTick - tick);
+  }
+
+  // Quick risk read for a launch (no simulation: every Montra token shares one audited-by-reading template).
+  function quickScore(x) {
+    const f = []; const add = (sev, key, text, pts) => f.push({ sev, key, text, pts });
+    if (x.creatorSoldPct >= 90 && x.creatorBuyPct >= 0.5) add('high', 'dumped', `Creator sold or moved ${Math.round(x.creatorSoldPct)}% of their buy` + (x.creatorSoldMins != null ? ` within ${x.creatorSoldMins < 1 ? '1' : Math.round(x.creatorSoldMins)} min` : ''), 35);
+    else if (x.creatorSoldPct >= 40 && x.creatorBuyPct >= 0.5) add('med', 'selling', `Creator sold or moved ${Math.round(x.creatorSoldPct)}% of their buy`, 15);
+    if (x.creatorHoldsPct > 10) add('high', 'bag', `Creator holds ${x.creatorHoldsPct.toFixed(1)}% of supply`, 15);
+    else if (x.creatorHoldsPct > 5) add('med', 'bag', `Creator holds ${x.creatorHoldsPct.toFixed(1)}% of supply`, 8);
+    const nL = x.creatorLaunches || 0, span = x.creatorLaunchesSpan || '24h';
+    const sTxt = span === 'all' ? `${nL} tokens launched by this creator` : `${nL} tokens launched by this creator in 24h`;
+    if (span === 'all' ? nL >= 50 : nL >= 20) add('high', 'serial', 'Serial launcher: ' + sTxt, 20);
+    else if (span === 'all' ? nL >= 10 : nL >= 5) add('med', 'serial', sTxt, 10);
+    else if (nL >= 3) add('low', 'serial', sTxt, 4);
+    if (x.feePct >= 10) add('high', 'fee', `${x.feePct}% fee on every trade`, 20);
+    else if (x.feePct >= 5) add('med', 'fee', `${x.feePct}% fee on every trade`, 10);
+    else if (x.feePct >= 3) add('low', 'fee', `${x.feePct}% fee on every trade`, 5);
+    else if (x.feePct >= 2) add('low', 'fee', `${x.feePct}% fee on every trade`, 2);
+    if (x.sniperLivePct) add('high', 'sniper', `Anti-snipe live: buying now costs ~${x.sniperLivePct}%`, 15);
+    if (x.priceX != null && x.priceX < 0.5 && x.ageMin > 5) add('med', 'down', `Price ${Math.round((1 - x.priceX) * 100)}% below launch`, 8);
+    if (x.holderRewards) add('good', 'rewards', 'Fees go to holders', 0);
+    if (x.graduated) add('good', 'grad', 'Reached graduation (16.8×)', 0);
+    let s = 100 - f.reduce((a, b) => a + b.pts, 0);
+    if (x.sniperLivePct) s = Math.min(s, 74);
+    if (f.some(g => g.key === 'serial' && g.sev === 'high')) s = Math.min(s, 60); // serial launchers rarely support a token
+    else if (f.some(g => g.key === 'serial' && g.sev === 'med')) s = Math.min(s, 74);
+    s = Math.max(0, Math.min(100, Math.round(s)));
+    return { score: s, verdict: s >= 75 ? 'LOW RISK' : s >= 45 ? 'ELEVATED RISK' : 'HIGH RISK', flags: f.sort((a, b) => b.pts - a.pts) };
+  }
+
+  // GeckoTerminal "new pools" (20 per page, newest first): symbol, price, liquidity, volume, trades for fresh launches.
+  const GT = { at: 0, pages: 0, map: new Map() };
+  async function gtNew(pages) {
+    if (Date.now() - GT.at < 15000 && GT.pages >= pages) return GT.map;
+    const map = new Map();
+    for (let p = 1; p <= pages; p++) {
+      try {
+        const r = await fetch('https://api.geckoterminal.com/api/v2/networks/elysium/new_pools?page=' + p);
+        if (!r.ok) break;
+        const j = await r.json();
+        for (const d of (j.data || [])) {
+          const a = d.attributes || {}; const id = lc(a.address || '');
+          const tx = a.transactions && a.transactions.h24 || {};
+          map.set(id, { symbol: (a.name || '').split(' / ')[0], priceUsd: Number(a.base_token_price_usd || 0), liquidityUsd: Number(a.reserve_in_usd || 0),
+            volume24h: Number(a.volume_usd && a.volume_usd.h24 || 0), buys: tx.buys || 0, sells: tx.sells || 0, buyers: tx.buyers || 0, sellers: tx.sellers || 0,
+            change5m: Number(a.price_change_percentage && a.price_change_percentage.m5 || 0), change1h: Number(a.price_change_percentage && a.price_change_percentage.h1 || 0),
+            fdv: Number(a.fdv_usd || 0) });
+        }
+        if (!j.data || j.data.length < 20) break;
+      } catch (e) { break; }
+    }
+    GT.at = Date.now(); GT.pages = pages; GT.map = map;
+    return map;
+  }
+
+  // Shared enrichment for decoded launches. Light by default (3 reads per token); opt.detailed adds the creator's
+  // outgoing transfers (to time any dump), the live total fee and the token name.
+  async function enrich(launches, head, opt) {
+    opt = opt || {};
+    if (!launches.length) return [];
+    const minB = Math.min(...launches.map(l => l.block)), maxB = Math.max(...launches.map(l => l.block));
+    const [cfgLogs, gt] = await Promise.all([
+      getLogs({ address: C.MONTRA_HOOK, topics: [C.T_HOOKCFG] }, minB, maxB, 5000).catch(() => ({ logs: [] })),
+      opt.noMarket ? Promise.resolve(new Map()) : gtNew(opt.gtPages || 2)
+    ]);
+    const cfg = new Map(cfgLogs.logs.map(l => [lc(l.topics[1]), decodeCfg(l)]));
+    const now = Date.now();
+    const calls = [], slots = [];
+    launches.forEach((L, i) => {
+      const c = cfg.get(L.poolId) || {};
+      const young = (now - blockTime(L.block, head)) / 1000 < Math.max(1800, c.sniperSeconds || 0);
+      const m = gt.get(L.poolId);
+      const sl = {};
+      const push = (k, call) => { sl[k] = calls.length; calls.push(call); };
+      push('slot0', slot0Call(L.poolId));
+      push('bal', ['eth_call', [{ to: L.token, data: '0x70a08231' + pad(L.creator) }, 'latest']]);
+      if (young) push('buy', ['eth_call', [{ to: C.MONTRA_HOOK, data: '0x3e75c024' + pad(L.poolId) }, 'latest']]);
+      if (!m || !m.symbol) push('sym', ['eth_call', [{ to: L.token, data: '0x95d89b41' }, 'latest']]);
+      if (opt.detailed) {
+        if (young) push('fee', ['eth_call', [{ to: C.MONTRA_HOOK, data: '0xa795c647' + pad(L.poolId) + pad(ZERO) }, 'latest']]);
+        // only a creator who bought can dump: read its outgoing transfers (with timing) just for those launches
+        if (L.creatorBuyTokens > 0n) push('outs', ['eth_getLogs', [{ address: L.token, fromBlock: '0x' + L.block.toString(16), toBlock: 'latest', topics: [C.T_TRANSFER, '0x' + pad(L.creator)] }]]);
+      }
+      slots[i] = sl;
+    });
+    const R = await rpcBatch(calls, 20);
+    return launches.map((L, i) => {
+      const sl = slots[i]; const g = k => (sl[k] != null ? res(R[sl[k]]) : null);
+      const c = cfg.get(L.poolId) || {};
+      const m = gt.get(L.poolId) || null;
+      const supply = L.supply || 1n;
+      const priceX = priceMultiple(L, tickOf(g('slot0')));
+      const holds = g('bal') && g('bal') !== '0x' ? BigInt(g('bal').slice(0, 66)) : 0n;
+      const num = h => (h && h !== '0x' ? Number(BigInt(h.slice(0, 66))) / 10000 : null);
+      const feeNow = num(g('fee')), buyNow = num(g('buy'));
+      let sold = 0n, lastSellBlock = null;
+      if (sl.outs != null) {
+        const outs = Array.isArray(g('outs')) ? g('outs') : [];
+        for (const t of outs) { sold += t.data && t.data !== '0x' ? BigInt(t.data.slice(0, 66)) : 0n; lastSellBlock = Number(t.blockNumber); }
+      } else if (L.creatorBuyTokens > holds) sold = L.creatorBuyTokens - holds;
+      const launchedAt = blockTime(L.block, head);
+      const ageMin = (now - launchedAt) / 60000;
+      const feePct = feeNow != null ? feeNow : (c.feePct != null ? c.feePct : null);
+      const x = {
+        token: L.token, symbol: (m && m.symbol) || decStr(g('sym')) || '?', name: decStr(g('name')) || '', creator: L.creator, poolId: L.poolId, tx: L.tx, block: L.block, launchedAt, ageMin,
+        pairAsset: L.quote === ZERO ? 'HYPE' : (C.QUOTES[lc(L.quote)] || L.quote), feePct, feeAtLaunchPct: c.feePct != null ? c.feePct : null, buyFeeNowPct: buyNow,
+        holderRewards: !!(c.holderRewards || L.holderRoute), sniper: c.sniperStartPct ? { startPct: c.sniperStartPct, seconds: c.sniperSeconds } : null,
+        creatorBuyPct: pct(L.creatorBuyTokens, supply), creatorBuyIn: units(L.creatorBuyIn, 18), creatorHoldsPct: pct(holds, supply),
+        creatorSoldPct: L.creatorBuyTokens > 0n ? Math.min(100, Number((sold * 10000n) / L.creatorBuyTokens) / 100) : (sold > 0n ? 100 : 0),
+        creatorSoldMins: lastSellBlock != null ? ((lastSellBlock - L.block) * BLOCK_SEC) / 60 : null,
+        creatorLaunches: opt.skipCreatorCounts ? null : ((IDX.byCreator.get(L.creator) || []).length || 1),
+        priceX, graduated: priceX != null && priceX >= Math.pow(1.0001, c.gradTicks || 28200),
+        gradProgressPct: priceX != null ? Math.max(0, Math.min(100, (Math.log(Math.max(priceX, 1)) / Math.log(Math.pow(1.0001, c.gradTicks || 28200))) * 100)) : null,
+        market: m
+      };
+      if (buyNow != null && feePct != null && buyNow > feePct + 0.05) x.sniperLivePct = Math.round(buyNow * 10) / 10;
+      Object.assign(x, quickScore(x));
+      return x;
+    });
+  }
+
+  // Launch Radar: newest Montra launches with a quick risk read.
+  //   opt.limit (default 30), opt.sinceBlock (only launches after this block), opt.enrich (default true), opt.onPartial(items)
+  async function radar(opt) {
+    opt = opt || {};
+    const head = await syncIndex(24);
+    let list = IDX.list.slice().sort((a, b) => b.block - a.block);
+    if (opt.sinceBlock != null) list = list.filter(l => l.block > opt.sinceBlock);
+    const pick = list.slice(0, opt.limit || 30);
+    let items = pick.map(L => ({ token: L.token, symbol: '…', name: '', creator: L.creator, poolId: L.poolId, tx: L.tx, block: L.block,
+      launchedAt: blockTime(L.block, head), ageMin: (Date.now() - blockTime(L.block, head)) / 60000, pending: true,
+      pairAsset: L.quote === ZERO ? 'HYPE' : (C.QUOTES[lc(L.quote)] || L.quote), creatorLaunches: (IDX.byCreator.get(L.creator) || []).length,
+      creatorBuyPct: pct(L.creatorBuyTokens, L.supply || 1n) }));
+    if (opt.enrich !== false && pick.length) {
+      const step = opt.step || 6;
+      for (let i = 0; i < pick.length; i += step) {
+        const done = await enrich(pick.slice(i, i + step), head, Object.assign({ gtPages: Math.min(4, Math.ceil(pick.length / 20) + 1) }, opt));
+        done.forEach((x, k) => { items[i + k] = x; });
+        if (opt.onPartial) { try { opt.onPartial(items.slice(), i + done.length, pick.length); } catch (e) { /* ui error */ } }
+      }
+    }
+    const busiest = [...IDX.byCreator.entries()].map(([creator, t]) => ({ creator, launches: t.length })).filter(x => x.launches >= 3).sort((a, b) => b.launches - a.launches).slice(0, 10);
+    return { head, windowLaunches: IDX.list.length, windowHours: 24, items, busiest };
+  }
+  async function radarEnrich(launchItems) { // re-enrich items (e.g. after a refresh) by token address
+    const head = await syncIndex(24);
+    const by = new Map(IDX.list.map(L => [L.token, L]));
+    return enrich(launchItems.map(x => by.get(x.token)).filter(Boolean), head, {});
+  }
+
+  // Creator reputation from every Montra launch this wallet made.
+  async function creator(addr, opt) {
+    opt = opt || {};
+    const a = lc((addr || '').trim());
+    if (!isAddr(a)) throw new Error('Not a valid address');
+    const head = await syncIndex(24);
+    const r = await getLogs({ address: C.MONTRA_LAUNCHER, topics: [C.T_LAUNCH, null, '0x' + pad(a)] }, 0, head, 5000);
+    const all = r.logs.map(decodeLaunch).sort((x, y) => y.block - x.block);
+    const sample = all.slice(0, opt.limit || 20);
+    const items = [];
+    for (let i = 0; i < sample.length; i += 5) {
+      items.push(...await enrich(sample.slice(i, i + 5), head, { skipCreatorCounts: true, detailed: true, noMarket: true }));
+      if (opt.onPartial) { try { opt.onPartial(items.length, sample.length); } catch (e) { /* ui */ } }
+    }
+    items.forEach(x => { x.creatorLaunches = all.length; x.creatorLaunchesSpan = 'all'; Object.assign(x, quickScore(x)); });
+    const n = items.length;
+    const dumpedFast = items.filter(x => x.creatorBuyPct >= 0.5 && x.creatorSoldPct >= 90 && x.creatorSoldMins != null && x.creatorSoldMins <= 60).length;
+    const dumped = items.filter(x => x.creatorBuyPct >= 0.5 && x.creatorSoldPct >= 90).length;
+    const graduated = items.filter(x => x.graduated).length;
+    const dead = items.filter(x => x.priceX != null && x.priceX < 0.5 && x.ageMin > 60).length;
+    const abandoned = items.filter(x => x.priceX != null && x.priceX <= 1.05 && x.ageMin > 60).length; // nobody bought, or it went nowhere
+    const withBuy = items.filter(x => x.creatorBuyPct >= 0.5).length;
+    const nameCount = {}; items.forEach(x => { const k = (x.symbol || '').toLowerCase(); nameCount[k] = (nameCount[k] || 0) + 1; });
+    const reusedName = Object.entries(nameCount).filter(([k, n]) => k && n >= 3).sort((a, b) => b[1] - a[1])[0] || null;
+    const first = all.length ? all[all.length - 1].block : null, last = all.length ? all[0].block : null;
+    let score = 100;
+    if (withBuy) score -= Math.round((dumpedFast / withBuy) * 55 + ((dumped - dumpedFast) / withBuy) * 25);
+    if (all.length >= 100) score -= 40; else if (all.length >= 50) score -= 30; else if (all.length >= 10) score -= 15; else if (all.length >= 3) score -= 5;
+    if (n) score -= Math.round((abandoned / n) * 25);
+    if (n) score -= Math.round((dead / n) * 10);
+    if (reusedName) score -= 10;
+    if (n) score += Math.round((graduated / n) * 15);
+    score = Math.max(0, Math.min(100, score));
+    const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
+    const lastMs = items[0] ? items[0].launchedAt : null;
+    return {
+      address: a, launches: all.length, sampled: n, partial: r.partial, dumped, dumpedFast, graduated, dead, abandoned, withCreatorBuy: withBuy,
+      reusedName: reusedName ? { symbol: items.find(x => (x.symbol || '').toLowerCase() === reusedName[0]).symbol, times: reusedName[1] } : null,
+      firstBlock: first, lastBlock: last, lastLaunchAt: lastMs, firstLaunchAt: first != null ? blockTime(first, head) : null, launches24h: (IDX.byCreator.get(a) || []).length,
+      score, grade, items,
+      summary: !all.length ? 'No Montra launches from this wallet.'
+        : `${all.length} launch${all.length > 1 ? 'es' : ''}; ${graduated} of the last ${n} reached graduation, ${abandoned} went nowhere after an hour` + (withBuy ? `; sold its own buy in ${dumped} of ${withBuy} (${dumpedFast} within an hour)` : '; it never bought its own tokens') + (reusedName ? `; reused the name ${items.find(x => (x.symbol || '').toLowerCase() === reusedName[0]).symbol} ${reusedName[1]} times` : '') + '.'
+    };
+  }
+
+  // Wallet check: every token this address has received, current balances, value, quick risk, open approvals.
+  async function wallet(addr, opt) {
+    opt = opt || {};
+    const log = (m) => { try { opt.onLog && opt.onLog(m); } catch (e) { /* ignore */ } };
+    const a = lc((addr || '').trim());
+    if (!isAddr(a)) throw new Error('Not a valid address');
+    const head = Number(await rpc('eth_blockNumber', []));
+    log('Finding every token this wallet received…');
+    const [inL, apL, hypeH, codeH] = await Promise.all([
+      getLogs({ topics: [C.T_TRANSFER, null, '0x' + pad(a)] }, 0, head, 20000),
+      getLogs({ topics: [T_APPROVAL, '0x' + pad(a)] }, 0, head, 5000).catch(() => ({ logs: [] })),
+      rpc('eth_getBalance', [a, 'latest']).catch(() => '0x0'),
+      rpc('eth_getCode', [a, 'latest']).catch(() => '0x')
+    ]);
+    const tokens = [...new Set(inL.logs.filter(l => l.topics.length === 3).map(l => lc(l.address)))];
+    log(`Reading balances for ${tokens.length} tokens…`);
+    const calls = [];
+    for (const t of tokens) calls.push(['eth_call', [{ to: t, data: '0x70a08231' + pad(a) }, 'latest']], ['eth_call', [{ to: t, data: '0x95d89b41' }, 'latest']], ['eth_call', [{ to: t, data: '0x313ce567' }, 'latest']], ['eth_getCode', [t, 'latest']]);
+    const R = await rpcBatch(calls, 40);
+    let held = tokens.map((t, i) => {
+      const b = res(R[i * 4]); const d = res(R[i * 4 + 2]);
+      return { token: t, raw: b && b !== '0x' ? BigInt(b.slice(0, 66)) : 0n, symbol: decStr(res(R[i * 4 + 1])) || '?', decimals: d && d !== '0x' ? Number(BigInt(d.slice(0, 66))) : 18, montra: cloneTarget(res(R[i * 4 + 3]) || '') === C.MONTRA_MASTER };
+    }).filter(x => x.raw > 0n);
+    held.forEach(x => { x.amount = units(x.raw, x.decimals); });
+    // prices (DexScreener accepts up to 30 addresses per call)
+    log('Pricing holdings…');
+    const price = new Map();
+    for (let i = 0; i < held.length; i += 30) {
+      try {
+        const r = await fetch('https://api.dexscreener.com/tokens/v1/elysium/' + held.slice(i, i + 30).map(x => x.token).join(','));
+        const j = await r.json();
+        for (const p of (Array.isArray(j) ? j : [])) {
+          const k = lc(p.baseToken && p.baseToken.address); const liq = (p.liquidity && p.liquidity.usd) || 0;
+          if (!price.has(k) || liq > price.get(k).liq) price.set(k, { usd: Number(p.priceUsd || 0), liq, url: p.url });
+        }
+      } catch (e) { /* unpriced */ }
+    }
+    held.forEach(x => { const p = price.get(x.token); x.priceUsd = p ? p.usd : null; x.valueUsd = p ? p.usd * x.amount : null; x.liquidityUsd = p ? p.liq : null; x.url = p ? p.url : null; });
+    // quick risk for Montra holdings: who launched them and did that creator dump
+    const montraHeld = held.filter(x => x.montra);
+    if (montraHeld.length) {
+      log('Checking the creators of your Montra tokens…');
+      await syncIndex(24);
+      const lr = await rpcBatch(montraHeld.map(x => ['eth_getLogs', [{ address: C.MONTRA_LAUNCHER, fromBlock: '0x0', toBlock: 'latest', topics: [C.T_LAUNCH, '0x' + pad(x.token)] }]]), 20);
+      const launches = montraHeld.map((x, i) => { const r = res(lr[i]); return Array.isArray(r) && r[0] ? decodeLaunch(r[0]) : null; });
+      const ok = launches.filter(Boolean);
+      const en = await enrich(ok, head, {});
+      const m = new Map(en.map(e => [e.token, e]));
+      montraHeld.forEach(x => { const e = m.get(x.token); if (e) { x.quick = { score: e.score, verdict: e.verdict, flags: e.flags.slice(0, 3) }; x.creator = e.creator; x.priceX = e.priceX; } });
+    }
+    held.sort((p, q) => (q.valueUsd || 0) - (p.valueUsd || 0));
+    // approvals still open
+    log('Checking token approvals you have given…');
+    const seen = new Map();
+    for (const l of apL.logs) { if (l.topics.length < 3) continue; seen.set(lc(l.address) + '|' + tAddr(l.topics[2]), { token: lc(l.address), spender: tAddr(l.topics[2]) }); }
+    const ap = [...seen.values()];
+    const AR = await rpcBatch(ap.flatMap(x => [['eth_call', [{ to: x.token, data: '0xdd62ed3e' + pad(a) + pad(x.spender) }, 'latest']], ['eth_getCode', [x.spender, 'latest']]]), 40);
+    // how widely used is each spender? approvals it received from anyone in the last ~hour
+    const spenders = [...new Set(ap.map(x => x.spender))].slice(0, 15);
+    const hourAgo = Math.max(0, head - Math.round(3600 / BLOCK_SEC));
+    const PR = await rpcBatch(spenders.map(sp => ['eth_getLogs', [{ fromBlock: '0x' + hourAgo.toString(16), toBlock: '0x' + head.toString(16), topics: [T_APPROVAL, null, '0x' + pad(sp)] }]]), 5);
+    const pop = new Map(spenders.map((sp, i) => { const r = res(PR[i]); return [sp, Array.isArray(r) ? r.length : null]; }));
+    const known = { [C.POOL_MANAGER]: 'Uniswap v4 PoolManager', '0x000000000022d473030f116ddee9f6b43ac78ba3': 'Permit2', '0xa13f7611115752deb2b13813bdde16a5073e4b45': 'Uniswap Universal Router' };
+    const approvals = ap.map((x, i) => {
+      const v = res(AR[i * 2]); const amt = v && v !== '0x' ? BigInt(v.slice(0, 66)) : 0n; const code = res(AR[i * 2 + 1]) || '0x';
+      const h = held.find(y => y.token === x.token);
+      const used = pop.has(x.spender) ? pop.get(x.spender) : null;
+      return { token: x.token, symbol: h ? h.symbol : null, spender: x.spender, spenderName: known[x.spender] || null, unlimited: amt >= (1n << 255n), amount: amt.toString(), spenderIsContract: code !== '0x', holdingValueUsd: h ? h.valueUsd : null,
+        spenderApprovalsLastHour: used, spenderRare: used != null && used < 3 && !known[x.spender] };
+    }).filter(x => x.amount !== '0');
+    const hype = units(BigInt(hypeH || '0x0'), 18);
+    const totalUsd = held.reduce((s, x) => s + (x.valueUsd || 0), 0);
+    const risky = held.filter(x => x.quick && x.quick.verdict === 'HIGH RISK');
+    return {
+      address: a, isContract: codeH && codeH !== '0x', hype, tokens: held, tokenCount: held.length, totalUsd, partial: inL.partial,
+      approvals: approvals.sort((p, q) => Number(q.unlimited) - Number(p.unlimited)),
+      riskyCount: risky.length, unlimitedApprovals: approvals.filter(x => x.unlimited && !x.spenderName).length, riskyApprovals: approvals.filter(x => x.unlimited && (x.spenderRare || !x.spenderIsContract)).length
+    };
+  }
+
+  // Plain ERC-20 balance read (used for the $OMEN holder tier)
+  async function balanceOf(token, holder) {
+    const [b, d] = await Promise.all([call(token, '0x70a08231' + pad(holder)), tryCall(token, '0x313ce567')]);
+    const dec = d ? Number(BigInt(d)) : 18;
+    return { raw: BigInt(b || '0x0'), decimals: dec, amount: units(BigInt(b || '0x0'), dec) };
+  }
+
+  const api = { VERSION, C, scan, rpc, rpcBatch, gtNew, simulate, dexPairs, keccak256, getLogs, radar, radarEnrich, creator, wallet, balanceOf, quickScore, syncIndex, _lim: LIM, _idx: IDX };
   if (typeof window !== 'undefined') window.ElyScan = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

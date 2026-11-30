@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMEN Radar · Live Montra launch scanner for Elysium</title>
+<meta name="description" content="Every new Montra launch on Elysium, scanned in seconds: creator dumps, anti-snipe fees, serial launchers, trade fees and price since launch. Creator reputation and wallet checks. Free, non-custodial.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OMEN">
+<meta property="og:title" content="OMEN Radar · Live Montra launch scanner">
+<meta property="og:description" content="Every new Montra launch on Elysium, scanned in seconds. Creator reputation and wallet checks.">
+<meta property="og:image" content="https://omenagent.pro/og.png">
+<meta property="og:url" content="https://omenagent.pro/radar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://omenagent.pro/og.png">
+<link rel="canonical" href="https://omenagent.pro/radar">
+<meta name="theme-color" content="#08090A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{
+  --obsidian:#08090A;--carbon:#0E1013;--carbon2:#121519;--line:#1E2229;--line2:#2A2F38;
+  --ivory:#F4F4F5;--ink:#E4E4E7;--mute:#8B93A1;--dim:#7A8290;
+  --steel:#60A5FA;--sage:#2E9E6B;--amber:#D99B26;--crimson:#C94A4A;--slate:#64748B;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--obsidian);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--steel);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.skiplink{position:absolute;left:-999px;top:8px;background:var(--ivory);color:var(--obsidian);padding:8px 12px;border-radius:4px;z-index:99}.skiplink:focus{left:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:sticky;top:0;z-index:20;background:rgba(8,9,10,.92);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.1) blur(6px)}
+.nav{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center}
+.navlinks{display:flex;gap:4px;margin-left:8px}
+.navlinks a{color:var(--mute);padding:8px 10px;font-size:14px;border-radius:4px}
+.navlinks a:hover,.navlinks a[aria-current=page]{color:var(--ink);text-decoration:none;background:var(--carbon)}
+.spacer{flex:1}
+.btn{height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line2);background:var(--carbon);color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--slate)}
+.btn.primary{background:var(--ivory);color:var(--obsidian);border-color:var(--ivory)}.btn.primary:hover{background:#fff}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.burger{display:none;width:40px;height:40px;border:1px solid var(--line2);border-radius:6px;background:var(--carbon)}
+.burger svg{width:20px;height:20px}
+@media (max-width:860px){.navlinks{display:none}.burger{display:inline-flex;align-items:center;justify-content:center}#connectBtn{display:none}}
+.mnav{position:fixed;inset:0;z-index:50;background:var(--obsidian);display:none;flex-direction:column;padding:16px max(4vw,16px)}
+.mnav.open{display:flex}
+.mnav-head{display:flex;justify-content:space-between;align-items:center;height:44px}
+.mnav-close{width:40px;height:40px;border:1px solid var(--line2);border-radius:6px;background:var(--carbon);font-size:24px;line-height:1}
+.mnav ul{list-style:none;margin:24px 0;padding:0}
+.mnav li a{display:block;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--ivory);font-size:20px}
+body.mnav-lock{overflow:hidden}
+
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;color:var(--ivory);margin:28px 0 8px;font-weight:600}
+h2{font-size:22px;color:var(--ivory);margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:15px;color:var(--ivory);margin:0 0 10px;font-weight:600}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--mute)}.dim{color:var(--dim)}
+.card{background:rgba(14,16,19,.94);border:1px solid var(--line);border-radius:8px;padding:18px}
+.tag{display:inline-block;font:11px var(--mono);padding:2px 7px;border-radius:3px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.tag.live{color:var(--sage);border-color:rgba(46,158,107,.4)}
+.tag.warn{color:var(--amber);border-color:rgba(217,155,38,.45)}
+.tag.bad{color:#E07B7B;border-color:rgba(201,74,74,.5)}
+.tag.good{color:var(--sage);border-color:rgba(46,158,107,.45)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sage);margin-right:6px;box-shadow:0 0 0 0 rgba(46,158,107,.6);animation:pulse 2s infinite}
+.dot.off{background:var(--slate);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,158,107,.55)}70%{box-shadow:0 0 0 8px rgba(46,158,107,0)}100%{box-shadow:0 0 0 0 rgba(46,158,107,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font:13px var(--mono);color:var(--mute);margin:6px 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{height:34px;padding:0 12px;border:1px solid var(--line);background:rgba(14,16,19,.85);border-radius:5px;font:12px var(--mono);color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--ivory);color:var(--ivory);background:var(--carbon2)}
+.chip:hover{border-color:var(--slate)}
+input.field{height:36px;background:var(--obsidian);border:1px solid var(--line2);border-radius:5px;padding:0 10px;font:13px var(--mono);color:var(--ivory);min-width:0}
+input.field::placeholder{color:var(--dim)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:1180px){.grid{grid-template-columns:1fr}}
+
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(14,16,19,.94)}
+.lhead,.row{display:grid;grid-template-columns:minmax(110px,1.1fr) 44px 48px minmax(170px,2.4fr) minmax(110px,1fr) minmax(110px,1fr) 88px;gap:10px;align-items:center;padding:10px 14px}
+.lhead{font:11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);background:var(--carbon)}
+.row{border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.row:last-child{border-bottom:0}
+.row:hover,.row:focus-visible{background:var(--carbon2)}
+.row.new{animation:flash 1.6s ease}
+@keyframes flash{0%{background:rgba(96,165,250,.16)}100%{background:transparent}}
+.sym b{color:var(--ivory);font-weight:600;display:block;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sym span{font:11px var(--mono);color:var(--dim)}
+.cell{font:12.5px var(--mono);color:var(--ink);min-width:0}
+.cell small{display:block;color:var(--dim);font-size:11px}
+.flags{display:flex;flex-wrap:wrap;gap:4px}
+.flags .tag{white-space:normal;line-height:1.35}
+.linkbtn{background:none;border:0;padding:0;color:var(--steel);font:12.5px var(--mono)}
+.linkbtn:hover{text-decoration:underline}
+.badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:84px;padding:5px 8px;border-radius:6px;font:600 12px var(--mono);border:1px solid;line-height:1.15}
+.badge small{font-size:9.5px;font-weight:500;letter-spacing:.04em}
+.v-low{color:var(--sage);border-color:rgba(46,158,107,.5);background:rgba(46,158,107,.08)}
+.v-mid{color:var(--amber);border-color:rgba(217,155,38,.5);background:rgba(217,155,38,.08)}
+.v-high{color:#E07B7B;border-color:rgba(201,74,74,.55);background:rgba(201,74,74,.09)}
+.v-wait{color:var(--dim);border-color:var(--line2)}
+@media (max-width:860px){
+  .lhead{display:none}
+  .row{grid-template-columns:1fr auto;grid-template-areas:"sym score" "flags flags" "meta meta";gap:8px}
+  .row .sym{grid-area:sym}.row .score{grid-area:score}.row .flagcell{grid-area:flags}
+  .row .age,.row .fee,.row .creator,.row .mkt{display:none}
+  .row .meta{display:block!important;grid-area:meta}
+}
+.row .meta{display:none;font:11.5px var(--mono);color:var(--dim)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.more{display:flex;justify-content:center;padding:12px}
+
+aside .card+.card{margin-top:14px}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font:12.5px var(--mono)}
+.board li:last-child{border-bottom:0}
+.pill{font:11px var(--mono);padding:2px 6px;border-radius:10px;background:var(--carbon2);color:var(--mute)}
+
+section.page{display:none;padding-bottom:40px}
+section.page.on{display:block}
+.form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.form .field{flex:1;min-width:240px;height:44px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--carbon)}
+.stat b{display:block;font:600 20px var(--mono);color:var(--ivory)}
+.stat span{font:11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.grade{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:12px;font:700 30px var(--mono);border:1px solid}
+table.t{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+table.t th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:rgba(14,16,19,.94)}
+.note{font-size:13px;color:var(--mute);border-left:2px solid var(--line2);padding:6px 12px;margin:12px 0}
+.warnbox{border:1px solid rgba(217,155,38,.45);background:rgba(217,155,38,.07);border-radius:8px;padding:12px 14px;color:var(--ink);font-size:14px}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--steel);width:0;transition:width .3s}
+
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.open{display:block}
+.drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--obsidian);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 40px}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dhead h2{margin:0;font-size:24px}
+.close{width:40px;height:40px;border:1px solid var(--line2);border-radius:6px;background:var(--carbon);font-size:22px;line-height:1;flex:none}
+.verdict{display:flex;gap:16px;align-items:center;margin:16px 0}
+.ring{width:92px;height:92px;flex:none}
+.flaglist{list-style:none;margin:0;padding:0}
+.flaglist li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.flaglist li:last-child{border-bottom:0}
+.flaglist .p{font:12px var(--mono);color:var(--dim);margin-left:auto;white-space:nowrap}
+.sev{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.sev.high{background:var(--crimson)}.sev.med{background:var(--amber)}.sev.low{background:var(--slate)}.sev.good{background:var(--sage)}.sev.info{background:var(--steel)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font:13px var(--mono);margin:0}
+.kv dt{color:var(--dim)}.kv dd{margin:0;color:var(--ink);word-break:break-all}
+.dsec{margin-top:20px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+canvas#card{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin-top:12px;display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ivory);color:var(--obsidian);padding:10px 16px;border-radius:6px;font-size:14px;z-index:60;display:none}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;color:var(--dim);font-size:13px}
+.passgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.passgrid .card.active{border-color:var(--ivory)}
+.passgrid ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<a class="skiplink" href="#main">Skip to content</a>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/" aria-label="OMEN home"><img src="/omen-logo.png" width="111" height="32" alt="OMEN"></a>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="/">Scanner</a><a href="#radar" data-tab="radar">Radar</a><a href="#creators" data-tab="creators">Creators</a><a href="#wallet" data-tab="wallet">Wallet check</a><a href="#pass" data-tab="pass">OMEN Pass</a>
+    </nav>
+    <div class="spacer"></div>
+    <button class="btn" id="connectBtn" type="button">Connect wallet</button>
+    <button class="burger" id="openMenu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mnav-head"><img src="/omen-logo.png" width="111" height="32" alt="OMEN"><button class="mnav-close" id="closeMenu" type="button" aria-label="Close menu">×</button></div>
+  <ul>
+    <li><a href="/">Scanner</a></li><li><a href="#radar">Launch Radar</a></li><li><a href="#creators">Creators</a></li><li><a href="#wallet">Wallet check</a></li><li><a href="#pass">OMEN Pass</a></li>
+  </ul>
+  <button class="btn primary" id="mConnect" type="button">Connect wallet</button>
+</div>
+
+<main id="main" class="wrap">
+  <!-- ========== RADAR ========== -->
+  <section class="page" id="p-radar" aria-labelledby="h-radar">
+    <h1 id="h-radar">Launch Radar</h1>
+    <p class="lead">Every new Montra launch on Elysium, checked the moment it appears: did the creator dump, is the anti-snipe fee still live, how many tokens has this wallet launched today, and how far has the price moved since launch.</p>
+    <div class="status" aria-live="polite">
+      <span><i class="dot" id="liveDot"></i><span id="liveTxt">Connecting to Elysium…</span></span>
+      <span id="winTxt"></span>
+      <span id="updTxt"></span>
+    </div>
+    <div class="controls" role="group" aria-label="Filters">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="low" aria-pressed="false">Low risk only</button>
+      <button class="chip" data-f="hidehigh" aria-pressed="false">Hide high risk</button>
+      <button class="chip" data-f="sniper" aria-pressed="false">Anti-snipe live</button>
+      <button class="chip" data-f="dumped" aria-pressed="false">Creator dumped</button>
+      <button class="chip" data-f="watch" aria-pressed="false">Watchlist</button>
+      <input class="field" id="q" type="search" placeholder="Filter by ticker, token or creator" aria-label="Filter launches" style="flex:1;min-width:180px">
+      <button class="chip" id="pauseBtn" aria-pressed="false" title="Pause auto refresh">Pause</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="progress" id="radarProg" aria-hidden="true"><i></i></div>
+        <ul class="list" id="radarList" aria-label="Newest Montra launches">
+          <li class="lhead" aria-hidden="true"><span>Token</span><span>Age</span><span>Fee</span><span>What we found</span><span>Creator</span><span>Price · liq</span><span>Risk</span></li>
+          <li class="empty" id="radarEmpty">Loading the newest launches…</li>
+        </ul>
+        <div class="more"><button class="btn sm" id="moreBtn" type="button" hidden>Load older launches</button></div>
+        <p class="note">Quick checks use the launch record, the pool and the creator's wallet. Open a token for the full scan (holders, simulated buy and sell, copies of the name). Ratings are risk signals, not advice.</p>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Busiest creators · 24h</h3>
+          <p class="muted" style="font-size:13px;margin:0 0 8px">Wallets that launch many tokens a day often abandon them. Click one for its track record.</p>
+          <ul class="board" id="busyBoard"><li class="dim">Loading…</li></ul>
+        </div>
+        <div class="card">
+          <h3>Watchlist</h3>
+          <p class="muted" style="font-size:13px;margin:0 0 8px" id="watchHint">Watch a creator or a token to get an alert when the creator launches again or sells.</p>
+          <ul class="board" id="watchBoard"></ul>
+          <button class="btn sm" id="alertsBtn" type="button" style="margin-top:10px">Turn on browser alerts</button>
+        </div>
+        <div class="card" id="selfScan" hidden>
+          <h3>OMEN scans itself</h3>
+          <p class="muted" style="font-size:13px;margin:0 0 10px">The same engine, run on $OMEN, live. If we would not trust it on another token, you should not trust it on ours.</p>
+          <div id="selfScanBody" class="mono dim" style="font-size:13px">Scanning $OMEN…</div>
+        </div>
+        <div class="card" id="passMini">
+          <h3>OMEN Pass</h3>
+          <p class="muted" style="font-size:13px;margin:0" id="passMiniTxt"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== CREATORS ========== -->
+  <section class="page" id="p-creators" aria-labelledby="h-creators">
+    <h1 id="h-creators">Creator reputation</h1>
+    <p class="lead">Paste a creator wallet to see every token it launched on Montra, whether it sold its own buy, how fast, and how many of its tokens reached graduation.</p>
+    <form class="form" id="creatorForm">
+      <input class="field" id="creatorIn" placeholder="0x… creator wallet" aria-label="Creator wallet address" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Check creator</button>
+    </form>
+    <div class="progress" id="creatorProg" aria-hidden="true"><i></i></div>
+    <div id="creatorOut" aria-live="polite"></div>
+  </section>
+
+  <!-- ========== WALLET ========== -->
+  <section class="page" id="p-wallet" aria-labelledby="h-wallet">
+    <h1 id="h-wallet">Wallet check</h1>
+    <p class="lead">See every Elysium token a wallet holds, what it is worth, which Montra tokens come from creators who already sold, and which token approvals are still open. Read-only: nothing is signed or sent.</p>
+    <form class="form" id="walletForm">
+      <input class="field" id="walletIn" placeholder="0x… wallet address" aria-label="Wallet address" autocomplete="off" spellcheck="false">
+      <button class="btn primary" type="submit">Check wallet</button>
+      <button class="btn" type="button" id="useMine">Use my wallet</button>
+    </form>
+    <div class="progress" id="walletProg" aria-hidden="true"><i></i></div>
+    <p class="dim mono" id="walletLog" style="font-size:12px;min-height:18px"></p>
+    <div id="walletOut" aria-live="polite"></div>
+  </section>
+
+  <!-- ========== PASS ========== -->
+  <section class="page" id="p-pass" aria-labelledby="h-pass">
+    <h1 id="h-pass">OMEN Pass</h1>
+    <p class="lead">Holding $OMEN unlocks a faster radar, a bigger watchlist and alerts. OMEN only reads your public balance: you never sign, approve or send anything to use the Pass.</p>
+    <div class="warnbox" id="passBanner"></div>
+    <div class="passgrid" id="passGrid"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Your Pass</h3>
+      <p id="passMe" class="muted" style="margin:0 0 10px">Connect a wallet to check your tier.</p>
+      <button class="btn" type="button" id="passConnect">Connect wallet</button>
+    </div>
+    <p class="note">$OMEN is a utility token for access to OMEN features. It is not an investment product and OMEN makes no promise about its price. Only buy what you can afford to lose.</p>
+  </section>
+</main>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="shade" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="dhead"><div><div class="mono dim" style="font-size:12px" id="dSub"></div><h2 id="dTitle">Token</h2></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div id="dBody"></div>
+    <canvas id="card" width="1200" height="630" aria-label="Shareable scan card"></canvas>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<footer>
+  <div class="wrap">
+    <p>Data comes straight from the Elysium chain (Kinetiq RPC), plus DexScreener, GeckoTerminal and the Kinetiq explorer. Nothing is signed or sent; simulations run as read-only calls. OMEN ratings are automated risk signals, not financial advice: a clean scan does not mean a token is safe, and Elysium itself is new and can be paused by its operators.</p>
+    <p><a href="/">← OMEN scanner</a></p>
+  </div>
+</footer>
+
+<script src="/elysium.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* ---------- config ---------- */
+  var OMEN_TOKEN = null; // set to the $OMEN token address once it is launched on Montra
+  var TIERS = [
+    { id: 'free', name: 'Free', min: 0, refresh: 30, watch: 3, alerts: false, depth: 60, perks: ['Radar refresh every 30 s', 'Watch 3 wallets or tokens', 'Full scans, creator and wallet checks'] },
+    { id: 'holder', name: 'Holder', min: 100000, refresh: 10, watch: 25, alerts: true, depth: 150, perks: ['Radar refresh every 10 s', 'Watch 25 wallets or tokens', 'Browser alerts for watched creators', 'Longer radar history'] },
+    { id: 'pro', name: 'Pro', min: 1000000, refresh: 5, watch: 100, alerts: true, depth: 300, perks: ['Radar refresh every 5 s', 'Watch 100 wallets or tokens', 'Alerts for watched creators and tokens', 'Longest radar history'] }
+  ];
+  var EXPLORER = 'https://elysium.kinetiq.xyz';
+
+  /* ---------- helpers ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function short(a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }
+  function ago(min) { if (min == null) return '—'; if (min < 1) return Math.max(1, Math.round(min * 60)) + 's'; if (min < 60) return Math.round(min) + 'm'; if (min < 1440) return Math.round(min / 60) + 'h'; return Math.round(min / 1440) + 'd'; }
+  function usd(n) { if (n == null || isNaN(n)) return '—'; if (n === 0) return '$0'; if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M'; if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K'; if (n >= 1) return '$' + n.toFixed(0); return '$' + n.toPrecision(2); }
+  function px(x) { if (x == null) return '—'; if (x >= 100) return Math.round(x).toLocaleString('en-US') + '×'; return x.toFixed(x < 10 ? 2 : 1) + '×'; }
+  function vclass(v) { return v === 'LOW RISK' ? 'v-low' : v === 'ELEVATED RISK' ? 'v-mid' : v === 'HIGH RISK' ? 'v-high' : 'v-wait'; }
+  function vshort(v) { return v === 'LOW RISK' ? 'LOW' : v === 'ELEVATED RISK' ? 'ELEVATED' : v === 'HIGH RISK' ? 'HIGH' : '…'; }
+  function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test((a || '').trim()); }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('omen.' + k) || 'null'); localStorage.setItem('omen.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+  var toastT;
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, 2600); }
+  function prog(id, f) { var el = $(id + ' i'); if (el) el.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; if (f >= 1) setTimeout(function () { if (el) el.style.width = '0'; }, 600); }
+
+  /* ---------- state ---------- */
+  var S = { items: [], seen: {}, head: null, filter: 'all', q: '', paused: false, timer: null, busy: false, tier: TIERS[0], account: null, balance: null, watch: store('watch') || [], alerts: store('alerts') || false, shown: 40 };
+
+  /* ---------- tabs / routing ---------- */
+  function route() {
+    var h = (location.hash || '#radar').slice(1);
+    var parts = h.split('/');
+    var tab = ['radar', 'creators', 'wallet', 'pass', 'token'].indexOf(parts[0]) >= 0 ? parts[0] : 'radar';
+    if (tab === 'token') { showTab('radar'); if (!S.started) { S.started = true; loadRadar(true).then(schedule); } if (isAddr(parts[1])) openToken(parts[1]); return; }
+    if ($('#drawer').classList.contains('open')) closeDrawer();
+    showTab(tab);
+    if (tab === 'radar' && !S.started) { S.started = true; loadRadar(true).then(schedule); }
+    if (tab === 'creators' && isAddr(parts[1]) && $('#creatorIn').value.toLowerCase() !== parts[1].toLowerCase()) { $('#creatorIn').value = parts[1]; runCreator(parts[1]); }
+    if (tab === 'wallet' && isAddr(parts[1]) && $('#walletIn').value.toLowerCase() !== parts[1].toLowerCase()) { $('#walletIn').value = parts[1]; runWallet(parts[1]); }
+  }
+  function showTab(tab) {
+    $$('section.page').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + tab); });
+    $$('.navlinks a[data-tab]').forEach(function (a) { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = { radar: 'OMEN Radar · Live Montra launch scanner for Elysium', creators: 'Creator reputation · OMEN', wallet: 'Wallet check · OMEN', pass: 'OMEN Pass' }[tab] || document.title;
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- mobile menu ---------- */
+  (function () {
+    var m = $('#mnav'), open = $('#openMenu');
+    function set(o) { m.classList.toggle('open', o); document.body.classList.toggle('mnav-lock', o); open.setAttribute('aria-expanded', String(o)); if (o) $('#closeMenu').focus(); else open.focus(); }
+    open.addEventListener('click', function () { set(true); });
+    $('#closeMenu').addEventListener('click', function () { set(false); });
+    $$('#mnav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+    $('#mConnect').addEventListener('click', function () { set(false); connect(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('open')) set(false); });
+  })();
+
+  /* ---------- radar ---------- */
+  function matches(x) {
+    var f = S.filter;
+    if (f === 'low' && x.verdict !== 'LOW RISK') return false;
+    if (f === 'hidehigh' && x.verdict === 'HIGH RISK') return false;
+    if (f === 'sniper' && !x.sniperLivePct) return false;
+    if (f === 'dumped' && !(x.flags || []).some(function (g) { return g.key === 'dumped'; })) return false;
+    if (f === 'watch' && !isWatched(x.creator) && !isWatched(x.token)) return false;
+    if (S.q) { var q = S.q.toLowerCase(); if ((x.symbol || '').toLowerCase().indexOf(q) < 0 && x.token.indexOf(q) < 0 && x.creator.indexOf(q) < 0) return false; }
+    return true;
+  }
+  function flagChips(x) {
+    if (x.pending) return '<span class="tag">checking…</span>';
+    var out = [];
+    (x.flags || []).filter(function (g) { return g.pts > 0; }).slice(0, 3).forEach(function (g) {
+      out.push('<span class="tag ' + (g.sev === 'high' ? 'bad' : g.sev === 'med' ? 'warn' : '') + '">' + esc(g.text) + '</span>');
+    });
+    if (!out.length) out.push('<span class="tag good">No red flags in quick check</span>');
+    return out.join('');
+  }
+  function rowHTML(x, fresh) {
+    var mk = x.market;
+    var mkt = (x.priceX != null ? px(x.priceX) : '—') + (mk ? ' · ' + usd(mk.liquidityUsd) : '') + '<small>' + (mk ? (mk.buys || 0) + ' buys · ' + (mk.sells || 0) + ' sells' : 'price vs launch') + '</small>';
+    var fee = x.feePct != null ? x.feePct + '%' : '—';
+    var cre = '<button class="linkbtn" data-creator="' + x.creator + '" title="Creator track record">' + short(x.creator) + '</button><small>' + (x.creatorLaunches || 1) + ' launch' + ((x.creatorLaunches || 1) > 1 ? 'es' : '') + ' · 24h' + (isWatched(x.creator) ? ' · watched' : '') + '</small>';
+    var v = x.pending ? '…' : vshort(x.verdict);
+    return '<li class="row' + (fresh ? ' new' : '') + '" tabindex="0" data-token="' + x.token + '" aria-label="' + esc((x.symbol || '') + ', ' + (x.verdict || 'checking')) + '">' +
+      '<div class="sym"><b>' + esc(x.symbol || '…') + '</b><span>' + esc(x.pairAsset || '') + ' pair · ' + short(x.token) + '</span></div>' +
+      '<div class="cell age">' + ago(x.ageMin) + '</div>' +
+      '<div class="cell fee">' + fee + (x.sniperLivePct ? '<small style="color:#E07B7B">buy ' + x.sniperLivePct + '%</small>' : '') + '</div>' +
+      '<div class="flagcell"><div class="flags">' + flagChips(x) + '</div></div>' +
+      '<div class="cell creator">' + cre + '</div>' +
+      '<div class="cell mkt">' + mkt + '</div>' +
+      '<div class="score"><span class="badge ' + (x.pending ? 'v-wait' : vclass(x.verdict)) + '">' + (x.pending ? '…' : x.score) + '<small>' + v + '</small></span></div>' +
+      '<div class="meta">' + ago(x.ageMin) + ' old · fee ' + fee + ' · creator ' + short(x.creator) + ' (' + (x.creatorLaunches || 1) + ' in 24h) · ' + (x.priceX != null ? px(x.priceX) : '—') + (mk ? ' · ' + usd(mk.liquidityUsd) + ' liq' : '') + '</div>' +
+      '</li>';
+  }
+  function renderRadar(freshSet) {
+    var list = $('#radarList');
+    var rows = S.items.filter(matches).slice(0, S.shown);
+    $$('.row, .empty', list).forEach(function (n) { n.remove(); });
+    if (!rows.length) { list.insertAdjacentHTML('beforeend', '<li class="empty">' + (S.items.length ? 'No launch matches this filter right now.' : 'Loading the newest launches…') + '</li>'); }
+    else list.insertAdjacentHTML('beforeend', rows.map(function (x) { return rowHTML(x, freshSet && freshSet[x.token]); }).join(''));
+    $('#moreBtn').hidden = S.items.filter(matches).length <= S.shown;
+  }
+  function renderBusy(b) {
+    var el = $('#busyBoard');
+    if (!b || !b.length) { el.innerHTML = '<li class="dim">No wallet launched 3+ tokens in 24h.</li>'; return; }
+    el.innerHTML = b.map(function (c) { return '<li><button class="linkbtn" data-creator="' + c.creator + '">' + short(c.creator) + '</button><span class="pill">' + c.launches + ' launches</span></li>'; }).join('');
+  }
+  function setLive(ok, txt) { $('#liveDot').classList.toggle('off', !ok); $('#liveTxt').textContent = txt; }
+  function mergeItems(newItems) {
+    var by = {}; S.items.forEach(function (x, i) { by[x.token] = i; });
+    newItems.forEach(function (x) { if (by[x.token] != null) S.items[by[x.token]] = x; else S.items.push(x); });
+    S.items.sort(function (a, b) { return b.block - a.block; });
+    if (S.items.length > S.tier.depth) S.items.length = S.tier.depth;
+  }
+  async function loadRadar(initial) {
+    if (S.busy || typeof ElyScan === 'undefined') return;
+    S.busy = true;
+    try {
+      var fresh = {};
+      var opt = { limit: initial ? 30 : 40, onPartial: function (items, done, total) { prog('#radarProg', done / total); mergeItems(items.filter(function (x) { return !x.pending || !S.seen[x.token]; })); renderRadar(fresh); } };
+      if (!initial && S.head != null) opt.sinceBlock = S.head;
+      var r = await ElyScan.radar(opt);
+      r.items.forEach(function (x) { if (!S.seen[x.token]) { if (!initial) { fresh[x.token] = 1; notifyNew(x); } S.seen[x.token] = 1; } });
+      mergeItems(r.items);
+      S.head = r.head;
+      renderRadar(fresh); renderBusy(r.busiest);
+      $('#winTxt').textContent = r.windowLaunches.toLocaleString('en-US') + ' Montra launches in the last 24h';
+      setLive(true, S.paused ? 'Paused' : 'Live on Elysium');
+      $('#updTxt').textContent = 'updated ' + new Date().toLocaleTimeString();
+      prog('#radarProg', 1);
+      // refresh the newest rows so countdowns, dumps and prices stay current
+      if (!initial) {
+        var top = S.items.slice(0, 12).filter(function (x) { return !fresh[x.token] && x.ageMin < 30; });
+        if (top.length) { var re = await ElyScan.radarEnrich(top); re.forEach(function (x) { checkWatchedDump(x); }); mergeItems(re); renderRadar(); }
+      }
+    } catch (e) {
+      setLive(false, 'Elysium node busy, retrying… (' + (e && e.message ? e.message.slice(0, 60) : 'error') + ')');
+    } finally { S.busy = false; }
+  }
+  function schedule() {
+    clearInterval(S.timer);
+    if (!S.started) return;
+    S.timer = setInterval(function () {
+      if (S.paused || document.hidden || !$('#p-radar').classList.contains('on')) return;
+      S.items.forEach(function (x) { x.ageMin = (Date.now() - x.launchedAt) / 60000; });
+      loadRadar(false);
+    }, S.tier.refresh * 1000);
+  }
+  $$('.controls .chip[data-f]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.filter = b.dataset.f; S.shown = 40;
+      $$('.controls .chip[data-f]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      renderRadar();
+    });
+  });
+  $('#q').addEventListener('input', function (e) { S.q = e.target.value.trim(); renderRadar(); });
+  $('#pauseBtn').addEventListener('click', function (e) { S.paused = !S.paused; e.target.setAttribute('aria-pressed', String(S.paused)); e.target.textContent = S.paused ? 'Resume' : 'Pause'; setLive(!S.paused, S.paused ? 'Paused' : 'Live on Elysium'); });
+  $('#moreBtn').addEventListener('click', function () { S.shown += 40; renderRadar(); });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-creator]');
+    if (c) { e.stopPropagation(); location.hash = '#creators/' + c.dataset.creator; return; }
+    var w = e.target.closest('[data-unwatch]');
+    if (w) { unwatch(w.dataset.unwatch); return; }
+    var r = e.target.closest('.row[data-token]');
+    if (r) openToken(r.dataset.token);
+  });
+  $('#radarList').addEventListener('keydown', function (e) { var r = e.target.closest('.row[data-token]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openToken(r.dataset.token); } });
+
+  /* ---------- watchlist & alerts ---------- */
+  function isWatched(a) { return S.watch.indexOf((a || '').toLowerCase()) >= 0; }
+  function watch(a, label) {
+    a = a.toLowerCase();
+    if (isWatched(a)) return toast('Already on your watchlist');
+    if (S.watch.length >= S.tier.watch) return toast('Your Pass allows ' + S.tier.watch + ' watched items. Unwatch one or upgrade your Pass.');
+    S.watch.push(a); store('watch', S.watch); var labels = store('watchLabels') || {}; labels[a] = label || ''; store('watchLabels', labels);
+    renderWatch(); renderRadar(); toast('Added to watchlist');
+  }
+  function unwatch(a) { S.watch = S.watch.filter(function (x) { return x !== a; }); store('watch', S.watch); renderWatch(); renderRadar(); }
+  function renderWatch() {
+    var labels = store('watchLabels') || {};
+    $('#watchBoard').innerHTML = S.watch.length ? S.watch.map(function (a) { return '<li><span>' + esc(labels[a] || short(a)) + '</span><button class="linkbtn" data-unwatch="' + a + '">remove</button></li>'; }).join('') : '';
+    $('#watchHint').textContent = S.watch.length ? S.watch.length + ' of ' + S.tier.watch + ' slots used.' : 'Watch a creator or a token to get an alert when the creator launches again or sells.';
+    $('#alertsBtn').textContent = S.alerts ? 'Browser alerts on' : 'Turn on browser alerts';
+  }
+  $('#alertsBtn').addEventListener('click', async function () {
+    if (!S.tier.alerts) return toast('Alerts are part of the Holder and Pro Pass.');
+    if (!('Notification' in window)) return toast('This browser does not support alerts.');
+    var p = await Notification.requestPermission();
+    S.alerts = p === 'granted'; store('alerts', S.alerts); renderWatch();
+    toast(S.alerts ? 'Alerts on while this tab is open' : 'Alerts were not allowed');
+  });
+  function notify(title, body, token) {
+    if (!S.alerts || !S.tier.alerts || !('Notification' in window) || Notification.permission !== 'granted') return;
+    try { var n = new Notification(title, { body: body, icon: '/favicon-64.png', tag: token || title }); n.onclick = function () { window.focus(); if (token) openToken(token); }; } catch (e) { /* ignore */ }
+  }
+  function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Montra.', x.token); }
+  var dumpSeen = store('dumpSeen') || {};
+  function checkWatchedDump(x) {
+    if (!(isWatched(x.token) || isWatched(x.creator))) return;
+    if (x.creatorSoldPct >= 90 && x.creatorBuyPct >= 0.5 && !dumpSeen[x.token]) { dumpSeen[x.token] = 1; store('dumpSeen', dumpSeen); notify('Creator sold ' + (x.symbol || ''), 'The creator of ' + (x.symbol || short(x.token)) + ' sold or moved ' + Math.round(x.creatorSoldPct) + '% of their buy.', x.token); }
+  }
+
+  /* ---------- token drawer (full scan) ---------- */
+  var lastRep = null;
+  function openDrawer() { var d = $('#drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); document.body.classList.add('mnav-lock'); setTimeout(function () { $('.close', d).focus(); }, 30); }
+  function closeDrawer() { var d = $('#drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); document.body.classList.remove('mnav-lock'); $('#card').style.display = 'none'; if (/^#token\//.test(location.hash)) history.replaceState(null, '', '#radar'); }
+  $$('#drawer [data-close]').forEach(function (b) { b.addEventListener('click', closeDrawer); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#drawer').classList.contains('open')) closeDrawer(); });
+  function ring(score, verdict) {
+    var col = verdict === 'LOW RISK' ? '#2E9E6B' : verdict === 'ELEVATED RISK' ? '#D99B26' : '#C94A4A';
+    var c = 2 * Math.PI * 40, off = c * (1 - score / 100);
+    return '<svg class="ring" viewBox="0 0 92 92" role="img" aria-label="Score ' + score + ' of 100"><circle cx="46" cy="46" r="40" fill="none" stroke="#1E2229" stroke-width="8"/><circle cx="46" cy="46" r="40" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#F4F4F5">' + score + '</text></svg>';
+  }
+  async function openToken(ca) {
+    ca = ca.toLowerCase();
+    if (location.hash !== '#token/' + ca) history.replaceState(null, '', '#token/' + ca);
+    var quick = S.items.filter(function (x) { return x.token === ca; })[0];
+    $('#dTitle').textContent = quick ? quick.symbol : short(ca);
+    $('#dSub').textContent = 'Full scan · ' + short(ca);
+    $('#dBody').innerHTML = '<div class="progress" id="dProg"><i style="width:30%"></i></div><p class="muted mono" id="dLog" style="font-size:12px">Starting full scan…</p>';
+    openDrawer();
+    try {
+      var rep = await ElyScan.scan(ca, { onLog: function (m) { var l = $('#dLog'); if (l) l.textContent = m; var p = $('#dProg i'); if (p) p.style.width = Math.min(95, parseFloat(p.style.width) + 12) + '%'; } });
+      lastRep = rep;
+      renderReport(rep);
+    } catch (e) {
+      $('#dBody').innerHTML = '<p class="warnbox">Scan failed: ' + esc(e.message || e) + '</p>';
+    }
+  }
+  function renderReport(r) {
+    var m = r.montra, h = r.holders, c = r.creator, s = r.sim, mk = r.market;
+    $('#dTitle').textContent = (r.token.symbol || '?') + (r.token.name && r.token.name !== r.token.symbol ? ' · ' + r.token.name : '');
+    $('#dSub').textContent = (r.kind === 'montra' ? 'Montra launch' : r.kind === 'contract' ? 'Custom contract' : 'Montra record mismatch') + ' · ' + r.address;
+    var html = '';
+    html += '<div class="verdict">' + ring(r.score, r.verdict) + '<div><span class="badge ' + vclass(r.verdict) + '" style="min-width:auto;padding:6px 10px">' + esc(r.verdict) + '</span><p class="muted" style="margin:8px 0 0;font-size:14px">' + (r.ageHours != null ? 'Launched ' + ago(r.ageHours * 60) + ' ago · ' : '') + (mk ? usd(mk.liquidityUsd) + ' liquidity · ' + usd(mk.fdv) + ' FDV' : 'no market yet') + '</p></div></div>';
+    html += '<div class="actions">' +
+      '<button class="btn sm" type="button" id="shareBtn">Share scan card</button>' +
+      '<button class="btn sm" type="button" id="watchTok">Watch token</button>' +
+      (m ? '<button class="btn sm" type="button" id="watchCre">Watch creator</button>' : '') +
+      '<a class="btn sm" href="/?q=' + r.address + '">Open in scanner</a>' +
+      (mk && mk.url ? '<a class="btn sm" href="' + esc(mk.url) + '" target="_blank" rel="noopener">Chart ↗</a>' : '') +
+      '<a class="btn sm" href="' + EXPLORER + '/token/' + r.address + '" target="_blank" rel="noopener">Explorer ↗</a></div>';
+    html += '<div class="dsec"><h3>What we found</h3><ul class="flaglist">' + r.flags.map(function (f) { return '<li><i class="sev ' + f.sev + '"></i><span>' + esc(f.text) + '</span>' + (f.pts ? '<span class="p">−' + f.pts + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
+      (r.notes.length ? '<p class="note">' + r.notes.map(esc).join('<br>') + '</p>' : '') + '</div>';
+    if (m) {
+      html += '<div class="dsec"><h3>Montra launch</h3><dl class="kv">' +
+        '<dt>Trade fee</dt><dd>' + (m.feePct != null ? m.feePct + '% per buy and sell' : '—') + (m.feeAtLaunchPct != null && m.feeAtLaunchPct !== m.feePct ? ' (was ' + m.feeAtLaunchPct + '%)' : '') + '</dd>' +
+        '<dt>Anti-snipe</dt><dd>' + (m.sniper ? (m.sniper.activeNowPct ? '<b style="color:#E07B7B">live: ' + m.sniper.activeNowPct + '% on buys</b>' : 'ended') + ' (' + m.sniper.startPct + '% for ' + m.sniper.seconds + 's)' : 'off') + '</dd>' +
+        '<dt>Pair</dt><dd>' + esc(m.pairAsset) + '</dd>' +
+        '<dt>Price since launch</dt><dd>' + px(m.priceX) + (m.graduated ? ' · graduated' : m.gradProgressPct != null ? ' · ' + Math.round(m.gradProgressPct) + '% to graduation (16.8×)' : '') + '</dd>' +
+        '<dt>Creator first buy</dt><dd>' + (m.creatorBuyPct ? m.creatorBuyPct.toFixed(2) + '% of supply' : 'none') + '</dd>' +
+        '<dt>Fees go to</dt><dd>' + (m.holderRewards ? 'holders' : short(m.feeRecipient)) + '</dd>' +
+        '<dt>Launch tx</dt><dd><a href="' + EXPLORER + '/tx/' + m.launchTx + '" target="_blank" rel="noopener">' + short(m.launchTx) + ' ↗</a></dd></dl></div>';
+    }
+    if (c) {
+      html += '<div class="dsec"><h3>Creator</h3><dl class="kv">' +
+        '<dt>Wallet</dt><dd><button class="linkbtn" data-creator="' + c.address + '">' + c.address + '</button></dd>' +
+        '<dt>Holds now</dt><dd>' + (c.holdsPct != null ? c.holdsPct.toFixed(2) + '% of supply' : '—') + '</dd>' +
+        (c.soldShare != null ? '<dt>Sold or moved</dt><dd>' + Math.min(100, c.soldShare).toFixed(0) + '% of what it received</dd>' : '') +
+        '<dt>Montra launches</dt><dd>' + (c.launches != null ? c.launches : '—') + ' (all time)</dd></dl></div>';
+    }
+    if (s) {
+      html += '<div class="dsec"><h3>Simulation</h3><p class="muted" style="font-size:14px;margin:0">' + (s.ran ? (s.leg1Ok ? (s.mode === 'pool' ? 'Buy from the pool: passed' : 'Transfer: passed') + (s.leg1TaxPct > 0.5 ? ' (' + s.leg1TaxPct.toFixed(1) + '% taken)' : '') : '<b style="color:#E07B7B">Buy failed</b>') + ' · ' + (s.leg2Ok ? (s.mode === 'pool' ? 'Sell back to the pool: passed' : 'Transfer back: passed') + (s.leg2TaxPct > 0.5 ? ' (' + s.leg2TaxPct.toFixed(1) + '% taken)' : '') : '<b style="color:#E07B7B">Sell failed</b>') : 'Could not run: ' + esc(s.error || '')) + '. Read-only call, nothing was sent.</p></div>';
+    }
+    if (h && h.top && h.top.length) {
+      html += '<div class="dsec"><h3>Top holders</h3><div class="tablewrap"><table class="t"><thead><tr><th>Wallet</th><th>Share</th><th>Label</th></tr></thead><tbody>' +
+        h.top.slice(0, 10).map(function (t) { return '<tr><td><a href="' + EXPLORER + '/address/' + t.address + '" target="_blank" rel="noopener">' + short(t.address) + '</a></td><td>' + t.pct.toFixed(2) + '%</td><td>' + esc(t.label || '') + (t.scam ? ' <span class="tag bad">flagged</span>' : '') + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="dim" style="font-size:12px">Top 10 wallets (pools and burns excluded): ' + h.top10Pct.toFixed(1) + '% · in pools: ' + h.inPoolPct.toFixed(1) + '%</p></div>';
+    }
+    if (r.copycats && r.copycats.length) {
+      html += '<div class="dsec"><h3>Same name or ticker</h3><ul class="board">' + r.copycats.slice(0, 6).map(function (x) { return '<li><a href="#token/' + x.address + '">' + esc(x.symbol) + ' · ' + short(x.address) + '</a><span class="pill">' + usd(x.liquidityUsd) + (x.olderThanThis ? ' · older' : '') + '</span></li>'; }).join('') + '</ul></div>';
+    }
+    html += '<p class="dim" style="font-size:12px;margin-top:20px">Scanned ' + new Date(r.scannedAt).toLocaleString() + ' · OMEN engine ' + esc(r.version) + '. Risk signals, not advice.</p>';
+    $('#dBody').innerHTML = html;
+    $('#shareBtn').addEventListener('click', function () { shareCard(r); });
+    $('#watchTok').addEventListener('click', function () { watch(r.address, r.token.symbol); });
+    if ($('#watchCre')) $('#watchCre').addEventListener('click', function () { watch(m.creator, 'creator of ' + r.token.symbol); });
+  }
+
+  /* ---------- share card ---------- */
+  var logoImg = new Image(); logoImg.src = '/omen-logo.png';
+  function drawCard(r) {
+    var cv = $('#card'), g = cv.getContext('2d'), W = 1200, H = 630;
+    var col = r.verdict === 'LOW RISK' ? '#2E9E6B' : r.verdict === 'ELEVATED RISK' ? '#D99B26' : '#C94A4A';
+    g.fillStyle = '#08090A'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1;
+    for (var x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (var y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = col; g.fillRect(0, 0, 10, H);
+    try { if (logoImg.complete && logoImg.naturalWidth) g.drawImage(logoImg, 60, 48, 166, 48); } catch (e) { /* ignore */ }
+    g.font = '500 20px "JetBrains Mono", monospace'; g.fillStyle = '#7A8290'; g.textAlign = 'right';
+    g.fillText('TOKEN FORENSICS · ELYSIUM', W - 60, 80); g.textAlign = 'left';
+    g.font = '600 72px Inter, system-ui, sans-serif'; g.fillStyle = '#F4F4F5';
+    var sym = '$' + (r.token.symbol || '?'); if (sym.length > 14) sym = sym.slice(0, 13) + '…';
+    g.fillText(sym, 60, 210);
+    g.font = '400 22px "JetBrains Mono", monospace'; g.fillStyle = '#8B93A1';
+    g.fillText(r.address.slice(0, 10) + '…' + r.address.slice(-8) + (r.kind === 'montra' ? '  ·  Montra launch' : ''), 60, 250);
+    // score ring
+    var cx = W - 190, cy = 250, rad = 104;
+    g.lineWidth = 18; g.strokeStyle = '#1E2229'; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = col; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (r.score / 100)); g.stroke(); g.lineCap = 'butt';
+    g.textAlign = 'center'; g.fillStyle = '#F4F4F5'; g.font = '600 64px "JetBrains Mono", monospace'; g.fillText(String(r.score), cx, cy + 12);
+    g.font = '500 18px "JetBrains Mono", monospace'; g.fillStyle = '#8B93A1'; g.fillText('/ 100', cx, cy + 44);
+    g.fillStyle = col; g.font = '700 24px "JetBrains Mono", monospace'; g.fillText(r.verdict, cx, cy + rad + 52); g.textAlign = 'left';
+    // findings
+    var fl = r.flags.filter(function (f) { return f.pts > 0; }).slice(0, 3);
+    if (!fl.length) fl = r.flags.filter(function (f) { return f.sev === 'good'; }).slice(0, 3);
+    g.font = '400 25px Inter, system-ui, sans-serif';
+    fl.forEach(function (f, i) {
+      var yy = 330 + i * 56;
+      g.fillStyle = f.sev === 'high' ? '#C94A4A' : f.sev === 'med' ? '#D99B26' : f.sev === 'good' ? '#2E9E6B' : '#64748B';
+      g.beginPath(); g.arc(70, yy - 8, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#E4E4E7'; var t = f.text; while (g.measureText(t).width > 760 && t.length > 10) t = t.slice(0, -2); if (t !== f.text) t += '…';
+      g.fillText(t, 92, yy);
+    });
+    g.fillStyle = '#1E2229'; g.fillRect(60, H - 92, W - 120, 1);
+    g.font = '500 22px "JetBrains Mono", monospace'; g.fillStyle = '#F4F4F5'; g.fillText('omenagent.pro', 60, H - 50);
+    g.fillStyle = '#7A8290'; g.textAlign = 'right'; g.font = '400 18px "JetBrains Mono", monospace';
+    g.fillText(new Date(r.scannedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC · not financial advice', W - 60, H - 50); g.textAlign = 'left';
+    return cv;
+  }
+  function shareCard(r) {
+    var cv = drawCard(r); cv.style.display = 'block';
+    var url = 'https://omenagent.pro/radar#token/' + r.address;
+    var text = 'OMEN scan of $' + (r.token.symbol || '?') + ' on Elysium: ' + r.score + '/100 ' + r.verdict + '.';
+    var box = document.createElement('div'); box.className = 'actions';
+    box.innerHTML = '<button class="btn sm" type="button" data-a="dl">Download image</button><button class="btn sm" type="button" data-a="copy">Copy image</button>' +
+      (navigator.share ? '<button class="btn sm" type="button" data-a="native">Share…</button>' : '') +
+      '<a class="btn sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '">Post on X ↗</a>' +
+      '<a class="btn sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text) + '">Telegram ↗</a>' +
+      '<button class="btn sm" type="button" data-a="link">Copy link</button>';
+    var old = $('#shareActions'); if (old) old.remove(); box.id = 'shareActions';
+    cv.parentNode.insertBefore(box, cv.nextSibling);
+    var fname = 'omen-' + (r.token.symbol || 'scan').replace(/[^a-z0-9]+/gi, '').toLowerCase() + '.png';
+    box.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'dl') { var l = document.createElement('a'); l.download = fname; l.href = cv.toDataURL('image/png'); l.click(); }
+      if (a.dataset.a === 'link') { navigator.clipboard && navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }); }
+      if (a.dataset.a === 'copy') cv.toBlob(function (b) { if (!b || !window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) return toast('Copying images is not supported here; use Download.'); navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { toast('Image copied'); }, function () { toast('Copy blocked; use Download.'); }); });
+      if (a.dataset.a === 'native') cv.toBlob(function (b) { var f = new File([b], fname, { type: 'image/png' }); var d = { title: 'OMEN scan', text: text, url: url }; if (navigator.canShare && navigator.canShare({ files: [f] })) d.files = [f]; navigator.share(d).catch(function () { }); });
+    });
+    cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ---------- creators ---------- */
+  var creatorRun = 0;
+  async function runCreator(addr) {
+    var id = ++creatorRun, out = $('#creatorOut');
+    if (!isAddr(addr)) { out.innerHTML = '<p class="warnbox">Enter a valid 0x wallet address.</p>'; return; }
+    out.innerHTML = '<p class="muted">Reading every Montra launch from ' + short(addr) + '…</p>'; prog('#creatorProg', 0.1);
+    try {
+      var r = await ElyScan.creator(addr, { onPartial: function (d, n) { prog('#creatorProg', 0.1 + 0.9 * d / Math.max(1, n)); } });
+      if (id !== creatorRun) return;
+      prog('#creatorProg', 1);
+      var gcol = r.score >= 70 ? 'v-low' : r.score >= 40 ? 'v-mid' : 'v-high';
+      var html = '<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="grade ' + gcol + '">' + (r.launches ? r.grade : '—') + '</span><div style="flex:1;min-width:220px"><div class="mono dim" style="font-size:12px">' + r.address + '</div><p style="margin:6px 0 0">' + esc(r.summary) + '</p></div>' +
+        '<button class="btn sm" type="button" id="watchCreator">Watch creator</button></div>' +
+        '<div class="stats"><div class="stat"><b>' + r.launches + '</b><span>Launches (all)</span></div><div class="stat"><b>' + r.launches24h + '</b><span>In last 24h</span></div><div class="stat"><b>' + r.dumped + '/' + r.withCreatorBuy + '</b><span>Sold own buy</span></div><div class="stat"><b>' + r.dumpedFast + '</b><span>Sold within 1h</span></div><div class="stat"><b>' + r.abandoned + '/' + r.sampled + '</b><span>Went nowhere</span></div><div class="stat"><b>' + r.graduated + '</b><span>Graduated</span></div><div class="stat"><b>' + r.score + '</b><span>Reputation /100</span></div></div>' +
+        (r.sampled < r.launches ? '<p class="dim" style="font-size:12px;margin:0">Track record uses the ' + r.sampled + ' most recent launches.</p>' : '') + '</div>';
+      if (r.items.length) {
+        html += '<h2 style="margin-top:22px">Tokens</h2><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Launched</th><th>Creator buy</th><th>Sold</th><th>Price since launch</th><th>Quick risk</th></tr></thead><tbody>' +
+          r.items.map(function (x) { return '<tr><td><a href="#token/' + x.token + '">' + esc(x.symbol) + '</a><div class="dim" style="font-size:11px">' + short(x.token) + '</div></td><td>' + ago(x.ageMin) + ' ago</td><td>' + (x.creatorBuyPct ? x.creatorBuyPct.toFixed(2) + '%' : '—') + '</td><td>' + (x.creatorBuyPct >= 0.5 ? Math.round(x.creatorSoldPct) + '%' + (x.creatorSoldMins != null && x.creatorSoldPct >= 90 ? ' <span class="dim">in ' + ago(x.creatorSoldMins) + '</span>' : '') : '—') + '</td><td>' + px(x.priceX) + (x.graduated ? ' <span class="tag good">graduated</span>' : '') + '</td><td><span class="badge ' + vclass(x.verdict) + '" style="min-width:70px">' + x.score + '<small>' + vshort(x.verdict) + '</small></span></td></tr>'; }).join('') +
+          '</tbody></table></div>';
+      }
+      out.innerHTML = html;
+      var wb = $('#watchCreator'); if (wb) wb.addEventListener('click', function () { watch(r.address, 'creator ' + short(r.address)); });
+    } catch (e) { if (id === creatorRun) { out.innerHTML = '<p class="warnbox">Could not read this creator: ' + esc(e.message || e) + '</p>'; prog('#creatorProg', 1); } }
+  }
+  $('#creatorForm').addEventListener('submit', function (e) { e.preventDefault(); var a = $('#creatorIn').value.trim(); if (isAddr(a)) location.hash = '#creators/' + a.toLowerCase(); runCreator(a); });
+
+  /* ---------- wallet check ---------- */
+  var walletRun = 0;
+  async function runWallet(addr) {
+    var id = ++walletRun, out = $('#walletOut');
+    if (!isAddr(addr)) { out.innerHTML = '<p class="warnbox">Enter a valid 0x wallet address.</p>'; return; }
+    out.innerHTML = ''; $('#walletLog').textContent = 'Starting…'; prog('#walletProg', 0.1);
+    try {
+      var w = await ElyScan.wallet(addr, { onLog: function (m) { if (id === walletRun) { $('#walletLog').textContent = m; var el = $('#walletProg i'); prog('#walletProg', Math.min(0.9, (parseFloat(el.style.width) || 10) / 100 + 0.2)); } } });
+      if (id !== walletRun) return;
+      prog('#walletProg', 1); $('#walletLog').textContent = '';
+      var html = '<div class="stats"><div class="stat"><b>' + usd(w.totalUsd) + '</b><span>Priced tokens</span></div><div class="stat"><b>' + w.hype.toFixed(4) + '</b><span>HYPE (gas)</span></div><div class="stat"><b>' + w.tokenCount + '</b><span>Tokens held</span></div><div class="stat"><b style="color:' + (w.riskyCount ? '#E07B7B' : 'inherit') + '">' + w.riskyCount + '</b><span>High-risk Montra tokens</span></div><div class="stat"><b style="color:' + (w.riskyApprovals ? '#E07B7B' : 'inherit') + '">' + w.riskyApprovals + '</b><span>Risky approvals</span></div></div>';
+      if (w.isContract) html += '<p class="note">This address is a contract (for example a smart wallet), not a plain wallet.</p>';
+      if (w.partial) html += '<p class="note">This wallet has a very long history; older tokens may be missing.</p>';
+      html += '<h2 style="margin-top:18px">Holdings</h2>';
+      html += w.tokens.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Amount</th><th>Value</th><th>Risk</th></tr></thead><tbody>' + w.tokens.map(function (t) {
+        var risk = t.quick ? '<span class="badge ' + vclass(t.quick.verdict) + '" style="min-width:70px">' + t.quick.score + '<small>' + vshort(t.quick.verdict) + '</small></span>' + (t.quick.flags[0] && t.quick.flags[0].pts ? '<div class="dim" style="font-size:11px;margin-top:4px">' + esc(t.quick.flags[0].text) + '</div>' : '') : '<button class="linkbtn" data-scan="' + t.token + '">Run full scan</button>';
+        return '<tr><td><a href="#token/' + t.token + '">' + esc(t.symbol) + '</a>' + (t.montra ? ' <span class="tag">Montra</span>' : '') + '<div class="dim" style="font-size:11px">' + short(t.token) + '</div></td><td>' + (t.amount >= 1e6 ? (t.amount / 1e6).toFixed(2) + 'M' : t.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })) + '</td><td>' + (t.valueUsd != null ? usd(t.valueUsd) : '<span class="dim">no price</span>') + '</td><td>' + risk + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="muted">No Elysium tokens found in this wallet.</p>';
+      html += '<h2 style="margin-top:22px">Open approvals</h2>';
+      html += w.approvals.length ? '<p class="muted" style="font-size:14px">A contract with an approval can move that token from this wallet. Remove approvals you no longer use from your wallet app (look for "token approvals" or "permissions").</p><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Spender</th><th>Allowance</th></tr></thead><tbody>' + w.approvals.map(function (a) {
+        return '<tr><td>' + esc(a.symbol || short(a.token)) + '</td><td><a href="' + EXPLORER + '/address/' + a.spender + '" target="_blank" rel="noopener">' + esc(a.spenderName || short(a.spender)) + '</a>' + (!a.spenderIsContract ? ' <span class="tag bad">wallet, not a contract</span>' : a.spenderRare ? ' <span class="tag warn">rarely used · check it</span>' : a.spenderApprovalsLastHour ? ' <span class="tag">widely used · ' + a.spenderApprovalsLastHour + ' approvals in the last hour</span>' : '') + '</td><td>' + (a.unlimited ? '<span class="tag ' + (a.spenderRare || !a.spenderIsContract ? 'bad' : '') + '">unlimited</span>' : 'limited') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="muted">No open token approvals found.</p>';
+      out.innerHTML = html;
+    } catch (e) { if (id === walletRun) { out.innerHTML = '<p class="warnbox">Could not read this wallet: ' + esc(e.message || e) + '</p>'; $('#walletLog').textContent = ''; prog('#walletProg', 1); } }
+  }
+  $('#walletForm').addEventListener('submit', function (e) { e.preventDefault(); var a = $('#walletIn').value.trim(); if (isAddr(a)) history.replaceState(null, '', '#wallet/' + a.toLowerCase()); runWallet(a); });
+  $('#useMine').addEventListener('click', async function () { var a = S.account || await connect(); if (a) { $('#walletIn').value = a; runWallet(a); } });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-scan]'); if (b) openToken(b.dataset.scan); });
+
+  /* ---------- wallet connect + OMEN Pass ---------- */
+  async function connect() {
+    var eth = window.ethereum;
+    if (!eth) { toast('No browser wallet found. Paste an address instead.'); return null; }
+    try {
+      var acc = await eth.request({ method: 'eth_requestAccounts' });
+      S.account = (acc && acc[0] || '').toLowerCase();
+      $('#connectBtn').textContent = short(S.account); $('#mConnect').textContent = short(S.account);
+      await refreshPass();
+      return S.account;
+    } catch (e) { toast('Wallet connection was cancelled'); return null; }
+  }
+  async function refreshPass() {
+    var t = TIERS[0];
+    if (!OMEN_TOKEN) t = Object.assign({}, TIERS[2], { refresh: 10 }); // launch period: Pass features open (10 s refresh keeps the public node happy)
+    else if (S.account) {
+      try { var b = await ElyScan.balanceOf(OMEN_TOKEN, S.account); S.balance = b.amount; for (var i = TIERS.length - 1; i >= 0; i--) if (b.amount >= TIERS[i].min) { t = TIERS[i]; break; } } catch (e) { /* keep free */ }
+    }
+    S.tier = t; schedule(); renderPass(); renderWatch();
+  }
+  function renderPass() {
+    $('#passBanner').innerHTML = OMEN_TOKEN ? 'Tiers are based on the $OMEN balance of the connected wallet, read directly from Elysium.' : '<b>Launch period:</b> $OMEN is not live yet, so every Pass feature is open to everyone. Tiers switch on when the token launches.';
+    $('#passGrid').innerHTML = TIERS.map(function (t) { return '<div class="card' + (t.id === S.tier.id ? ' active' : '') + '"><h3>' + t.name + (t.id === S.tier.id ? ' <span class="tag live">current</span>' : '') + '</h3><div class="mono dim" style="font-size:12px">' + (t.min ? 'Hold ' + t.min.toLocaleString('en-US') + ' $OMEN' : 'No token needed') + '</div><ul>' + t.perks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>'; }).join('');
+    $('#passMe').textContent = S.account ? (OMEN_TOKEN ? short(S.account) + ' holds ' + (S.balance != null ? S.balance.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—') + ' $OMEN · ' + S.tier.name + ' tier' : short(S.account) + ' connected · all features open during launch') : 'Connect a wallet to check your tier.';
+    $('#passMiniTxt').innerHTML = esc(S.tier.name) + ' features: refresh every ' + S.tier.refresh + ' s, ' + S.tier.watch + ' watch slots' + (S.tier.alerts ? ', alerts' : '') + '. <a href="#pass">Details</a>';
+  }
+  $('#connectBtn').addEventListener('click', connect);
+  $('#passConnect').addEventListener('click', connect);
+  if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', function (a) { S.account = (a && a[0] || '').toLowerCase() || null; $('#connectBtn').textContent = S.account ? short(S.account) : 'Connect wallet'; refreshPass(); });
+
+  /* ---------- self-scan of $OMEN ---------- */
+  async function selfScan() {
+    if (!OMEN_TOKEN) return;
+    $('#selfScan').hidden = false;
+    try {
+      var r = await ElyScan.scan(OMEN_TOKEN);
+      var top = r.flags.filter(function (f) { return f.pts > 0; }).slice(0, 2);
+      $('#selfScanBody').innerHTML = '<div style="display:flex;gap:12px;align-items:center"><span class="badge ' + vclass(r.verdict) + '">' + r.score + '<small>' + vshort(r.verdict) + '</small></span><a href="#token/' + OMEN_TOKEN + '">Open the full $OMEN scan</a></div>' +
+        (top.length ? '<p style="margin:8px 0 0">' + top.map(function (f) { return esc(f.text); }).join('<br>') + '</p>' : '<p style="margin:8px 0 0">No deductions in the full scan.</p>');
+    } catch (e) { $('#selfScanBody').textContent = 'Scan unavailable right now.'; }
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    if (typeof ElyScan === 'undefined') { setLive(false, 'Scanner engine failed to load. Refresh the page.'); return; }
+    route(); refreshPass(); renderWatch(); selfScan();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && $('#p-radar').classList.contains('on')) loadRadar(false); });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
