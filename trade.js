@@ -4,7 +4,7 @@
 'use strict';
 const CHAIN_HEX='0x1863d',RPC='https://rpc.elysium.kinetiq.xyz',RPC2='https://rpc.elyscan.live',EXP='https://elysium.kinetiq.xyz',BRIDGE='https://elysium.kinetiq.xyz/bridge';
 const UR='0xa13f7611115752deb2b13813bdde16a5073e4b45',QUOTER='0x379f556c5a748bd7cc9baf0f7a344094ac1814f5',PERMIT2='0x000000000022d473030f116ddee9f6b43ac78ba3',PM='0xe2e105d3f7209a9da11f83ccf3e7398a753823f1';
-const INIT_T0='0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438',ZERO='0x0000000000000000000000000000000000000000';
+const MONTRA_HOOK='0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec',INIT_T0='0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438',ZERO='0x0000000000000000000000000000000000000000';
 const GAS_RESERVE=5n*10n**15n; /* keep 0.005 HYPE for gas */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,6 +53,8 @@ async function send(tx,label){await ensureChain();
 let T=null; /* {ca,sym,dec,key,poolId,liq,fee,riskVerdict,riskCls} */
 const keyCache={};
 async function poolKeyOf(poolId){if(keyCache[poolId])return keyCache[poolId];
+  /* Montra pools: one cheap eth_call to the hook; other pools: the PoolManager Initialize event */
+  try{const r=hx(await call(MONTRA_HOOK,'0xca266dfe'+hx(poolId)));if(r.length>=320&&/[1-9a-f]/.test(r.slice(64,128))){const ts=BigInt.asIntN(24,BigInt('0x'+r.slice(192,256)));return keyCache[poolId]={c0:'0x'+r.slice(24,64),c1:'0x'+r.slice(88,128),fee:Number(BigInt('0x'+r.slice(128,192))),ts:Number(ts),hooks:'0x'+r.slice(280,320)}}}catch(e){}
   const logs=await rpc('eth_getLogs',[{fromBlock:'0x0',toBlock:'latest',address:PM,topics:[INIT_T0,poolId]}]);const l=(logs||[])[0];if(!l)return null;
   const d=hx(l.data);const k={c0:'0x'+l.topics[2].slice(26),c1:'0x'+l.topics[3].slice(26),fee:Number(BigInt('0x'+d.slice(0,64))),ts:Number(BigInt.asIntN(24,BigInt('0x'+d.slice(64,128)))),hooks:'0x'+d.slice(152,192)};
   return keyCache[poolId]=k}
@@ -193,7 +195,10 @@ function alertUser(msg){try{document.title='⚠ '+msg+' · OMEN'}catch(e){}
 async function onScan(cur){stopWatch();fired=false;if(!cur||!cur.pair){T=null;render();return}
   const ca=cur.ca||cur.pair.baseToken.address;T={ca,sym:cur.pair.baseToken.symbol,dec:18,riskVerdict:cur.res?.verdict||'',url:cur.pair.url};render();
   try{const [dec,pairs]=await Promise.all([call(ca,'0x313ce567').then(u).catch(()=>18n),fetch('https://api.dexscreener.com/latest/dex/tokens/'+ca).then(r=>r.json()).then(d=>d.pairs||[]).catch(()=>[])]);
-    if(T.ca!==ca)return;T.dec=Number(dec)||18;const pool=await findPool(ca,pairs);if(T.ca!==ca)return;
+    if(T.ca!==ca)return;T.dec=Number(dec)||18;
+    const mp=cur.rep?.montra?.poolId;let pool=null;
+    if(mp){try{const k=await poolKeyOf(mp.toLowerCase());if(k&&k.c0===ZERO&&k.c1.toLowerCase()===ca.toLowerCase())pool={key:k,poolId:mp,liq:0,url:cur.pair.url}}catch(e){}}
+    if(!pool)pool=await findPool(ca,pairs);if(!pool){await new Promise(z=>setTimeout(z,2000));pool=await findPool(ca,pairs)}if(T.ca!==ca)return;
     if(pool){T.key=pool.key;T.poolId=pool.poolId;const f=cur.rep?.montra?.feePct;T.feeTxt=f!=null?`Montra fee ${f}%`:cur.sec?.poolFee!=null?`pool fee ${cur.sec.poolFee}%`:''}
     if(!T.url&&pool)T.url=pool.url}catch(e){}
   if(eth()){try{const [a]=await eth().request({method:'eth_accounts'});account=a||null}catch(e){}}
