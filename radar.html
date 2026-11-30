@@ -63,6 +63,14 @@ h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;color
 h2{font-size:22px;color:var(--ivory);margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
 h3{font-size:15px;color:var(--ivory);margin:0 0 10px;font-weight:600}
 .lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.pulse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 10px}
+.pulse>div{background:rgba(14,16,19,.94);padding:14px 16px;min-width:0}
+.pulse b{display:block;font:600 24px var(--mono);color:var(--ivory);letter-spacing:-.01em}
+.pulse b.warn{color:var(--amber)}.pulse b.bad{color:var(--crimson)}
+.pulse span{display:block;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4}
+.pulsenote{font-size:13px;color:var(--mute);margin:0 0 18px;max-width:90ch}
+.pulsenote strong{color:var(--ink);font-weight:500}
+@media (max-width:860px){.pulse{grid-template-columns:repeat(2,minmax(0,1fr))}.pulse b{font-size:20px}}
 .mono{font-family:var(--mono)}
 .muted{color:var(--mute)}.dim{color:var(--dim)}
 .card{background:rgba(14,16,19,.94);border:1px solid var(--line);border-radius:8px;padding:18px}
@@ -196,6 +204,13 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <section class="page" id="p-radar" aria-labelledby="h-radar">
     <h1 id="h-radar">Launch Radar</h1>
     <p class="lead">Every new Montra launch on Elysium, checked the moment it appears: did the creator dump, is the anti-snipe fee still live, how many tokens has this wallet launched today, and how far has the price moved since launch.</p>
+    <div class="pulse" id="pulse" aria-live="polite">
+      <div><b id="pl-n">…</b><span>Montra launches in the last 24h</span></div>
+      <div><b id="pl-serial" class="warn">…</b><span>of them from wallets launching 20+ tokens a day</span></div>
+      <div><b id="pl-fact" class="bad">…</b><span>token factories: wallets with 50+ launches today</span></div>
+      <div><b id="pl-single">…</b><span>creators who launched just one token</span></div>
+    </div>
+    <p class="pulsenote" id="pulseNote">Most launches on Elysium are noise. OMEN reads every one on-chain and tells you which to skip, so you only spend time on the few worth a look.</p>
     <div class="status" aria-live="polite">
       <span><i class="dot" id="liveDot"></i><span id="liveTxt">Connecting to Elysium…</span></span>
       <span id="winTxt"></span>
@@ -380,7 +395,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   function flagChips(x) {
     if (x.pending) return '<span class="tag">checking…</span>';
     var out = [];
-    (x.flags || []).filter(function (g) { return g.pts > 0; }).slice(0, 3).forEach(function (g) {
+    (x.flags || []).filter(function (g) { return g.pts > 0 || g.key === 'new'; }).slice(0, 3).forEach(function (g) {
       out.push('<span class="tag ' + (g.sev === 'high' ? 'bad' : g.sev === 'med' ? 'warn' : '') + '">' + esc(g.text) + '</span>');
     });
     if (!out.length) out.push('<span class="tag good">No red flags in quick check</span>');
@@ -423,6 +438,20 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     S.items.sort(function (a, b) { return b.block - a.block; });
     if (S.items.length > S.tier.depth) S.items.length = S.tier.depth;
   }
+  var lastPulse = 0;
+  async function renderPulse() {
+    if (!ElyScan.pulse || Date.now() - lastPulse < 60000) return;
+    lastPulse = Date.now();
+    try {
+      var p = await ElyScan.pulse();
+      var f = function (n) { return Number(n).toLocaleString('en-US'); };
+      $('#pl-n').textContent = f(p.launches24h);
+      $('#pl-serial').textContent = p.serialSharePct + '%';
+      $('#pl-fact').textContent = f(p.factoryWallets);
+      $('#pl-single').textContent = f(p.singleLaunchCreators);
+      $('#pulseNote').innerHTML = 'About <strong>' + f(p.perHour) + ' new tokens an hour</strong>, and ' + p.serialSharePct + '% come from wallets that launch 20 or more a day and rarely support any of them. OMEN reads every launch on-chain and tells you which to skip.';
+    } catch (e) { lastPulse = 0; }
+  }
   async function loadRadar(initial) {
     if (S.busy || typeof ElyScan === 'undefined') return;
     S.busy = true;
@@ -435,10 +464,11 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       mergeItems(r.items);
       S.head = r.head;
       renderRadar(fresh); renderBusy(r.busiest);
-      $('#winTxt').textContent = r.windowLaunches.toLocaleString('en-US') + ' Montra launches in the last 24h';
+      $('#winTxt').textContent = ''; // the pulse strip above shows the 24h totals
       setLive(true, S.paused ? 'Paused' : 'Live on Elysium');
       $('#updTxt').textContent = 'updated ' + new Date().toLocaleTimeString();
       prog('#radarProg', 1);
+      renderPulse();
       // refresh the newest rows so countdowns, dumps and prices stay current
       if (!initial) {
         var top = S.items.slice(0, 12).filter(function (x) { return !fresh[x.token] && x.ageMin < 30; });
