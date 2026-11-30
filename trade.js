@@ -112,7 +112,7 @@ function render(){const box=$('tradeDesk');if(!box)return;css();
       <span class="mono" style="color:var(--dim);font-size:12px">$${esc(T.sym)} / HYPE · Uniswap v4${T.feeTxt?' · '+esc(T.feeTxt):''}</span></div>
     <div class="amt"><input id="tdAmt" inputmode="decimal" placeholder="0.0" autocomplete="off"><b>${side==='buy'?'HYPE':esc(T.sym)}</b></div>
     <div class="row"><button class="chip" data-pct="25">25%</button><button class="chip" data-pct="50">50%</button><button class="chip" data-pct="100">MAX</button>
-      <span style="flex:1"></span><span class="mono" style="font-size:12px;color:var(--dim)">Slippage</span>${[0.5,1,3,10].map(v=>`<button class="chip ${slip===v?'on':''}" data-slip="${v}">${v}%</button>`).join('')}</div>
+      </div><div class="row"><span class="mono" style="font-size:12px;color:var(--dim)">Slippage</span>${[0.5,1,3,10].map(v=>`<button class="chip ${slip===v?'on':''}" data-slip="${v}">${v}%</button>`).join('')}</div>
     <div class="kv" id="tdQuote"><span>You receive</span><span>—</span></div>
     ${risky?`<label class="warn" style="display:block"><input type="checkbox" id="tdRisk" style="width:auto;height:auto;margin-right:8px">OMEN rated this token <b>${esc(T.riskVerdict)}</b>. I understand I can lose everything.</label>`:''}
     <button class="btn primary go ${side==='sell'?'sell':''}" id="tdGo">${account?(side==='buy'?'Buy $'+esc(T.sym):'Sell $'+esc(T.sym)):'Connect wallet'}</button>
@@ -196,7 +196,7 @@ async function onScan(cur){stopWatch();fired=false;if(!cur||!cur.pair){T=null;re
   const ca=cur.ca||cur.pair.baseToken.address;T={ca,sym:cur.pair.baseToken.symbol,dec:18,riskVerdict:cur.res?.verdict||'',url:cur.pair.url};render();
   try{const [dec,pairs]=await Promise.all([call(ca,'0x313ce567').then(u).catch(()=>18n),fetch('https://api.dexscreener.com/latest/dex/tokens/'+ca).then(r=>r.json()).then(d=>d.pairs||[]).catch(()=>[])]);
     if(T.ca!==ca)return;T.dec=Number(dec)||18;
-    const mp=cur.rep?.montra?.poolId;let pool=null;
+    const mp=cur.rep?.montra?.poolId||(cur.pair.synthetic?cur.pair.pairAddress:null);let pool=null;
     if(mp){try{const k=await poolKeyOf(mp.toLowerCase());if(k&&k.c0===ZERO&&k.c1.toLowerCase()===ca.toLowerCase())pool={key:k,poolId:mp,liq:0,url:cur.pair.url}}catch(e){}}
     if(!pool)pool=await findPool(ca,pairs);if(!pool){await new Promise(z=>setTimeout(z,2000));pool=await findPool(ca,pairs)}if(T.ca!==ca)return;
     if(pool){T.key=pool.key;T.poolId=pool.poolId;const f=cur.rep?.montra?.feePct;T.feeTxt=f!=null?`Montra fee ${f}%`:cur.sec?.poolFee!=null?`pool fee ${cur.sec.poolFee}%`:''}
