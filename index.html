@@ -1096,6 +1096,7 @@ async function elyReport(ca){
   for(let i=0;i<30&&!window.ElyScan;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.ElyScan){log('ElyScan: engine not loaded, using the built-in checks only','warn');return null}
   for(let a=0;;a++)try{const r=await window.ElyScan.scan(ca,{onLog:m=>log('ElyScan: '+m)});
+    if(r.kind==='montra'&&!r.montra&&a<2){log('ElyScan: Montra launch data missing (RPC busy), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}
     log(`ElyScan ${window.ElyScan.VERSION||''}: ${r.verdict} (${r.score}/100)`,r.score>=75?'ok':r.score>=45?'warn':'bad');return r}
   catch(e){if(a<2&&/rate limit|failed to fetch|timed out/i.test(e.message||'')){log('ElyScan: RPC busy, retrying…','warn');await new Promise(z=>setTimeout(z,1500*(a+1)));continue}log('ElyScan: '+e.message,'warn');return null}}
 function applyEly(rep,s,pv){
