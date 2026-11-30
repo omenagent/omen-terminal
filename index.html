@@ -282,7 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <img src="/omen-logo.png" width="111" height="32" alt="OMEN" style="display:block">
     </a>
     <nav class="navlinks" aria-label="Sections">
-      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
+      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="/radar">Radar</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
     </nav>
     <div class="spacer"></div>
     <button class="kbd" id="openCmd" aria-label="Open command palette"><span>Search commands</span><kbd>⌘K</kbd></button>
@@ -327,6 +327,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <button class="toggle" id="copyLink">Copy link</button>
             <a class="toggle" id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">Share on X</a>
             <a class="toggle" id="shareTg" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">Telegram</a>
+            <a class="toggle" id="tradeJump" href="#trade" style="display:inline-flex;align-items:center">Trade ↓</a>
           </div>
         </div>
       </div>
@@ -447,6 +448,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v1.2.1<small>Nov 2026</small></div><div><b>New launches and sharper search</b><p>Tokens launched on Montra minutes ago can be scanned and traded before DexScreener lists them: price comes on-chain from the launch pool and the rating stays capped until liquidity is indexed. Ticker search only accepts an exact ticker and suggests close matches, invalid addresses and wallet addresses get a clear message, token age uses the Montra launch block, upgradeable proxies found by ElyScan are shown in the checklist, and a Trade button jumps from the verdict to the Trade Desk.</p></div></li>
           <li><div class="ver">v1.2.0<small>Nov 2026</small></div><div><b>Trade Desk</b><p>Buy and sell the scanned token from your own wallet through Uniswap v4 on Elysium, with live quotes, slippage control and a dry-run before every signature. A stop loss and take profit watcher tracks your position live while the tab is open and asks your wallet to confirm the exit when a level is hit. Top up HYPE through the official Kinetiq bridge.</p></div></li>
           <li><div class="ver">v1.1.0<small>Nov 2026</small></div><div><b>ElyScan simulation and Montra launch data</b><p>Every scan now also runs ElyScan, which simulates a real buy, sell and transfer without sending anything and reads the Montra launch on-chain: the real trading fee, the anti-snipe buy fee, graduation progress and the creator wallet with its holdings and launch count. The lower of the two scores is shown, and a sell that fails counts as a honeypot. RPC calls fall back to a second Elysium RPC when the first one rate-limits.</p></div></li>
           <li><div class="ver">v1.0.0<small>Nov 2026</small></div><div><b>Elysium only</b><p>OMEN now scans Elysium, Kinetiq's L2 on Hyperliquid (chain ID 99901), and nothing else. GoPlus does not cover Elysium, so contract checks are read directly over the Elysium RPC: Montra template detection, owner, proxy, mint, pause, blacklist and fee functions, and the Uniswap v4 pool fee. Holders and Kinetiq transfer scans come from the Elysium explorer. Wallet Forensics is paused until Elysium has a holdings API.</p></div></li>
@@ -624,6 +626,7 @@ async function scan(q){
   status('Querying DexScreener…');log(`Agent: scan requested for "${q}"`,'inf');
   try{
     let pair=null,warn='';
+    if(/^0x/i.test(q)&&!isAddr(q))throw new Error('Not a valid address: an Elysium address is 0x followed by 40 hex characters.');
     if(isAddr(q)){
       log('DexScreener: GET /latest/dex/tokens/'+short(q));
       const d=await getJSON('https://api.dexscreener.com/latest/dex/tokens/'+encodeURIComponent(q),'DexScreener');lastPairs=d.pairs||[];
@@ -631,14 +634,15 @@ async function scan(q){
         ||asBase(bestPair((d.pairs||[]).filter(x=>x.quoteToken?.address?.toLowerCase()===q.toLowerCase())))
         ||bestPair(d.pairs);
       if(pair&&pair.quoteSide)log(`DexScreener: token trades as the quote side; using deepest pool ${pair.quoteToken.symbol}/${pair.baseToken.symbol}`,'inf');
-      if(!pair)throw new Error((d.pairs||[]).length?'This token has no pool on Elysium. OMEN scans Elysium (chain ID 99901) only.':'No Elysium pool found for this address.');
+      if(!pair&&!(d.pairs||[]).length){pair=await newLaunchPair(q);if(pair)log('New launch: DexScreener has not indexed this pool yet, price read on-chain from the Montra launch pool','warn')}
+      if(!pair)throw new Error((d.pairs||[]).length?'This token has no pool on Elysium. OMEN scans Elysium (chain ID 99901) only.':'No Elysium pool found for this address yet. A token launched a minute ago may not be indexed yet: try again shortly.');
     }else{
       log('DexScreener: ticker search q='+q+' (Elysium only)');
       const d=await getJSON('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(q),'DexScreener');lastPairs=d.pairs||[];
       const any=bestPair(d.pairs);
       if(!any)throw new Error('No Elysium token found for "'+q+'".');
       const qs=q.replace(/^\$/,'').trim().toLowerCase();
-      let groups=twinGroups(d.pairs,qs);if(!groups.length)groups=twinGroups(d.pairs,any.baseToken.symbol.trim().toLowerCase());
+      let groups=twinGroups(d.pairs,qs);if(!groups.length){const close=[...new Set(onHood(d.pairs).map(p=>'$'+p.baseToken.symbol.trim()))].slice(0,4);throw new Error(`No Elysium token uses the ticker $${qs.toUpperCase()}.`+(close.length?` Closest matches: ${close.join(', ')}. Paste the contract address to be sure.`:''))}
       pair=bestPair(groups[0].pairs);
       if(groups.length>1){warn=`${groups.length} Elysium tokens use the ticker $${groups[0].sym}. Showing the original (verified profile, most pools, oldest). The others are flagged as copycats.`;log('Warning: '+warn,'warn')}
     }
@@ -665,7 +669,7 @@ async function scan(q){
     current={pair,sec,res,chain,ca,pv,x,rep,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
     if(pv&&!$('tokIcon').dataset.logo)setIcon($('tokIcon'),logoList(pair,pv),pair.baseToken.symbol,ca);
     $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No logo on DexScreener':'';
-    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:current}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
+    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:Object.assign({},current,{pairs:lastPairs})}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
     $('scanTime').textContent='Scanned '+now()+' · '+(CHAIN_NAME[chain]||chain);
     log(`Verdict: ${res.verdict} (${res.score}/100)`,res.cls==='b-safe'?'ok':res.cls==='b-caut'?'warn':'bad');
     status(warn?'⚠ '+warn:secErr?'Market data loaded. Security data unavailable: '+secErr:'Scan complete.',!!(warn||secErr));
@@ -761,7 +765,8 @@ function scoreToken(pair,s,pv,x={}){
     if(s.lockSoon&&s.lockSoon.days<=7)cap='the LP lock ends within a week';
     if(s.top10!=null&&s.top10>50)d.push([`Top-10 wallets hold ${s.top10.toFixed(1)}%`,-20]);
   }
-  if(liq<1e4)d.push([`Liquidity ${usd(liq)} < $10K`,-35]);else if(liq<5e4)d.push([`Liquidity ${usd(liq)} < $50K`,-20]);
+  if(pair.synthetic){d.push(['Brand-new pool, not indexed by DexScreener yet: liquidity unknown',-20]);cap=cap||'liquidity not indexed yet'}
+  else if(liq<1e4)d.push([`Liquidity ${usd(liq)} < $10K`,-35]);else if(liq<5e4)d.push([`Liquidity ${usd(liq)} < $50K`,-20]);
   d.forEach(x=>{if(typeof x[1]==='number')score+=x[1]});score=Math.max(0,Math.min(100,score));
   /* never rate Low risk when the liquidity can be pulled, is thin, or when GoPlus returned nothing */
   if(!s&&!cap)cap='no on-chain security data';
@@ -799,7 +804,8 @@ let chartPair=null;
 function renderChart(){
   const box=$('chartBox');
   if(!chartOn){box.style.display='none';return}box.style.display='';
-  const p=chartPair;const src=p?`https://dexscreener.com/${encodeURIComponent(p.chainId)}/${encodeURIComponent(p.pairAddress)}?embed=1&theme=dark&trades=0&info=0`:null;
+  const p=chartPair;if(p&&p.synthetic){box.innerHTML='<div class="ph">No chart yet: DexScreener has not indexed this new pool.</div>';return}
+  const src=p?`https://dexscreener.com/${encodeURIComponent(p.chainId)}/${encodeURIComponent(p.pairAddress)}?embed=1&theme=dark&trades=0&info=0`:null;
   if(!src)return;
   const ex=box.querySelector('iframe');if(ex&&ex.dataset.src===src)return;
   box.innerHTML=`<div class="ph">Loading DexScreener chart…</div><iframe title="DexScreener live chart" loading="lazy" data-src="${esc(src)}" src="${esc(src)}"></iframe>`;
@@ -1079,12 +1085,41 @@ async function elySecurity(ca,pair){
   }else{s.holders=[];s.top10=null;s.burned=0;s.inPools=0}
   return s;
 }
+/* ---------- new launches: DexScreener has not indexed the pool yet, so read it on-chain from the Montra launch ---------- */
+async function newLaunchPair(ca){
+  const code=await rpc('eth_getCode',[ca,'latest']).catch(()=>null);
+  if(!code||code==='0x')throw new Error('This is a wallet address, not a token contract on Elysium.');
+  const pad=a=>'0'.repeat(24)+a.slice(2).toLowerCase();
+  const logs=await rpc('eth_getLogs',[{fromBlock:'0x0',toBlock:'latest',address:'0x38d3ef3a06d18fa3286fb5deafe611be725fcd15',topics:['0x4961817ce3ab7655aeb0a1693c07f08a5b793c56901461b33bb3753758244c6f','0x'+pad(ca)]}]).catch(()=>[]);
+  const lg=(logs||[])[0];if(!lg)return null;
+  const poolId=lg.topics[3];
+  const str=h=>{try{const b=(h||'').slice(2);const len=parseInt(b.slice(64,128),16);return decodeURIComponent(b.slice(128,128+len*2).replace(/../g,'%$&'))}catch(e){return ''}};
+  const sym=str(await ethCall(ca,'0x95d89b41'))||'NEW',name=str(await ethCall(ca,'0x06fdde03'))||sym;
+  const k=(await ethCall('0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec','0xca266dfe'+poolId.slice(2))||'').slice(2);
+  const c0='0x'+k.slice(24,64),c1='0x'+k.slice(88,128);
+  const s0=(await ethCall('0x27ed73ae0652fdcf71d6793412a7525f32be9dfe','0xc815641c'+poolId.slice(2))||'').slice(2);
+  const sq=s0.length>=64?BigInt('0x'+s0.slice(0,64)):0n;if(!sq)return null;
+  const P=(Number(sq)/2**96)**2;const isT1=c1.toLowerCase()===ca.toLowerCase();const other=isT1?c0:c1;
+  const inOther=isT1?1/P:P;
+  let otherUsd=null,otherSym=/^0x0{40}$/.test(other)?'HYPE':'?';
+  try{const pr=await getJSON(KQ+'/market/prices','Kinetiq explorer',12e4);const want=/^0x0{40}$/.test(other)?'0xba876237b0f021a6c6d852d6c26e107997cc5e81':other.toLowerCase();
+    const it=(pr.tokens||[]).find(t=>(t.address||'').toLowerCase()===want);if(it)otherUsd=+it.priceUsd;
+    if(otherSym==='?'){const m={'0x063f7cc5339f92a5fd7baf3d22233044fda1f327':'MONTRA','0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0':'KNTQ'};otherSym=m[other.toLowerCase()]||short(other)}}catch(e){}
+  const blk=await rpc('eth_getBlockByNumber',[lg.blockNumber,false]).catch(()=>null);
+  const ts=u=>u&&u.length>=66?BigInt(u.slice(0,66)):null;const sup=ts(await ethCall(ca,'0x18160ddd'));
+  const priceUsd=otherUsd!=null?inOther*otherUsd:null;
+  return {chainId:'elysium',dexId:'uniswap',labels:['v4'],pairAddress:poolId,baseToken:{address:ca,symbol:sym,name},quoteToken:{address:other,symbol:otherSym},
+    priceUsd:priceUsd!=null?String(priceUsd):null,priceNative:String(inOther),liquidity:{usd:null},volume:{h24:0},txns:{h24:{buys:0,sells:0}},priceChange:{},
+    fdv:priceUsd!=null&&sup!=null?Number(sup)/1e18*priceUsd:null,pairCreatedAt:blk&&blk.timestamp?Number(BigInt(blk.timestamp))*1000:null,url:`${EXPLORER}/token/${ca}`,synthetic:true};
+}
 /* ---------- ElyScan (elysium.js): Montra launch data, creator wallet, real buy/sell/transfer simulation ---------- */
 const current_supply_ok=ca=>{try{return !!(codeMemo[ca.toLowerCase()])}catch(e){return false}};
 async function elyReport(ca){
   for(let i=0;i<30&&!window.ElyScan;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.ElyScan){log('ElyScan: engine not loaded, using the built-in checks only','warn');return null}
   for(let a=0;;a++)try{const r=await window.ElyScan.scan(ca,{onLog:m=>log('ElyScan: '+m)});
+    let isM=false;try{isM=!!((await codeMemo[ca.toLowerCase()])||{}).montra}catch(_){}
+    if(isM&&r.kind!=='montra'){if(a<2){log('ElyScan: Montra launch record not read (RPC busy), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}log('ElyScan: result ignored, it disagrees with the on-chain Montra template check','warn');return null}
     const glitch=(r.flags||[]).find(f=>/totalSupply|decimals\(\)|not a standard token/i.test(f.text||''));
     if(glitch&&current_supply_ok(ca)&&a<2){log('ElyScan: the RPC returned an incomplete answer ('+glitch.text+'), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}
     if(r.kind==='montra'&&!r.montra&&a<2){log('ElyScan: Montra launch data missing (RPC busy), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}
@@ -1095,12 +1130,13 @@ function applyEly(rep,s,pv){
   if(s){
     if(m){if(m.feePct!=null){s.poolFee=m.feePct;s.feeLabel='Montra trading fee'}
       if(m.sniper&&m.sniper.startPct>0){const left=m.launchedAt&&m.sniper.seconds?Math.max(0,m.launchedAt+m.sniper.seconds*1000-Date.now()):null;
-        s.early={max:m.sniper.startPct,win:m.sniper.seconds||0,left,active:!!left,now:m.sniper.activeNowPct??null}}
+        s.early={max:m.sniper.startPct,win:m.sniper.seconds||0,left,active:!!left||(m.buyFeeNowPct!=null&&m.feePct!=null&&m.buyFeeNowPct>m.feePct),now:m.sniper.activeNowPct??m.buyFeeNowPct??null}}
       s.grad=m.priceX!=null?{x:+m.priceX,graduated:!!m.graduated,line:!!m.pastLpLine,pct:m.gradProgressPct}:null}
     if(c){if(c.address)s.creator=c.address;if(c.holdsPct!=null)s.creatorPct=c.holdsPct}
     s.sim=rep.sim||null;
+    const cx=rep.contract||{};if(cx.proxy||cx.beacon){s.proxy=true;if(!s.template)s.ctype=cx.beacon?'Beacon proxy (upgradeable)':'Upgradeable proxy';if(pv)pv.proxyKind=s.ctype}
     if(rep.sim&&rep.sim.ran&&rep.sim.leg2Ok===false){s.honeypot=true;s.hpSrc=null;log('ElyScan simulation: selling fails, treated as a honeypot','bad')}}
-  if(pv){if(m){if(m.creator)pv.creator=m.creator;pv.launchTx=m.launchTx||null;pv.recipient=m.feeRecipient||null;if(m.launchedAt)pv.createdAt=m.launchedAt;if(m.creatorBuyPct)pv.creatorBuyPct=m.creatorBuyPct}
+  if(pv){if(m){if(m.creator)pv.creator=m.creator;pv.launchTx=m.launchTx||null;pv.recipient=m.feeRecipient||null;if(m.launchedAt){pv.createdAt=m.launchedAt;pv.ageMs=m.launchedAt;pv.ageSrc='Montra launch'}if(m.creatorBuyPct)pv.creatorBuyPct=m.creatorBuyPct}
     if(c&&c.launches!=null)pv.deployed=c.launches}}
 /* two engines score every token; the lower score wins */
 function mergeEly(mine,rep){
@@ -1127,7 +1163,7 @@ function renderOrigin(p,pv,err){
   const lnk=a=>`<a href="${EXPLORER}/address/${esc(a)}" target="_blank" rel="noopener">${esc(short(a))}</a>`;
   const rows=[['Token age',pv.ageMs?ago(pv.ageMs)+(pv.ageSrc?' ('+pv.ageSrc+')':''):'—'],
     ['Launchpad',pv.montra?'Montra':'Not a Montra launch'],
-    ['Contract type',pv.montra?'Montra template (EIP-1167 clone)':pv.clone?'Minimal clone':pv.proxyImpl?'Upgradeable proxy':'Custom contract · '+(pv.size||0).toLocaleString()+' bytes']];
+    ['Contract type',pv.montra?'Montra template (EIP-1167 clone)':pv.clone?'Minimal clone':pv.proxyImpl||pv.proxyKind?(pv.proxyKind||'Upgradeable proxy'):'Custom contract · '+(pv.size||0).toLocaleString()+' bytes']];
   if(pv.impl||pv.proxyImpl)rows.push([pv.proxyImpl?'Logic contract':'Template',lnk(pv.impl||pv.proxyImpl),true]);
   rows.push(['Owner',pv.owner==null?'No owner() function':isZero(pv.owner)?'Renounced':lnk(pv.owner),!!pv.owner&&!isZero(pv.owner)]);
   if(pv.creator){rows.push(['Creator',lnk(pv.creator),true]);
