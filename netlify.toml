@@ -1,6 +1,13 @@
 [build]
   publish = "."
 
+# Elysium explorer data (Kinetiq) through the same origin, so the browser can read it
+[[redirects]]
+  from = "/ely/*"
+  to = "https://elysium.kinetiq.xyz/api/explorer/mainnet/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
