@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const RPCS = ['https://rpc.elysium.kinetiq.xyz', 'https://rpc.elyscan.live'];
   const C = {
     CHAIN_ID: 99901,
@@ -151,6 +151,7 @@
     }
     throw last || new Error('Elysium RPC unreachable');
   }
+  function busyError() { const e = new Error('The Elysium node is busy (rate limited). Nothing was judged; please retry in a few seconds.'); e.busy = true; return e; }
   const call = (to, data, from) => rpc('eth_call', [from ? { from, to, data } : { to, data }, 'latest']);
   const tryCall = async (to, data) => { try { return await call(to, data); } catch (e) { return null; } };
   function decStr(h) {
@@ -173,6 +174,7 @@
         const r = await rpc('eth_getLogs', [Object.assign({}, filter, { fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16) })]);
         for (const l of r) { if (out.length >= cap) { partial = true; break; } out.push(l); }
       } catch (e) {
+        if (!e.rpc) throw e; // node unreachable or rate limited even after retries: report it, never pretend the history is empty
         if (depth > 14 || b - a < 2) { partial = true; return; }
         const m = Math.floor((a + b) / 2);
         await range(a, m, depth + 1); await range(m + 1, b, depth + 1);
@@ -341,7 +343,11 @@
     const decimals = decH ? Number(BigInt(decH)) : 18;
     const totalSupply = tsH ? BigInt(tsH) : 0n;
     rep.token = { name: decStr(nameH), symbol: decStr(symH), decimals, totalSupply: totalSupply.toString(), supply: units(totalSupply, decimals) };
-    if (!tsH) { flag('high', 'not_erc20', 'Does not answer totalSupply(): not a standard token', 40); }
+    if (!tsH) {
+      // tryCall hides errors; ask once more and only call it "not a token" when the contract itself reverts
+      try { await call(ca, '0x18160ddd'); }
+      catch (e) { if (!e.rpc) throw busyError(); flag('high', 'not_erc20', 'Does not answer totalSupply(): not a standard token', 40); }
+    }
 
     // market
     const best = pairs[0] || null;
@@ -365,7 +371,13 @@
     // identity
     log('Checking Montra launch record…');
     const target = cloneTarget(code);
-    const launch = await montraLaunch(ca).catch(() => null);
+    let launch = null;
+    try { launch = await montraLaunch(ca); } catch (e) { if (!e.rpc) throw busyError(); }
+    if (!launch && cloneTarget(code) === C.MONTRA_MASTER) { // a Montra clone must have a launch record: retry once before judging
+      await sleep(1500);
+      try { launch = await montraLaunch(ca); } catch (e) { if (!e.rpc) throw busyError(); }
+      if (!launch) throw busyError();
+    }
     const montra = !!(launch && target === C.MONTRA_MASTER);
     rep.kind = montra ? 'montra' : (launch ? 'montra-mismatch' : 'contract');
     rep.contract = { bytes: (code.length - 2) / 2, clone: target, proxy: null, impl: null, owner: null, risky: [] };
