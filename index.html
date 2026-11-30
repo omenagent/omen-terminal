@@ -669,7 +669,7 @@ async function scan(q){
     current={pair,sec,res,chain,ca,pv,x,rep,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
     if(pv&&!$('tokIcon').dataset.logo)setIcon($('tokIcon'),logoList(pair,pv),pair.baseToken.symbol,ca);
     $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No logo on DexScreener':'';
-    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:current}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
+    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:Object.assign({},current,{pairs:lastPairs})}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
     $('scanTime').textContent='Scanned '+now()+' · '+(CHAIN_NAME[chain]||chain);
     log(`Verdict: ${res.verdict} (${res.score}/100)`,res.cls==='b-safe'?'ok':res.cls==='b-caut'?'warn':'bad');
     status(warn?'⚠ '+warn:secErr?'Market data loaded. Security data unavailable: '+secErr:'Scan complete.',!!(warn||secErr));

@@ -194,7 +194,7 @@ function alertUser(msg){try{document.title='⚠ '+msg+' · OMEN'}catch(e){}
 /* ---------- wiring to the scanner ---------- */
 async function onScan(cur){stopWatch();fired=false;if(!cur||!cur.pair){T=null;render();return}
   const ca=cur.ca||cur.pair.baseToken.address;T={ca,sym:cur.pair.baseToken.symbol,dec:18,riskVerdict:cur.res?.verdict||'',url:cur.pair.url};render();
-  try{const [dec,pairs]=await Promise.all([call(ca,'0x313ce567').then(u).catch(()=>18n),fetch('https://api.dexscreener.com/latest/dex/tokens/'+ca).then(r=>r.json()).then(d=>d.pairs||[]).catch(()=>[])]);
+  try{const [dec,pairs]=await Promise.all([call(ca,'0x313ce567').then(u).catch(()=>18n),(cur.pairs&&cur.pairs.length?Promise.resolve(cur.pairs):fetch('https://api.dexscreener.com/latest/dex/tokens/'+ca).then(r=>r.json()).then(d=>d.pairs||[]).catch(()=>[]))]);
     if(T.ca!==ca)return;T.dec=Number(dec)||18;
     const mp=cur.rep?.montra?.poolId||(cur.pair.synthetic?cur.pair.pairAddress:null);let pool=null;
     if(mp){try{const k=await poolKeyOf(mp.toLowerCase());if(k&&k.c0===ZERO&&k.c1.toLowerCase()===ca.toLowerCase())pool={key:k,poolId:mp,liq:0,url:cur.pair.url}}catch(e){}}
