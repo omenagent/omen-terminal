@@ -282,7 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <img src="/omen-logo.png" width="111" height="32" alt="OMEN" style="display:block">
     </a>
     <nav class="navlinks" aria-label="Sections">
-      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
+      <a href="#scanner">Scanner</a><a href="#dashboard">Forensics</a><a href="#desk">Agent Desk</a><a href="#trade">Trade</a><a href="#changelog">Changelog</a><a href="#faq">FAQ</a><a href="#about">About</a>
     </nav>
     <div class="spacer"></div>
     <button class="kbd" id="openCmd" aria-label="Open command palette"><span>Search commands</span><kbd>⌘K</kbd></button>
@@ -434,11 +434,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
   </section>
 
+  <section id="trade">
+    <div class="wrap">
+      <div class="sh"><div><h2>Trade Desk</h2><p class="sub">Buy and sell the token you just scanned with your own wallet, through Uniswap v4 on Elysium. Set a stop loss and a take profit and OMEN watches the price live while this tab is open.</p></div></div>
+      <div class="card" id="tradeDesk"><p style="color:var(--mute);margin:0">Loading Trade Desk…</p></div>
+      <p class="fine">Non-custodial: OMEN never holds your funds or keys, and every trade needs your own signature in your wallet. New tokens are very risky; only trade what you can afford to lose. Not financial advice.</p>
+    </div>
+  </section>
+
   <section>
     <div class="wrap two">
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v1.2.0<small>Nov 2026</small></div><div><b>Trade Desk</b><p>Buy and sell the scanned token from your own wallet through Uniswap v4 on Elysium, with live quotes, slippage control and a dry-run before every signature. A stop loss and take profit watcher tracks your position live while the tab is open and asks your wallet to confirm the exit when a level is hit. Top up HYPE through the official Kinetiq bridge.</p></div></li>
+          <li><div class="ver">v1.1.0<small>Nov 2026</small></div><div><b>ElyScan simulation and Montra launch data</b><p>Every scan now also runs ElyScan, which simulates a real buy, sell and transfer without sending anything and reads the Montra launch on-chain: the real trading fee, the anti-snipe buy fee, graduation progress and the creator wallet with its holdings and launch count. The lower of the two scores is shown, and a sell that fails counts as a honeypot. RPC calls fall back to a second Elysium RPC when the first one rate-limits.</p></div></li>
           <li><div class="ver">v1.0.0<small>Nov 2026</small></div><div><b>Elysium only</b><p>OMEN now scans Elysium, Kinetiq's L2 on Hyperliquid (chain ID 99901), and nothing else. GoPlus does not cover Elysium, so contract checks are read directly over the Elysium RPC: Montra template detection, owner, proxy, mint, pause, blacklist and fee functions, and the Uniswap v4 pool fee. Holders and Kinetiq transfer scans come from the Elysium explorer. Wallet Forensics is paused until Elysium has a holdings API.</p></div></li>
           <li><div class="ver">v0.9.4<small>Nov 2026</small></div><div><b>LP lock expiry</b><p>Unlock dates are now read on-chain: LaunchLocker positions show as permanent and UNCX v3 locks show their unlock date. A lock ending within 30 days costs 15 points, within 7 days the rating is capped at Elevated, and an expired lock no longer counts as locked.</p></div></li>
           <li><div class="ver">v0.9.3<small>Nov 2026</small></div><div><b>Mobile menu</b><p>On phones the header now shows the OMEN mark and a menu button. The full-screen menu lists every section with large touch targets, plus Scan a token and Connect wallet.</p></div></li>
@@ -457,18 +467,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div>
       <div class="card" id="faq">
         <h2 style="font-size:24px;margin-bottom:18px">Technical FAQ</h2>
-        <details open><summary>Where does the data come from?</summary><p>Market data from <code>api.dexscreener.com</code>. Contract data straight from the public Elysium RPC <code>rpc.elysium.kinetiq.xyz</code>: bytecode, owner, total supply and Uniswap v4 pool fees. Holder lists and Kinetiq's transfer scans come from the official Elysium explorer at <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>. No demo data.</p></details>
+        <details open><summary>Where does the data come from?</summary><p>Market data from <code>api.dexscreener.com</code>. Contract data straight from the public Elysium RPC <code>rpc.elysium.kinetiq.xyz</code>: bytecode, owner, total supply and Uniswap v4 pool fees. OMEN also simulates a real buy, sell and transfer with <code>eth_call</code> state overrides, so nothing is sent on-chain. Holder lists and Kinetiq's transfer scans come from the official Elysium explorer at <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>. No demo data.</p></details>
         <details><summary>Which chain does OMEN support?</summary><p>Only Elysium, the L2 that Kinetiq runs on Hyperliquid: chain ID <code>99901</code>, HYPE for gas, settling to HyperEVM. Not HyperEVM itself (chain 999) and not other networks called Elysium. Tokens on other chains are rejected. Verify any address on <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>.</p></details>
-        <details><summary>How does OMEN check a Montra launch?</summary><p>Every token launched on Montra is a minimal clone (EIP-1167) of one template contract, <code>0x10b0…f55f</code>. OMEN reads the token's bytecode over the RPC and confirms it points to that template. A genuine Montra token has no owner, no mint, no transfer tax, no pause and no blacklist, and its launch supply sits in one Uniswap v4 position that the launchpad locks for good. A token that only uses the Montra name does not pass this check.</p></details>
+        <details><summary>How does OMEN check a Montra launch?</summary><p>Every token launched on Montra is a minimal clone (EIP-1167) of one template contract, <code>0x10b0…f55f</code>. OMEN reads the token's bytecode over the RPC and confirms it points to that template. A genuine Montra token has no owner, no mint, no transfer tax, no pause and no blacklist, and its launch supply sits in one Uniswap v4 position that the launchpad locks for good. A token that only uses the Montra name does not pass this check. OMEN also reads the launch event and the Montra hook: the creator wallet, how many tokens it has launched, how much it still holds, the trading fee every buy and sell pays (the hook can only lower it), the anti-snipe buy fee and how close the price is to graduation.</p></details>
         <details><summary>Is a Montra token automatically safe?</summary><p>No. The template rules out owner tricks and liquidity pulls on the launch position, but the creator sets the pool fee that every trade pays, a few wallets can still hold most of the supply, and the price can still fall to zero. OMEN reads the pool fee on-chain and deducts for high fees and concentrated holders.</p></details>
-        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract for every risk found. Honeypot (blocked by Kinetiq's transfer scan) → 0. Contract: mint function −20, upgradeable proxy −15, transfer tax &gt;5% −15 or &gt;15% −35, pool swap fee &gt;5% −10 or &gt;10% −25. Owner powers, counted only while an owner or role admin is active: changeable tax −20, pausable transfers −15, blacklist −15. Market and origin: copies the ticker of an established token −35, liquidity far larger than trading on a young token −20, brand new (&lt;24h) −20 or young (&lt;7 days) −10, liquidity &lt;$50k −20 or &lt;$10k −35, top-10 wallets &gt;50% −20.</p><p>When the liquidity lock cannot be verified on-chain (every token that is not a Montra launch), or liquidity is under $50k, the rating is capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated, below 45 High.</p></details>
+        <details><summary>How is the score calculated?</summary><p>Two engines score every token and OMEN shows the lower score. ElyScan simulates a real buy, sell and transfer and reads the Montra launch: fee, anti-snipe, creator wallet and graduation. A failed sell counts as a honeypot. OMEN's contract checks work as follows. Start at 100 and subtract for every risk found. Honeypot (blocked by Kinetiq's transfer scan) → 0. Contract: mint function −20, upgradeable proxy −15, transfer tax &gt;5% −15 or &gt;15% −35, pool swap fee &gt;5% −10 or &gt;10% −25. Owner powers, counted only while an owner or role admin is active: changeable tax −20, pausable transfers −15, blacklist −15. Market and origin: copies the ticker of an established token −35, liquidity far larger than trading on a young token −20, brand new (&lt;24h) −20 or young (&lt;7 days) −10, liquidity &lt;$50k −20 or &lt;$10k −35, top-10 wallets &gt;50% −20, anti-snipe buy fee still running −10, creator holds &gt;10% −10 or &gt;25% −20, creator wallet launched ≥5 tokens −10 or ≥10 −20.</p><p>When the liquidity lock cannot be verified on-chain (every token that is not a Montra launch), or liquidity is under $50k, the rating is capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated, below 45 High.</p></details>
         <details><summary>Why doesn't OMEN use GoPlus on Elysium?</summary><p>GoPlus does not support Elysium yet. OMEN reads the contract itself: minimal-clone and EIP-1967 proxy detection, <code>owner()</code>, and a scan of the function selectors in the bytecode for mint, pause, blacklist, fee setters and upgrades. This finds standard function names; a custom contract can hide powers under other names, which is one more reason only verified launches can be rated Low risk. Sell blocks and hidden taxes come from Kinetiq's own transfer scans.</p></details>
         <details><summary>Can I share a scan?</summary><p>Yes. The address bar updates to <code>#0x…</code> after every scan, so the link opens the same token for anyone. Use Copy link, Share on X or Telegram above the dashboard.</p></details>
         <details><summary>Which pair is used when a token trades in many pools?</summary><p>The pair with the highest <code>liquidity.usd</code>. Thin pools are easy to manipulate, so the deepest pool is the most honest price.</p></details>
         <details><summary>Why scan by address instead of ticker?</summary><p>Anyone can deploy a token with the same name. A copycat can show more liquidity than the original, and ticker search picks the deepest pool, so it can land on the fake. When several tokens share a ticker the Agent warns you; always confirm the contract address from the project's official links.</p></details>
         <details><summary>How does OMEN spot copycat tokens?</summary><p>Anyone can deploy a token with the same ticker. OMEN groups every Elysium token that shares a ticker and treats the one with a verified profile, the most pools and the longest history as the original. Ticker searches always open the original. Scanning a copy by address shows a copycat warning with a link to the original and costs 35 points. Huge liquidity with almost no trading on a young token is flagged too, because it is a common way to fake depth.</p></details>
         <details><summary>Does top-10 concentration include pools and burn wallets?</summary><p>No. The Uniswap v4 PoolManager, every DEX pool of the token and burn addresses are left out, so the figure shows what real wallets hold. Multisigs and team contracts are counted, because they can sell.</p></details>
-        <details><summary>Does Sign In take custody of anything?</summary><p>No. It asks your wallet for its public address only. OMEN never requests a seed phrase, private key or transaction signature.</p></details>
+        <details><summary>Can I trade on OMEN?</summary><p>Yes, in the Trade Desk under every scan. OMEN routes the trade through the official Uniswap v4 contracts on Elysium (Universal Router <code>0xA13f…4b45</code>, Quoter, Permit2) for tokens that have a pool against native HYPE, which includes every Montra launch. Each trade is dry-run first and then signed in your own wallet. For a sell, your wallet approves exactly the amount you sell, valid for 30 minutes. Top up HYPE through the official Kinetiq bridge at <a href="https://elysium.kinetiq.xyz/bridge" target="_blank" rel="noopener">elysium.kinetiq.xyz/bridge</a>.</p></details>
+        <details><summary>How do stop loss and take profit work?</summary><p>After you buy, or after you mark tokens you already hold as a position, OMEN quotes the value of the whole position every 4 seconds. When the loss reaches your stop loss or the gain reaches your take profit, OMEN builds the sell, beeps and notifies you, and your wallet asks you to confirm it. The watcher lives in your browser tab: if the tab or computer is closed, nothing is sold. OMEN can never sell without your signature.</p></details>
+        <details><summary>Does Sign In take custody of anything?</summary><p>No. Sign In only reads your public wallet address. OMEN never holds funds and never asks for a seed phrase or private key; the only transactions it asks you to sign are trades and approvals you start yourself in the Trade Desk.</p></details>
       </div>
     </div>
   </section>
@@ -477,7 +489,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" style="display:grid;gap:14px">
         <h2 style="font-size:24px">About OMEN</h2>
         <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source security scanner for tokens on Elysium, Kinetiq's L2 on Hyperliquid, with dedicated checks for Montra launches. It reads public data from DexScreener, the Elysium RPC and the Kinetiq Elysium explorer, and turns it into one transparent risk score. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
-        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Kinetiq, Hyperliquid, Montra, DexScreener or any token it scans. It never holds funds, never asks for a seed phrase or private key, and never asks you to sign a transaction.</p>
+        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Kinetiq, Hyperliquid, Montra, DexScreener or any token it scans. It never holds funds and never asks for a seed phrase or private key. The only transactions it asks you to sign are trades you start yourself in the Trade Desk.</p>
         <div class="kv" style="max-width:640px"><span>Source code</span><span><a href="https://github.com/omenagent/omen-terminal" target="_blank" rel="noopener">github.com/omenagent/omen-terminal</a></span><span>Report a bug or a wrong score</span><span><a href="https://github.com/omenagent/omen-terminal/issues" target="_blank" rel="noopener">GitHub Issues</a></span><span>Network</span><span>Elysium · chain ID 99901 · HYPE gas</span></div>
         <p class="fine" style="margin:0">Only trust links published here and in the GitHub repository. Anyone else claiming to be OMEN, or asking for your wallet keys, is not us.</p>
       </div>
@@ -651,23 +663,27 @@ async function scan(q){
     const pvJob=provenance(ca).then(x=>{pv=x;log(pv.montra?'Elysium RPC: Montra launchpad token (EIP-1167 clone of the Montra template)':pv.clone?'Elysium RPC: minimal clone of '+short(pv.impl):pv.proxyImpl?'Elysium RPC: upgradeable proxy, logic at '+short(pv.proxyImpl):'Elysium RPC: custom contract, '+pv.size+' bytes',pv.montra?'ok':'')}).catch(e=>{pvErr=e.message;log('Elysium RPC: '+e.message,'warn')});
     const xJob=copycatCheck(pair).catch(()=>null);
     try{sec=await elySecurity(ca,pair)}catch(e){secErr=e.message;log('Security: '+e.message,'bad')}
+    /* ElyScan runs after the built-in checks: both at once trip the public RPC rate limit */
+    await pvJob;const eJob=elyReport(ca);
     await pvJob;const x=(await xJob)||{};
     if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='elysium'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
-      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'contract':isFinite(firstPair)?'first pool':'';}
+      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'Montra launch':isFinite(firstPair)?'first pool':'';}
     const ageMs=pv?.ageMs||(pair.pairCreatedAt||null);const liq=pair.liquidity?.usd||0;
     x.inflated=liq>=25e4&&(pair.volume?.h24||0)<liq*0.002&&ageMs&&Date.now()-ageMs<12096e5;
     if(x.inflated)log(`Warning: ${usd(liq)} liquidity but only ${usd(pair.volume?.h24||0)} traded in 24h on a young token`,'warn');
-    const res=scoreToken(pair,sec,pv,x);
-    current={pair,sec,res,chain,ca,pv,x,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
+    status('Running ElyScan: buy, sell and transfer simulation…');
+    const rep=await eJob;if(rep)applyEly(rep,sec,pv);
+    const res=mergeEly(scoreToken(pair,sec,pv,x),rep);
+    current={pair,sec,res,chain,ca,pv,x,rep,logo:logoCache[ca.toLowerCase()]||safeImg(pair.info?.imageUrl)};
     if(pv&&!$('tokIcon').dataset.logo)setIcon($('tokIcon'),logoList(pair,pv),pair.baseToken.symbol,ca);
     $('noLogo').textContent=pv&&!logoList(pair,pv).length?'No logo on DexScreener':'';
-    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
+    renderSecurity(chain,sec,secErr);renderScore(res);renderDesk();try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:current}))}catch(_){}renderOrigin(pair,pv,pvErr);setShare(pair,res);remember();
     $('scanTime').textContent='Scanned '+now()+' · '+(CHAIN_NAME[chain]||chain);
     log(`Verdict: ${res.verdict} (${res.score}/100)`,res.cls==='b-safe'?'ok':res.cls==='b-caut'?'warn':'bad');
     status(warn?'⚠ '+warn:secErr?'Market data loaded. Security data unavailable: '+secErr:'Scan complete.',!!(warn||secErr));
   }catch(e){status(e.message,true);log('Scan failed: '+e.message,'bad');
     /* never leave the previous token's verdict on screen after a failed scan */
-    current=null;try{history.replaceState(null,'',location.pathname)}catch(_){}
+    current=null;try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:null}))}catch(_){}try{history.replaceState(null,'',location.pathname)}catch(_){}
     if($('shareBar'))$('shareBar').style.visibility='hidden';
     ['sPrice','sChg','sLiq','sVol','sFdv','sHold','txTotal','topPct','pairLbl','scanTime'].forEach(id=>{const el=$(id);if(el)el.textContent='—'});if($('sChg'))$('sChg').className='';
     if($('buyBar'))$('buyBar').style.width='50%';if($('buys'))$('buys').textContent='Buys —';if($('sells'))$('sells').textContent='Sells —';
@@ -730,7 +746,7 @@ function scoreToken(pair,s,pv,x={}){
     if(pv.tokenScam||pv.creatorScam)d.push(['Flagged as scam on explorer',-40]);
     const age=pv.ageMs?Date.now()-pv.ageMs:null;
     if(age!=null&&age<864e5)d.push([`Brand new: ${ago(pv.ageMs)} old`,-20]);else if(age!=null&&age<6048e5)d.push([`Young token: ${ago(pv.ageMs)} old`,-10]);
-    if(!pv.creatorContract&&pv.deployed!=null){if(pv.deployed>=10)d.push([`Serial deployer: ${pv.deployed}${pv.deployedPartial?'+':''} contracts`,-20]);else if(pv.deployed>=5)d.push([`Deployer launched ${pv.deployed}${pv.deployedPartial?'+':''} contracts`,-10])}
+    if(!pv.creatorContract&&pv.deployed!=null){if(pv.deployed>=10)d.push([`Serial launcher: creator launched ${pv.deployed}${pv.deployedPartial?'+':''} tokens`,-20]);else if(pv.deployed>=5)d.push([`Creator launched ${pv.deployed}${pv.deployedPartial?'+':''} tokens`,-10])}
   }
   if(s){
     if(s.creatorPct!=null){if(s.creatorPct>25)d.push([`Deployer holds ${s.creatorPct.toFixed(1)}%`,-20]);else if(s.creatorPct>10)d.push([`Deployer holds ${s.creatorPct.toFixed(1)}%`,-10])}
@@ -746,6 +762,7 @@ function scoreToken(pair,s,pv,x={}){
     const tax=Math.max(s.buyTax||0,s.sellTax||0);
     if(tax>15)d.push([`Tax ${tax.toFixed(1)}% > 15%`,-35]);else if(tax>5)d.push([`Tax ${tax.toFixed(1)}% > 5%`,-15]);
     if(s.poolFee!=null){if(s.poolFee>10)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-25]);else if(s.poolFee>5)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-10])}
+    if(s.early&&s.early.active)d.push(['Anti-snipe buy fee still running',-10]);
     OWNER_FLAGS.forEach(([k,label,pts])=>{if(s.owner[k]===true&&!(s.factory&&UERC20_FP.has(k)))d.push([label,pts])});
     /* soft-rug: liquidity controlled by one wallet that has not locked or burned it */
     if(s.lpSecured!=null&&s.lpSecured<90){
@@ -823,7 +840,11 @@ function renderSecurity(chain,s,err){
     ['Proxy / upgradeable',...issuer(b(s.proxy,false,'Proxy','None'))],
     ['Mint function',...issuer(b(s.mint,false,'Present','None'))],
     ['Buy tax',...taxState(s.buyTax)],['Sell tax',...taxState(s.sellTax)]];
-  if(s.poolFee!=null)rows.push(['Pool swap fee',...(s.poolFee>10?['fail',s.poolFee.toFixed(2)+'%']:s.poolFee>5?['warn',s.poolFee.toFixed(2)+'%']:['pass',s.poolFee.toFixed(2)+'%'])]);
+  if(s.sim)rows.push(['Buy / sell simulation',...(!s.sim.ran?['na','Not run']:s.sim.leg2Ok===false?['fail','Sell fails']:s.sim.leg1Ok===false?['fail','Buy fails']:['pass','Passed'+(((+s.sim.leg1TaxPct||0)+(+s.sim.leg2TaxPct||0))>0.5?` · ${(+s.sim.leg1TaxPct||0).toFixed(1)}% / ${(+s.sim.leg2TaxPct||0).toFixed(1)}% taken`:'')])]);
+  const dur=t=>t<60?t+' s':Math.round(t/60)+' min';
+  if(s.early)rows.push(['Anti-snipe buy fee',...(s.early.active?['warn',(s.early.now!=null?s.early.now+'% now':'Active')+(s.early.left?' · '+Math.ceil(s.early.left/60000)+' min left':'')]:['pass','Ended · was up to '+s.early.max+'% for '+dur(s.early.win)])]);
+  if(s.grad)rows.push(['Montra graduation',...(s.grad.graduated?['pass','Graduated · '+(s.grad.x>=1000?Math.round(s.grad.x).toLocaleString('en-US'):s.grad.x.toFixed(1))+'× opening price'+(s.grad.line?' · past LP line':'')]:['na',Math.max(0,Math.min(100,+s.grad.pct||0)).toFixed(0)+'% of the way · '+s.grad.x.toFixed(2)+'× of 16.8×'])]);
+  if(s.poolFee!=null)rows.push([s.feeLabel||'Pool swap fee',...(s.poolFee>10?['fail',s.poolFee.toFixed(2)+'%']:s.poolFee>5?['warn',s.poolFee.toFixed(2)+'%']:['pass',s.poolFee.toFixed(2)+'%'])]);
   let passed=0,unknown=0;
   OWNER_FLAGS.forEach(([k,label,,sev])=>{const v=s.owner[k];
     if(v===true){rows.push([label,...(off?['na','Issuer control']:s.factory&&UERC20_FP.has(k)?['warn','Disputed']:[sev,'Yes'])])}else if(v===false)passed++;else unknown++});
@@ -902,6 +923,7 @@ const cmds=[
   {l:'Go to scanner',h:'nav',run:()=>{go('#scanner');setTimeout(()=>$('caInput').focus(),300)}},
   {l:'Go to forensic verdict',h:'nav',run:()=>go('#dashboard')},
   {l:'Go to Agent Desk',h:'nav',run:()=>go('#desk')},
+  {l:'Go to Trade Desk',h:'nav',run:()=>go('#trade')},
   {l:'Go to changelog',h:'nav',run:()=>go('#changelog')},
   {l:'Go to FAQ',h:'nav',run:()=>go('#faq')},
   {l:'Toggle live chart',h:'view',run:()=>$('chartToggle').click()},
@@ -976,12 +998,18 @@ const POOL_MANAGER='0xe2e105d3f7209a9da11f83ccf3e7398a753823f1';
 const EIP1967='0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
 const SEL={mint:['40c10f19','a0712d68'],pause:['8456cb59'],black:['f9f92be4','44337ea1','0ecb93c0','153b0d1e','455a4396','d01dd6d2','9155e083','9c0db5f3','342aa8b5'],
   fee:['69fe0e2d','0b78f9c0','c647b20e','dc1052e2','8cd09d50','6db79437','667f6526','34e19907'],upgrade:['3659cfe6','4f1ef286'],roles:['91d14854']};
-let rpcId=0;
-async function rpc(method,params){
+let rpcId=0;const RPCS=[RPC,'https://rpc.elyscan.live'];
+async function rpc1(url,method,params){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
-  try{const r=await fetch(RPC,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
-    if(!r.ok)throw new Error('Elysium RPC HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.error.message||'RPC error');return j.result}
-  catch(e){throw new Error(e.name==='AbortError'?'Elysium RPC timed out':e.message)}finally{clearTimeout(to)}}
+  try{const r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
+    if(r.status===429)throw Object.assign(new Error('Elysium RPC rate limit'),{retry:true});
+    if(!r.ok)throw Object.assign(new Error('Elysium RPC HTTP '+r.status),{retry:r.status>=500});
+    const j=await r.json();if(j.error){const e=new Error(j.error.message||'RPC error');e.retry=j.error.code===-32017||/rate limit/i.test(e.message);throw e}return j.result}
+  catch(e){if(e.name==='AbortError')throw Object.assign(new Error('Elysium RPC timed out'),{retry:true});if(e instanceof TypeError)e.retry=true;throw e}finally{clearTimeout(to)}}
+/* public RPCs rate-limit bursts: retry on the backup RPC (not for getLogs: it caps ranges at 20,000 blocks), then back off */
+async function rpc(method,params){let last;const urls=method==='eth_getLogs'?[RPCS[0]]:RPCS;
+  for(let i=0;i<4;i++){try{return await rpc1(urls[i%urls.length],method,params)}catch(e){last=e;if(!e.retry)throw e;await new Promise(z=>setTimeout(z,300*(i+1)))}}
+  throw last}
 const ethCall=(to,data)=>rpc('eth_call',[{to,data},'latest']).catch(e=>{if(/revert|execution|invalid opcode/i.test(e.message))return null;throw e});
 /* function selectors pushed in the bytecode (PUSH4, and PUSH3 for selectors with a leading zero byte) */
 function selectors(code){const s=new Set(),b=(code||'').replace(/^0x/,'');
@@ -1063,6 +1091,38 @@ async function elySecurity(ca,pair){
   }else{s.holders=[];s.top10=null;s.burned=0;s.inPools=0}
   return s;
 }
+/* ---------- ElyScan (elysium.js): Montra launch data, creator wallet, real buy/sell/transfer simulation ---------- */
+const current_supply_ok=ca=>{try{return !!(codeMemo[ca.toLowerCase()])}catch(e){return false}};
+async function elyReport(ca){
+  for(let i=0;i<30&&!window.ElyScan;i++)await new Promise(r=>setTimeout(r,100));
+  if(!window.ElyScan){log('ElyScan: engine not loaded, using the built-in checks only','warn');return null}
+  for(let a=0;;a++)try{const r=await window.ElyScan.scan(ca,{onLog:m=>log('ElyScan: '+m)});
+    const glitch=(r.flags||[]).find(f=>/totalSupply|decimals\(\)|not a standard token/i.test(f.text||''));
+    if(glitch&&current_supply_ok(ca)&&a<2){log('ElyScan: the RPC returned an incomplete answer ('+glitch.text+'), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}
+    if(r.kind==='montra'&&!r.montra&&a<2){log('ElyScan: Montra launch data missing (RPC busy), retrying…','warn');await new Promise(z=>setTimeout(z,2000*(a+1)));continue}
+    log(`ElyScan ${window.ElyScan.VERSION||''}: ${r.verdict} (${r.score}/100)`,r.score>=75?'ok':r.score>=45?'warn':'bad');return r}
+  catch(e){if(a<2&&/rate limit|failed to fetch|timed out/i.test(e.message||'')){log('ElyScan: RPC busy, retrying…','warn');await new Promise(z=>setTimeout(z,1500*(a+1)));continue}log('ElyScan: '+e.message,'warn');return null}}
+function applyEly(rep,s,pv){
+  const m=rep.montra,c=rep.creator;
+  if(s){
+    if(m){if(m.feePct!=null){s.poolFee=m.feePct;s.feeLabel='Montra trading fee'}
+      if(m.sniper&&m.sniper.startPct>0){const left=m.launchedAt&&m.sniper.seconds?Math.max(0,m.launchedAt+m.sniper.seconds*1000-Date.now()):null;
+        s.early={max:m.sniper.startPct,win:m.sniper.seconds||0,left,active:!!left,now:m.sniper.activeNowPct??null}}
+      s.grad=m.priceX!=null?{x:+m.priceX,graduated:!!m.graduated,line:!!m.pastLpLine,pct:m.gradProgressPct}:null}
+    if(c){if(c.address)s.creator=c.address;if(c.holdsPct!=null)s.creatorPct=c.holdsPct}
+    s.sim=rep.sim||null;
+    if(rep.sim&&rep.sim.ran&&rep.sim.leg2Ok===false){s.honeypot=true;s.hpSrc=null;log('ElyScan simulation: selling fails, treated as a honeypot','bad')}}
+  if(pv){if(m){if(m.creator)pv.creator=m.creator;pv.launchTx=m.launchTx||null;pv.recipient=m.feeRecipient||null;if(m.launchedAt)pv.createdAt=m.launchedAt;if(m.creatorBuyPct)pv.creatorBuyPct=m.creatorBuyPct}
+    if(c&&c.launches!=null)pv.deployed=c.launches}}
+/* two engines score every token; the lower score wins */
+function mergeEly(mine,rep){
+  if(!rep||typeof rep.score!=='number'||/^HONEYPOT/.test(mine.verdict))return mine;
+  const d=(rep.flags||[]).filter(f=>f.pts>0||f.sev==='good').map(f=>[f.text,f.pts>0?-f.pts:'✓']);
+  let score=rep.score;
+  if(mine.score<score){score=mine.score;const why=mine.d.filter(x=>typeof x[1]==='number').map(x=>x[0]).slice(0,3).join('; ');
+    d.push([`Lowered to ${mine.score} by OMEN contract checks${why?': '+why:''}`,'≤'+mine.score])}
+  (rep.notes||[]).slice(0,2).forEach(n=>d.push([n,'note']));
+  return {score,verdict:score>=75?'LOW RISK':score>=45?'ELEVATED RISK':'HIGH RISK',cls:score>=75?'b-safe':score>=45?'b-caut':'b-crit',d}}
 /* ---------- provenance: Montra template, contract type, owner (Elysium RPC) ---------- */
 async function provenance(ca){
   const o=await elyContract(ca);let kq=null;
@@ -1082,6 +1142,13 @@ function renderOrigin(p,pv,err){
     ['Contract type',pv.montra?'Montra template (EIP-1167 clone)':pv.clone?'Minimal clone':pv.proxyImpl?'Upgradeable proxy':'Custom contract · '+(pv.size||0).toLocaleString()+' bytes']];
   if(pv.impl||pv.proxyImpl)rows.push([pv.proxyImpl?'Logic contract':'Template',lnk(pv.impl||pv.proxyImpl),true]);
   rows.push(['Owner',pv.owner==null?'No owner() function':isZero(pv.owner)?'Renounced':lnk(pv.owner),!!pv.owner&&!isZero(pv.owner)]);
+  if(pv.creator){rows.push(['Creator',lnk(pv.creator),true]);
+    if(pv.deployed!=null)rows.push(["Creator's Montra launches",String(pv.deployed)]);
+    if(current?.sec?.creatorPct!=null)rows.push(['Creator holds now',current.sec.creatorPct.toFixed(2)+'%']);
+    if(pv.creatorBuyPct)rows.push(['Creator first buy',(+pv.creatorBuyPct).toFixed(2)+'% of supply']);
+    const rc=(pv.recipient||'').toLowerCase(),me=String(current?.ca||'').toLowerCase();
+    if(rc&&rc!==pv.creator.toLowerCase())rows.push(['Fee recipient',rc===me?'The token contract':lnk(pv.recipient),rc!==me])}
+  if(pv.launchTx)rows.push(['Launch transaction',`<a href="${EXPLORER}/tx/${esc(pv.launchTx)}" target="_blank" rel="noopener">${esc(short(pv.launchTx))}</a>`,true]);
   if(pv.supply!=null)rows.push(['Total supply',pv.supply.toLocaleString('en-US',{maximumFractionDigits:0})]);
   if(pv.kq)rows.push(['Kinetiq transfer scan',pv.kq.result==='blocked'?'<span style="color:var(--crimson)">Blocked</span>':'<span style="color:var(--amber)">Taxed '+((pv.kq.takenBps||0)/100)+'%</span>',true]);
   box.innerHTML=rows.map(([k,v,html])=>`<span>${esc(k)}</span><span>${html?v:esc(v)}</span>`).join('');
@@ -1129,13 +1196,13 @@ terms:`<h3 id="legalTitle">Terms of Use</h3><p class="fine">Last updated 30 Nove
 <p>OMEN is a free tool that summarises public blockchain and market data. By using it you agree to these terms.</p>
 <p><b>Information only.</b> Scores, labels and every other output are automated estimates. They are not financial, investment, legal or tax advice and are not a recommendation to buy, sell or hold any asset.</p>
 <p><b>No warranty.</b> OMEN is provided as is. Data comes from third parties (DexScreener, the Elysium RPC, the Kinetiq Elysium explorer) and can be wrong, delayed, incomplete or unavailable. OMEN may miss risks or flag safe tokens.</p>
-<p><b>No custody.</b> OMEN never holds funds, never asks for seed phrases or private keys, and never asks you to sign transactions. You are solely responsible for your wallet and your decisions.</p>
+<p><b>No custody.</b> OMEN never holds funds and never asks for seed phrases or private keys. It only asks you to sign trades you start yourself in the Trade Desk. Trades go from your wallet to Uniswap v4 contracts on Elysium and OMEN cannot stop, change or reverse them. You are solely responsible for your wallet and your decisions.</p>
 <p><b>Limitation of liability.</b> To the fullest extent permitted by law, the OMEN team is not liable for any loss arising from use of, or reliance on, the site.</p>
 <p><b>Fair use.</b> Do not attack, overload or misrepresent the service, and do not present OMEN results as a guarantee or endorsement.</p>
 <p><b>Changes.</b> These terms and the site may change at any time. Continued use means you accept the current version.</p>`,
 privacy:`<h3 id="legalTitle">Privacy</h3><p class="fine">Last updated 30 November 2026</p>
 <p><b>No account, no OMEN database.</b> OMEN has no server of its own. It sets no cookies and runs no analytics or advertising trackers.</p>
-<p><b>On your device.</b> Your watchlist and recent scans are stored in your browser's local storage and never leave your device. Clearing site data removes them.</p>
+<p><b>On your device.</b> Your watchlist, recent scans and Trade Desk positions (entry cost, size, stop loss and take profit) are stored in your browser's local storage and never leave your device. Clearing site data removes them.</p>
 <p><b>Wallet Sign In.</b> Sign In only reads your public wallet address so the watchlist can be kept per wallet. It stays in your browser and is not sent anywhere by OMEN.</p>
 <p><b>Third parties your browser contacts.</b> To work, your browser connects directly to DexScreener (market data, charts, logos), the public Elysium RPC at rpc.elysium.kinetiq.xyz (contract data), Google Fonts (fonts) and jsDelivr (3D library). Holder lists and Kinetiq transfer scans are requested through this site's own address on Netlify, which forwards them to the Kinetiq Elysium explorer. These services receive your IP address and the token addresses you scan, under their own privacy policies. Netlify may keep standard server logs.</p>`,
 risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 30 November 2026</p>
@@ -1143,6 +1210,7 @@ risk:`<h3 id="legalTitle">Risk disclosure</h3><p class="fine">Last updated 30 No
 <p><b>A score is not a guarantee.</b> "Low risk" means OMEN found no major warning signs in the data it can read. Developers can still remove liquidity when a lock expires, upgrade a contract, change permissions or abandon a project. Prices can fall to zero regardless of the score.</p>
 <p><b>Data limits.</b> OMEN relies on third-party data that can be wrong or out of date, and some checks are missing on new tokens. Locked liquidity can only be confirmed for Montra launches, function checks only find standard names, and off-chain promises are not checked.</p>
 <p><b>Copycats and phishing.</b> Always confirm the contract address from the project's official links, and never share your seed phrase or private key with anyone, including anyone claiming to be OMEN.</p>
+<p><b>Trading, stop loss and take profit.</b> The stop loss and take profit only run while OMEN is open in your browser, and each exit still needs your confirmation in the wallet. Prices can move past your level before the sell lands, and slippage, the Montra trading fee and gas reduce what you receive.</p>
 <p>Do your own research and only risk what you can afford to lose.</p>`};
 function openLegal(k){$('legalBody').innerHTML=LEGAL[k];openM('legalModal')}
 $('closeLegal').onclick=()=>{closeM('legalModal');try{history.replaceState(null,'',current?'#'+current.ca:location.pathname)}catch(e){}};
@@ -1183,5 +1251,7 @@ document.addEventListener('keydown',e=>{if(!menu.classList.contains('open'))retu
 matchMedia('(min-width:861px)').addEventListener('change',e=>{if(e.matches)close(false)});
 }
 </script>
+<script src="/elysium.js" defer></script>
+<script src="/trade.js" defer></script>
 </body>
 </html>
