@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://omen-terminal.netlify.app/sitemap.xml
+Sitemap: https://omenagent.pro/sitemap.xml
