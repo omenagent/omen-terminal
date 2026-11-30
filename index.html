@@ -439,6 +439,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">Engineering Changelog</h2>
         <ul class="cl">
+          <li><div class="ver">v1.1.0<small>Nov 2026</small></div><div><b>Montra launch data</b><p>For Montra tokens OMEN now reads the launch event and the Montra hook on-chain: the creator wallet, how many tokens it has launched, how much it still holds, the real trading fee per buy and sell, and the anti-snipe buy fee. Token age comes from the launch block. RPC calls fall back to a second Elysium RPC when the first one rate-limits.</p></div></li>
           <li><div class="ver">v1.0.0<small>Nov 2026</small></div><div><b>Elysium only</b><p>OMEN now scans Elysium, Kinetiq's L2 on Hyperliquid (chain ID 99901), and nothing else. GoPlus does not cover Elysium, so contract checks are read directly over the Elysium RPC: Montra template detection, owner, proxy, mint, pause, blacklist and fee functions, and the Uniswap v4 pool fee. Holders and Kinetiq transfer scans come from the Elysium explorer. Wallet Forensics is paused until Elysium has a holdings API.</p></div></li>
           <li><div class="ver">v0.9.4<small>Nov 2026</small></div><div><b>LP lock expiry</b><p>Unlock dates are now read on-chain: LaunchLocker positions show as permanent and UNCX v3 locks show their unlock date. A lock ending within 30 days costs 15 points, within 7 days the rating is capped at Elevated, and an expired lock no longer counts as locked.</p></div></li>
           <li><div class="ver">v0.9.3<small>Nov 2026</small></div><div><b>Mobile menu</b><p>On phones the header now shows the OMEN mark and a menu button. The full-screen menu lists every section with large touch targets, plus Scan a token and Connect wallet.</p></div></li>
@@ -459,9 +460,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <h2 style="font-size:24px;margin-bottom:18px">Technical FAQ</h2>
         <details open><summary>Where does the data come from?</summary><p>Market data from <code>api.dexscreener.com</code>. Contract data straight from the public Elysium RPC <code>rpc.elysium.kinetiq.xyz</code>: bytecode, owner, total supply and Uniswap v4 pool fees. Holder lists and Kinetiq's transfer scans come from the official Elysium explorer at <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>. No demo data.</p></details>
         <details><summary>Which chain does OMEN support?</summary><p>Only Elysium, the L2 that Kinetiq runs on Hyperliquid: chain ID <code>99901</code>, HYPE for gas, settling to HyperEVM. Not HyperEVM itself (chain 999) and not other networks called Elysium. Tokens on other chains are rejected. Verify any address on <a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">elysium.kinetiq.xyz</a>.</p></details>
-        <details><summary>How does OMEN check a Montra launch?</summary><p>Every token launched on Montra is a minimal clone (EIP-1167) of one template contract, <code>0x10b0…f55f</code>. OMEN reads the token's bytecode over the RPC and confirms it points to that template. A genuine Montra token has no owner, no mint, no transfer tax, no pause and no blacklist, and its launch supply sits in one Uniswap v4 position that the launchpad locks for good. A token that only uses the Montra name does not pass this check.</p></details>
+        <details><summary>How does OMEN check a Montra launch?</summary><p>Every token launched on Montra is a minimal clone (EIP-1167) of one template contract, <code>0x10b0…f55f</code>. OMEN reads the token's bytecode over the RPC and confirms it points to that template. A genuine Montra token has no owner, no mint, no transfer tax, no pause and no blacklist, and its launch supply sits in one Uniswap v4 position that the launchpad locks for good. A token that only uses the Montra name does not pass this check. OMEN also reads the launch event and the Montra hook: who created the token, how many tokens that wallet has launched, how much it still holds, the trading fee every buy and sell pays (the hook only has functions to lower it), and whether the anti-snipe buy fee is still running.</p></details>
         <details><summary>Is a Montra token automatically safe?</summary><p>No. The template rules out owner tricks and liquidity pulls on the launch position, but the creator sets the pool fee that every trade pays, a few wallets can still hold most of the supply, and the price can still fall to zero. OMEN reads the pool fee on-chain and deducts for high fees and concentrated holders.</p></details>
-        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract for every risk found. Honeypot (blocked by Kinetiq's transfer scan) → 0. Contract: mint function −20, upgradeable proxy −15, transfer tax &gt;5% −15 or &gt;15% −35, pool swap fee &gt;5% −10 or &gt;10% −25. Owner powers, counted only while an owner or role admin is active: changeable tax −20, pausable transfers −15, blacklist −15. Market and origin: copies the ticker of an established token −35, liquidity far larger than trading on a young token −20, brand new (&lt;24h) −20 or young (&lt;7 days) −10, liquidity &lt;$50k −20 or &lt;$10k −35, top-10 wallets &gt;50% −20.</p><p>When the liquidity lock cannot be verified on-chain (every token that is not a Montra launch), or liquidity is under $50k, the rating is capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated, below 45 High.</p></details>
+        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract for every risk found. Honeypot (blocked by Kinetiq's transfer scan) → 0. Contract: mint function −20, upgradeable proxy −15, transfer tax &gt;5% −15 or &gt;15% −35, pool swap fee &gt;5% −10 or &gt;10% −25. Owner powers, counted only while an owner or role admin is active: changeable tax −20, pausable transfers −15, blacklist −15. Market and origin: copies the ticker of an established token −35, liquidity far larger than trading on a young token −20, brand new (&lt;24h) −20 or young (&lt;7 days) −10, liquidity &lt;$50k −20 or &lt;$10k −35, top-10 wallets &gt;50% −20. Montra launches: anti-snipe buy fee still running −10, creator holds &gt;10% −10 or &gt;25% −20, creator wallet launched ≥5 tokens −10 or ≥10 −20.</p><p>When the liquidity lock cannot be verified on-chain (every token that is not a Montra launch), or liquidity is under $50k, the rating is capped at Elevated risk, never Low. ≥75 is Low risk, 45–74 Elevated, below 45 High.</p></details>
         <details><summary>Why doesn't OMEN use GoPlus on Elysium?</summary><p>GoPlus does not support Elysium yet. OMEN reads the contract itself: minimal-clone and EIP-1967 proxy detection, <code>owner()</code>, and a scan of the function selectors in the bytecode for mint, pause, blacklist, fee setters and upgrades. This finds standard function names; a custom contract can hide powers under other names, which is one more reason only verified launches can be rated Low risk. Sell blocks and hidden taxes come from Kinetiq's own transfer scans.</p></details>
         <details><summary>Can I share a scan?</summary><p>Yes. The address bar updates to <code>#0x…</code> after every scan, so the link opens the same token for anyone. Use Copy link, Share on X or Telegram above the dashboard.</p></details>
         <details><summary>Which pair is used when a token trades in many pools?</summary><p>The pair with the highest <code>liquidity.usd</code>. Thin pools are easy to manipulate, so the deepest pool is the most honest price.</p></details>
@@ -653,7 +654,7 @@ async function scan(q){
     try{sec=await elySecurity(ca,pair)}catch(e){secErr=e.message;log('Security: '+e.message,'bad')}
     await pvJob;const x=(await xJob)||{};
     if(pv){const firstPair=Math.min(...(lastPairs||[]).filter(x=>x.chainId==='elysium'&&x.baseToken?.address?.toLowerCase()===ca.toLowerCase()&&x.pairCreatedAt).map(x=>x.pairCreatedAt),Infinity);
-      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'contract':isFinite(firstPair)?'first pool':'';}
+      pv.ageMs=pv.createdAt||(isFinite(firstPair)?firstPair:null);pv.ageSrc=pv.createdAt?'Montra launch':isFinite(firstPair)?'first pool':'';}
     const ageMs=pv?.ageMs||(pair.pairCreatedAt||null);const liq=pair.liquidity?.usd||0;
     x.inflated=liq>=25e4&&(pair.volume?.h24||0)<liq*0.002&&ageMs&&Date.now()-ageMs<12096e5;
     if(x.inflated)log(`Warning: ${usd(liq)} liquidity but only ${usd(pair.volume?.h24||0)} traded in 24h on a young token`,'warn');
@@ -730,7 +731,7 @@ function scoreToken(pair,s,pv,x={}){
     if(pv.tokenScam||pv.creatorScam)d.push(['Flagged as scam on explorer',-40]);
     const age=pv.ageMs?Date.now()-pv.ageMs:null;
     if(age!=null&&age<864e5)d.push([`Brand new: ${ago(pv.ageMs)} old`,-20]);else if(age!=null&&age<6048e5)d.push([`Young token: ${ago(pv.ageMs)} old`,-10]);
-    if(!pv.creatorContract&&pv.deployed!=null){if(pv.deployed>=10)d.push([`Serial deployer: ${pv.deployed}${pv.deployedPartial?'+':''} contracts`,-20]);else if(pv.deployed>=5)d.push([`Deployer launched ${pv.deployed}${pv.deployedPartial?'+':''} contracts`,-10])}
+    if(!pv.creatorContract&&pv.deployed!=null){if(pv.deployed>=10)d.push([`Serial launcher: creator launched ${pv.deployed}${pv.deployedPartial?'+':''} tokens`,-20]);else if(pv.deployed>=5)d.push([`Creator launched ${pv.deployed}${pv.deployedPartial?'+':''} tokens`,-10])}
   }
   if(s){
     if(s.creatorPct!=null){if(s.creatorPct>25)d.push([`Deployer holds ${s.creatorPct.toFixed(1)}%`,-20]);else if(s.creatorPct>10)d.push([`Deployer holds ${s.creatorPct.toFixed(1)}%`,-10])}
@@ -746,6 +747,7 @@ function scoreToken(pair,s,pv,x={}){
     const tax=Math.max(s.buyTax||0,s.sellTax||0);
     if(tax>15)d.push([`Tax ${tax.toFixed(1)}% > 15%`,-35]);else if(tax>5)d.push([`Tax ${tax.toFixed(1)}% > 5%`,-15]);
     if(s.poolFee!=null){if(s.poolFee>10)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-25]);else if(s.poolFee>5)d.push([`Pool swap fee ${s.poolFee.toFixed(2)}% on every trade`,-10])}
+    if(s.early&&s.early.active)d.push([`Anti-snipe fee active: buys pay ${s.early.now}% right now`,-10]);
     OWNER_FLAGS.forEach(([k,label,pts])=>{if(s.owner[k]===true&&!(s.factory&&UERC20_FP.has(k)))d.push([label,pts])});
     /* soft-rug: liquidity controlled by one wallet that has not locked or burned it */
     if(s.lpSecured!=null&&s.lpSecured<90){
@@ -823,7 +825,8 @@ function renderSecurity(chain,s,err){
     ['Proxy / upgradeable',...issuer(b(s.proxy,false,'Proxy','None'))],
     ['Mint function',...issuer(b(s.mint,false,'Present','None'))],
     ['Buy tax',...taxState(s.buyTax)],['Sell tax',...taxState(s.sellTax)]];
-  if(s.poolFee!=null)rows.push(['Pool swap fee',...(s.poolFee>10?['fail',s.poolFee.toFixed(2)+'%']:s.poolFee>5?['warn',s.poolFee.toFixed(2)+'%']:['pass',s.poolFee.toFixed(2)+'%'])]);
+  if(s.early)rows.push(['Anti-snipe buy fee',...(s.early.active?['warn',s.early.now+'% now'+(s.early.left?' · '+Math.ceil(s.early.left/60000)+' min left':'')]:['pass','Ended · was up to '+s.early.max+'% for '+Math.round(s.early.win/60)+' min'])]);
+  if(s.poolFee!=null)rows.push([s.feeLabel||'Pool swap fee',...(s.poolFee>10?['fail',s.poolFee.toFixed(2)+'%']:s.poolFee>5?['warn',s.poolFee.toFixed(2)+'%']:['pass',s.poolFee.toFixed(2)+'%'])]);
   let passed=0,unknown=0;
   OWNER_FLAGS.forEach(([k,label,,sev])=>{const v=s.owner[k];
     if(v===true){rows.push([label,...(off?['na','Issuer control']:s.factory&&UERC20_FP.has(k)?['warn','Disputed']:[sev,'Yes'])])}else if(v===false)passed++;else unknown++});
@@ -976,12 +979,18 @@ const POOL_MANAGER='0xe2e105d3f7209a9da11f83ccf3e7398a753823f1';
 const EIP1967='0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
 const SEL={mint:['40c10f19','a0712d68'],pause:['8456cb59'],black:['f9f92be4','44337ea1','0ecb93c0','153b0d1e','455a4396','d01dd6d2','9155e083','9c0db5f3','342aa8b5'],
   fee:['69fe0e2d','0b78f9c0','c647b20e','dc1052e2','8cd09d50','6db79437','667f6526','34e19907'],upgrade:['3659cfe6','4f1ef286'],roles:['91d14854']};
-let rpcId=0;
-async function rpc(method,params){
+let rpcId=0;const RPCS=[RPC,'https://rpc.elyscan.live'];
+async function rpc1(url,method,params){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
-  try{const r=await fetch(RPC,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
-    if(!r.ok)throw new Error('Elysium RPC HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.error.message||'RPC error');return j.result}
-  catch(e){throw new Error(e.name==='AbortError'?'Elysium RPC timed out':e.message)}finally{clearTimeout(to)}}
+  try{const r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rpcId,method,params})});
+    if(r.status===429)throw Object.assign(new Error('Elysium RPC rate limit'),{retry:true});
+    if(!r.ok)throw Object.assign(new Error('Elysium RPC HTTP '+r.status),{retry:r.status>=500});
+    const j=await r.json();if(j.error){const e=new Error(j.error.message||'RPC error');e.retry=j.error.code===-32017||/rate limit/i.test(e.message);throw e}return j.result}
+  catch(e){if(e.name==='AbortError')throw Object.assign(new Error('Elysium RPC timed out'),{retry:true});if(e instanceof TypeError)e.retry=true;throw e}finally{clearTimeout(to)}}
+/* public RPCs rate-limit bursts: retry on the backup RPC, then back off */
+async function rpc(method,params){let last;
+  for(let i=0;i<4;i++){try{return await rpc1(RPCS[i%2],method,params)}catch(e){last=e;if(!e.retry)throw e;await new Promise(z=>setTimeout(z,300*(i+1)))}}
+  throw last}
 const ethCall=(to,data)=>rpc('eth_call',[{to,data},'latest']).catch(e=>{if(/revert|execution|invalid opcode/i.test(e.message))return null;throw e});
 /* function selectors pushed in the bytecode (PUSH4, and PUSH3 for selectors with a leading zero byte) */
 function selectors(code){const s=new Set(),b=(code||'').replace(/^0x/,'');
@@ -1002,6 +1011,32 @@ function elyContract(ca){const k=ca.toLowerCase();if(codeMemo[k])return codeMemo
     let logic=code;const impl=o.impl||o.proxyImpl;
     if(impl&&!o.montra){const c2=await rpc('eth_getCode',[impl,'latest']).catch(()=>null);if(c2&&c2!=='0x')logic=c2}
     o.sel=selectors(logic);return o})().catch(e=>{delete codeMemo[k];throw e})}
+/* ---------- Montra launch data: launcher event (creator, pool id) + hook fee config ---------- */
+const MONTRA_LAUNCHER='0x38d3ef3a06d18fa3286fb5deafe611be725fcd15',MONTRA_LAUNCH_T0='0x4961817ce3ab7655aeb0a1693c07f08a5b793c56901461b33bb3753758244c6f',MONTRA_HOOK='0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec';
+const pad32=a=>'0'.repeat(24)+a.slice(2).toLowerCase();
+const word=(hex,i)=>{const w=(hex||'').slice(2+64*i,66+64*i);return w.length===64?BigInt('0x'+w):null};
+const u256=h=>h&&h.length>=66?BigInt(h.slice(0,66)):null;
+const montraMemo={};
+function montraInfo(ca){const k=ca.toLowerCase();if(montraMemo[k])return montraMemo[k];
+  return montraMemo[k]=(async()=>{
+    const logs=await rpc('eth_getLogs',[{fromBlock:'0x0',toBlock:'latest',address:MONTRA_LAUNCHER,topics:[MONTRA_LAUNCH_T0,'0x'+pad32(ca)]}]);
+    const lg=(logs||[])[0];if(!lg)return null;
+    const id=lg.topics[3].slice(2),creator='0x'+lg.topics[2].slice(26);
+    const o={creator,poolId:lg.topics[3],launchTx:lg.transactionHash};
+    /* sequential on purpose: the public RPC rate-limits bursts */
+    const cfg=await ethCall(MONTRA_HOOK,'0x0885f732'+id);
+    const total=u256(await ethCall(MONTRA_HOOK,'0xa795c647'+id+pad32('0x000000000000000000000000000000000000dead')));
+    const buy=u256(await ethCall(MONTRA_HOOK,'0x3e75c024'+id));
+    const rec=await ethCall(MONTRA_HOOK,'0xb8b56760'+id);
+    o.creatorBal=u256(await ethCall(ca,'0x70a08231'+pad32(creator)));
+    const blk=await rpc('eth_getBlockByNumber',[lg.blockNumber,false]).catch(()=>null);
+    const mine=await rpc('eth_getLogs',[{fromBlock:'0x0',toBlock:'latest',address:MONTRA_LAUNCHER,topics:[MONTRA_LAUNCH_T0,null,lg.topics[2]]}]).catch(()=>null);
+    o.totalFee=total!=null?Number(total)/1e4:null;o.buyFeeNow=buy!=null?Number(buy)/1e4:null;
+    o.earlyMax=cfg?Number(word(cfg,19)||0n)/1e4:0;o.earlyWindow=cfg?Number(word(cfg,20)||0n):0;
+    o.recipient=rec&&rec.length>=66?'0x'+rec.slice(26,66):null;
+    o.launchedAt=blk&&blk.timestamp?Number(BigInt(blk.timestamp))*1000:null;
+    o.launches=Array.isArray(mine)?mine.length:null;
+    return o})().catch(e=>{delete montraMemo[k];throw e})}
 const kqScans=()=>getJSON(KQ+'/token-scans','Kinetiq explorer',6e5).then(d=>d.tokens||[]);
 /* keccak-256 (for the Uniswap v4 pool state slot) */
 const KRC=[1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
@@ -1040,6 +1075,13 @@ async function elySecurity(ca,pair){
     s.lp=[{addr:POOL_MANAGER,pct:100,locked:true,contract:true,locker:'Montra launch position',unlock:Infinity}];s.lpSecured=100;
     s.lpNote="Montra puts the token's launch supply into one Uniswap v4 position that the launchpad locks for good, so nobody can withdraw it. OMEN confirms on-chain that this token is the Montra template. Liquidity that other wallets add in other pools is not covered by that lock.";
     log('Montra template: no owner, no mint, no transfer tax, no pause, no blacklist','ok');
+    const mi=await montraInfo(ca).catch(e=>{log('Montra launch data: '+e.message,'warn');return null});
+    if(mi){s.creator=mi.creator;s.feeLabel='Montra trading fee';if(mi.totalFee!=null)s.poolFee=mi.totalFee;
+      if(mi.creatorBal!=null&&o.supplyRaw)s.creatorPct=Number(mi.creatorBal*1000000n/o.supplyRaw)/1e4;
+      if(mi.earlyMax>0&&mi.earlyMax<=99&&mi.earlyWindow>0&&mi.earlyWindow<=1800)s.early={max:mi.earlyMax,win:mi.earlyWindow,now:mi.buyFeeNow,
+        active:mi.buyFeeNow!=null&&mi.totalFee!=null&&mi.buyFeeNow>mi.totalFee,left:mi.launchedAt?Math.max(0,mi.launchedAt+mi.earlyWindow*1000-Date.now()):null};
+      log(`Montra launch: creator ${short(mi.creator)}${mi.launches!=null?` · ${mi.launches} Montra launch${mi.launches===1?'':'es'} by this wallet`:''}${s.creatorPct!=null?` · holds ${s.creatorPct.toFixed(2)}%`:''} · trading fee ${mi.totalFee}%`,'ok');
+      if(s.early)log(s.early.active?`Anti-snipe buy fee active: ${s.early.now}% right now`:`Anti-snipe window ended (was up to ${s.early.max}% for ${Math.round(s.early.win/60)} min)`,s.early.active?'warn':'')}
   }else{
     const blocked=kq?.result==='blocked';
     s.honeypot=blocked?true:null;s.hpSrc=blocked?null:'Not flagged by Kinetiq';
@@ -1051,7 +1093,7 @@ async function elySecurity(ca,pair){
     log(`Contract: ${s.ctype}, control ${ctl}${s.mint?' · mint function':''}${s.owner.transfer_pausable?' · pause':''}${s.owner.is_blacklisted?' · blacklist':''}${s.owner.slippage_modifiable?' · fee setter':''}`,ctl==='owner'||ctl==='roles'?'warn':'');
   }
   if(kq)log(`Kinetiq transfer scan: ${kq.result}${kq.takenBps?' ('+kq.takenBps/100+'% taken)':''}`,'bad');
-  if(fee!=null)log(`Pool swap fee on the selected pool: ${fee}%`,fee>5?'warn':'');
+  if(s.poolFee!=null)log(`${s.feeLabel||'Pool swap fee on the selected pool'}: ${s.poolFee}%`,s.poolFee>5?'warn':'');
   const pools=new Set([POOL_MANAGER,String(pair?.pairAddress||'').toLowerCase()]);(lastPairs||[]).forEach(p=>{if(p&&p.pairAddress)pools.add(p.pairAddress.toLowerCase())});
   const sup=o.supplyRaw;
   if(hd&&sup&&sup>0n){
@@ -1067,8 +1109,9 @@ async function elySecurity(ca,pair){
 async function provenance(ca){
   const o=await elyContract(ca);let kq=null;
   try{kq=(await kqScans()).find(t=>(t.address||'').toLowerCase()===ca.toLowerCase())||null}catch(e){}
+  let mi=null;if(o.montra)try{mi=await montraInfo(ca)}catch(e){}
   return {montra:!!o.montra,clone:!!o.clone,impl:o.impl||null,proxyImpl:o.proxyImpl||null,size:o.size,owner:o.owner,supply:o.supply,kq,
-    official:false,stable:null,impersonation:false,stableImpersonation:false,creator:'',createdAt:null,deployed:null,creatorContract:false};
+    official:false,stable:null,impersonation:false,stableImpersonation:false,creator:mi?.creator||'',createdAt:mi?.launchedAt||null,deployed:mi?.launches??null,creatorContract:false,launchTx:mi?.launchTx||null,recipient:mi?.recipient||null};
 }
 const ago=ms=>{if(!ms)return '—';const s=(Date.now()-ms)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min';if(s<86400)return Math.round(s/3600)+' h';return Math.round(s/86400)+' d'};
 
@@ -1082,6 +1125,11 @@ function renderOrigin(p,pv,err){
     ['Contract type',pv.montra?'Montra template (EIP-1167 clone)':pv.clone?'Minimal clone':pv.proxyImpl?'Upgradeable proxy':'Custom contract · '+(pv.size||0).toLocaleString()+' bytes']];
   if(pv.impl||pv.proxyImpl)rows.push([pv.proxyImpl?'Logic contract':'Template',lnk(pv.impl||pv.proxyImpl),true]);
   rows.push(['Owner',pv.owner==null?'No owner() function':isZero(pv.owner)?'Renounced':lnk(pv.owner),!!pv.owner&&!isZero(pv.owner)]);
+  if(pv.creator){rows.push(['Creator',lnk(pv.creator),true]);
+    if(pv.deployed!=null)rows.push(["Creator's Montra launches",String(pv.deployed)]);
+    if(current?.sec?.creatorPct!=null)rows.push(['Creator holds',current.sec.creatorPct.toFixed(2)+'%']);
+    const rc=(pv.recipient||'').toLowerCase();if(rc&&rc!==pv.creator.toLowerCase())rows.push(['Fee recipient',rc===String(current?.ca||'').toLowerCase()?'The token contract':lnk(pv.recipient),rc!==String(current?.ca||'').toLowerCase()])}
+  if(pv.launchTx)rows.push(['Launch transaction',`<a href="${EXPLORER}/tx/${esc(pv.launchTx)}" target="_blank" rel="noopener">${esc(short(pv.launchTx))}</a>`,true]);
   if(pv.supply!=null)rows.push(['Total supply',pv.supply.toLocaleString('en-US',{maximumFractionDigits:0})]);
   if(pv.kq)rows.push(['Kinetiq transfer scan',pv.kq.result==='blocked'?'<span style="color:var(--crimson)">Blocked</span>':'<span style="color:var(--amber)">Taxed '+((pv.kq.takenBps||0)/100)+'%</span>',true]);
   box.innerHTML=rows.map(([k,v,html])=>`<span>${esc(k)}</span><span>${html?v:esc(v)}</span>`).join('');
