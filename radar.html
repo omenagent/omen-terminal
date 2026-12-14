@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OMEN Radar · Live Montra launch scanner for Elysium</title>
-<meta name="description" content="Every new Montra launch on Elysium, scanned in seconds: creator dumps, anti-snipe fees, serial launchers, trade fees and price since launch. Creator reputation and wallet checks. Free, non-custodial.">
+<title>OMEN Radar · Live Pons V2 launch scanner for Robinhood Chain</title>
+<meta name="description" content="Every new Pons V2 launch on Robinhood Chain, checked live: wallets exempted from the snipe tax, insider and bundle buys, creator sells and serial launchers. Creator records and wallet checks. Free, read-only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OMEN">
-<meta property="og:title" content="OMEN Radar · Live Montra launch scanner">
-<meta property="og:description" content="Every new Montra launch on Elysium, scanned in seconds. Creator reputation and wallet checks.">
+<meta property="og:title" content="OMEN Radar · Live Pons V2 launch scanner">
+<meta property="og:description" content="Every new Pons V2 launch on Robinhood Chain, checked live: exempt wallets, insider buys, creator sells.">
 <meta property="og:image" content="https://omenagent.pro/og.png">
 <meta property="og:url" content="https://omenagent.pro/radar">
 <meta name="twitter:card" content="summary_large_image">
@@ -203,16 +203,16 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <!-- ========== RADAR ========== -->
   <section class="page" id="p-radar" aria-labelledby="h-radar">
     <h1 id="h-radar">Launch Radar</h1>
-    <p class="lead">Every new Montra launch on Elysium, checked the moment it appears: did the creator dump, is the anti-snipe fee still live, how many tokens has this wallet launched today, and how far has the price moved since launch.</p>
+    <p class="lead">Every new Pons V2 launch on Robinhood Chain, checked as it lands: did the creator let wallets skip the 99% snipe tax, how much did insiders grab in the first seconds, did the creator already sell, and how many tokens has this wallet launched today.</p>
     <div class="pulse" id="pulse" aria-live="polite">
-      <div><b id="pl-n">…</b><span>Montra launches in the last 24h</span></div>
-      <div><b id="pl-serial" class="warn">…</b><span>of them from wallets launching 20+ tokens a day</span></div>
-      <div><b id="pl-fact" class="bad">…</b><span>token factories: wallets with 50+ launches today</span></div>
-      <div><b id="pl-single">…</b><span>creators who launched just one token</span></div>
+      <div><b id="pl-n">…</b><span>Pons V2 launches in the last 24h</span></div>
+      <div><b id="pl-ex" class="warn">…</b><span>let extra wallets skip the snipe tax</span></div>
+      <div><b id="pl-dump" class="bad">…</b><span>creators already sold their own buy</span></div>
+      <div><b id="pl-grad">…</b><span>graduated to a locked Uniswap v4 pool</span></div>
     </div>
-    <p class="pulsenote" id="pulseNote">Most launches on Elysium are noise. OMEN reads every one on-chain and tells you which to skip, so you only spend time on the few worth a look.</p>
+    <p class="pulsenote" id="pulseNote">Most launches are set up for the people who launched them. OMEN reads every curve on-chain and tells you which ones to skip.</p>
     <div class="status" aria-live="polite">
-      <span><i class="dot" id="liveDot"></i><span id="liveTxt">Connecting to Elysium…</span></span>
+      <span><i class="dot" id="liveDot"></i><span id="liveTxt">Connecting to Robinhood Chain…</span></span>
       <span id="winTxt"></span>
       <span id="updTxt"></span>
     </div>
@@ -220,8 +220,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       <button class="chip" data-f="all" aria-pressed="true">All</button>
       <button class="chip" data-f="low" aria-pressed="false">Low risk only</button>
       <button class="chip" data-f="hidehigh" aria-pressed="false">Hide high risk</button>
-      <button class="chip" data-f="sniper" aria-pressed="false">Anti-snipe live</button>
-      <button class="chip" data-f="dumped" aria-pressed="false">Creator dumped</button>
+      <button class="chip" data-f="exempt" aria-pressed="false">Exempt wallets</button>
+      <button class="chip" data-f="dumped" aria-pressed="false">Creator sold</button>
+      <button class="chip" data-f="clean" aria-pressed="false">No insiders</button>
       <button class="chip" data-f="watch" aria-pressed="false">Watchlist</button>
       <input class="field" id="q" type="search" placeholder="Filter by ticker, token or creator" aria-label="Filter launches" style="flex:1;min-width:180px">
       <button class="chip" id="pauseBtn" aria-pressed="false" title="Pause auto refresh">Pause</button>
@@ -229,17 +230,17 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     <div class="grid">
       <div>
         <div class="progress" id="radarProg" aria-hidden="true"><i></i></div>
-        <ul class="list" id="radarList" aria-label="Newest Montra launches">
-          <li class="lhead" aria-hidden="true"><span>Token</span><span>Age</span><span>Fee</span><span>What we found</span><span>Creator</span><span>Price · liq</span><span>Risk</span></li>
+        <ul class="list" id="radarList" aria-label="Newest Pons V2 launches">
+          <li class="lhead" aria-hidden="true"><span>Token</span><span>Age</span><span>Exempt</span><span>What we found</span><span>Creator</span><span>Mcap · curve</span><span>Risk</span></li>
           <li class="empty" id="radarEmpty">Loading the newest launches…</li>
         </ul>
         <div class="more"><button class="btn sm" id="moreBtn" type="button" hidden>Load older launches</button></div>
-        <p class="note">Quick checks use the launch record, the pool and the creator's wallet. Open a token for the full scan (holders, simulated buy and sell, copies of the name). Ratings are risk signals, not advice.</p>
+        <p class="note">Quick checks use the curve's own events: snipe-tax exemptions, every buy and sell, and the creator's launches today. Open a token for the full scan (holders, insiders' current balances, creator history, simulated buy and sell). Ratings are risk signals, not advice.</p>
       </div>
       <aside>
         <div class="card">
           <h3>Busiest creators · 24h</h3>
-          <p class="muted" style="font-size:13px;margin:0 0 8px">Wallets that launch many tokens a day often abandon them. Click one for its track record.</p>
+          <p class="muted" style="font-size:13px;margin:0 0 8px">Wallets that launch several tokens a day rarely support any of them. Click one for its track record.</p>
           <ul class="board" id="busyBoard"><li class="dim">Loading…</li></ul>
         </div>
         <div class="card">
@@ -264,7 +265,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <!-- ========== CREATORS ========== -->
   <section class="page" id="p-creators" aria-labelledby="h-creators">
     <h1 id="h-creators">Creator reputation</h1>
-    <p class="lead">Paste a creator wallet to see every token it launched on Montra, whether it sold its own buy, how fast, and how many of its tokens reached graduation.</p>
+    <p class="lead">Paste a creator wallet to see every token it launched on Pons V2, how many reached graduation, how many went nowhere, and how much of each it still holds.</p>
     <form class="form" id="creatorForm">
       <input class="field" id="creatorIn" placeholder="0x… creator wallet" aria-label="Creator wallet address" autocomplete="off" spellcheck="false">
       <button class="btn primary" type="submit">Check creator</button>
@@ -276,7 +277,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <!-- ========== WALLET ========== -->
   <section class="page" id="p-wallet" aria-labelledby="h-wallet">
     <h1 id="h-wallet">Wallet check</h1>
-    <p class="lead">See every Elysium token a wallet holds, what it is worth, which Montra tokens come from creators who already sold, and which token approvals are still open. Read-only: nothing is signed or sent.</p>
+    <p class="lead">See every Robinhood Chain token a wallet holds, what it is worth, which Pons launches carry insider risk, and which token approvals are still open. Read-only: nothing is signed or sent.</p>
     <form class="form" id="walletForm">
       <input class="field" id="walletIn" placeholder="0x… wallet address" aria-label="Wallet address" autocomplete="off" spellcheck="false">
       <button class="btn primary" type="submit">Check wallet</button>
@@ -314,23 +315,26 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
 
 <footer>
   <div class="wrap">
-    <p>Data comes straight from the Elysium chain (Kinetiq RPC), plus DexScreener, GeckoTerminal and the Kinetiq explorer. Nothing is signed or sent; simulations run as read-only calls. OMEN ratings are automated risk signals, not financial advice: a clean scan does not mean a token is safe, and Elysium itself is new and can be paused by its operators.</p>
+    <p>Data comes straight from Robinhood Chain (public RPC) and its Blockscout explorer, plus DexScreener for graduated tokens. Nothing is signed or sent; simulations run as read-only calls. OMEN ratings are automated risk signals, not financial advice: a clean scan does not mean a token is safe. OMEN is not affiliated with Robinhood or Pons.</p>
     <p><a href="/">← OMEN scanner</a></p>
   </div>
 </footer>
 
-<script src="/elysium.js"></script>
+<script src="/omen-engine.js"></script>
 <script>
 (function () {
   'use strict';
   /* ---------- config ---------- */
-  var OMEN_TOKEN = null; // set to the $OMEN token address once it is launched on Montra
+  var OMEN_TOKEN = null; // set to the $OMEN token address when Pass tiers go live
   var TIERS = [
     { id: 'free', name: 'Free', min: 0, refresh: 30, watch: 3, alerts: false, depth: 60, perks: ['Radar refresh every 30 s', 'Watch 3 wallets or tokens', 'Full scans, creator and wallet checks'] },
     { id: 'holder', name: 'Holder', min: 100000, refresh: 10, watch: 25, alerts: true, depth: 150, perks: ['Radar refresh every 10 s', 'Watch 25 wallets or tokens', 'Browser alerts for watched creators', 'Longer radar history'] },
     { id: 'pro', name: 'Pro', min: 1000000, refresh: 5, watch: 100, alerts: true, depth: 300, perks: ['Radar refresh every 5 s', 'Watch 100 wallets or tokens', 'Alerts for watched creators and tokens', 'Longest radar history'] }
   ];
-  var EXPLORER = 'https://elysium.kinetiq.xyz';
+  var EXPLORER = 'https://robinhoodchain.blockscout.com';
+  var E = function () { return window.OmenScan; };
+  function p1(n) { return n == null || isNaN(n) ? '—' : (+n).toFixed(n >= 10 || n === 0 ? 0 : 1) + '%'; }
+  function ethf(n) { return n == null || isNaN(n) ? '—' : (n >= 1 ? n.toFixed(2) : n >= 0.001 ? n.toFixed(3) : n > 0 ? '<0.001' : '0') + ' ETH'; }
 
   /* ---------- helpers ---------- */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -366,7 +370,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   function showTab(tab) {
     $$('section.page').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + tab); });
     $$('.navlinks a[data-tab]').forEach(function (a) { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.title = { radar: 'OMEN Radar · Live Montra launch scanner for Elysium', creators: 'Creator reputation · OMEN', wallet: 'Wallet check · OMEN', pass: 'OMEN Pass' }[tab] || document.title;
+    document.title = { radar: 'OMEN Radar · Live Pons V2 launch scanner for Robinhood Chain', creators: 'Creator record · OMEN', wallet: 'Wallet check · OMEN', pass: 'OMEN Pass' }[tab] || document.title;
   }
   window.addEventListener('hashchange', route);
 
@@ -386,7 +390,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     var f = S.filter;
     if (f === 'low' && x.verdict !== 'LOW RISK') return false;
     if (f === 'hidehigh' && x.verdict === 'HIGH RISK') return false;
-    if (f === 'sniper' && !x.sniperLivePct) return false;
+    if (f === 'exempt' && !(x.extraExempt > 0)) return false;
+    if (f === 'clean' && (x.extraExempt > 0 || x.insiderBoughtPct >= 10)) return false;
     if (f === 'dumped' && !(x.flags || []).some(function (g) { return g.key === 'dumped'; })) return false;
     if (f === 'watch' && !isWatched(x.creator) && !isWatched(x.token)) return false;
     if (S.q) { var q = S.q.toLowerCase(); if ((x.symbol || '').toLowerCase().indexOf(q) < 0 && x.token.indexOf(q) < 0 && x.creator.indexOf(q) < 0) return false; }
@@ -402,20 +407,18 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     return out.join('');
   }
   function rowHTML(x, fresh) {
-    var mk = x.market;
-    var mkt = (x.priceX != null ? px(x.priceX) : '—') + (mk ? ' · ' + usd(mk.liquidityUsd) : '') + '<small>' + (mk ? (mk.buys || 0) + ' buys · ' + (mk.sells || 0) + ' sells' : 'price vs launch') + '</small>';
-    var fee = x.feePct != null ? x.feePct + '%' : '—';
+    var mkt = (x.mcapUsd != null ? usd(x.mcapUsd) : '—') + '<small>' + (x.graduated ? 'graduated' : x.progressPct != null ? p1(x.progressPct) + ' to graduation' : '') + ' · ' + x.buys + ' buys · ' + x.sells + ' sells</small>';
+    var ex = x.extraExempt ? '<b style="color:' + (x.extraExempt >= 3 ? '#E07B7B' : '#D99B26') + '">' + x.extraExempt + '</b><small>' + p1(x.insiderBoughtPct) + ' bought</small>' : '0<small>' + (x.insiderBoughtPct >= 1 ? 'creator ' + p1(x.devBoughtPct) : 'none') + '</small>';
     var cre = '<button class="linkbtn" data-creator="' + x.creator + '" title="Creator track record">' + short(x.creator) + '</button><small>' + (x.creatorLaunches || 1) + ' launch' + ((x.creatorLaunches || 1) > 1 ? 'es' : '') + ' · 24h' + (isWatched(x.creator) ? ' · watched' : '') + '</small>';
-    var v = x.pending ? '…' : vshort(x.verdict);
     return '<li class="row' + (fresh ? ' new' : '') + '" tabindex="0" data-token="' + x.token + '" aria-label="' + esc((x.symbol || '') + ', ' + (x.verdict || 'checking')) + '">' +
-      '<div class="sym"><b>' + esc(x.symbol || '…') + '</b><span>' + esc(x.pairAsset || '') + ' pair · ' + short(x.token) + '</span></div>' +
+      '<div class="sym"><b>' + esc(x.symbol || '…') + '</b><span>' + (x.native ? 'ETH' : 'pair asset') + ' · ' + short(x.token) + '</span></div>' +
       '<div class="cell age">' + ago(x.ageMin) + '</div>' +
-      '<div class="cell fee">' + fee + (x.sniperLivePct ? '<small style="color:#E07B7B">buy ' + x.sniperLivePct + '%</small>' : '') + '</div>' +
+      '<div class="cell fee">' + ex + '</div>' +
       '<div class="flagcell"><div class="flags">' + flagChips(x) + '</div></div>' +
       '<div class="cell creator">' + cre + '</div>' +
       '<div class="cell mkt">' + mkt + '</div>' +
-      '<div class="score"><span class="badge ' + (x.pending ? 'v-wait' : vclass(x.verdict)) + '">' + (x.pending ? '…' : x.score) + '<small>' + v + '</small></span></div>' +
-      '<div class="meta">' + ago(x.ageMin) + ' old · fee ' + fee + ' · creator ' + short(x.creator) + ' (' + (x.creatorLaunches || 1) + ' in 24h) · ' + (x.priceX != null ? px(x.priceX) : '—') + (mk ? ' · ' + usd(mk.liquidityUsd) + ' liq' : '') + '</div>' +
+      '<div class="score"><span class="badge ' + vclass(x.verdict) + '">' + x.score + '<small>' + vshort(x.verdict) + '</small></span></div>' +
+      '<div class="meta">' + ago(x.ageMin) + ' old · ' + x.extraExempt + ' exempt · creator ' + short(x.creator) + ' (' + (x.creatorLaunches || 1) + ' in 24h) · ' + (x.mcapUsd != null ? usd(x.mcapUsd) + ' mcap' : '') + '</div>' +
       '</li>';
   }
   function renderRadar(freshSet) {
@@ -428,7 +431,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   }
   function renderBusy(b) {
     var el = $('#busyBoard');
-    if (!b || !b.length) { el.innerHTML = '<li class="dim">No wallet launched 3+ tokens in 24h.</li>'; return; }
+    if (!b || !b.length) { el.innerHTML = '<li class="dim">No wallet launched 2+ tokens in 24h.</li>'; return; }
     el.innerHTML = b.map(function (c) { return '<li><button class="linkbtn" data-creator="' + c.creator + '">' + short(c.creator) + '</button><span class="pill">' + c.launches + ' launches</span></li>'; }).join('');
   }
   function setLive(ok, txt) { $('#liveDot').classList.toggle('off', !ok); $('#liveTxt').textContent = txt; }
@@ -440,42 +443,42 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   }
   var lastPulse = 0;
   async function renderPulse() {
-    if (!ElyScan.pulse || Date.now() - lastPulse < 60000) return;
+    if (!E().pulse || Date.now() - lastPulse < 60000) return;
     lastPulse = Date.now();
     try {
-      var p = await ElyScan.pulse();
+      var p = await E().pulse();
       var f = function (n) { return Number(n).toLocaleString('en-US'); };
       $('#pl-n').textContent = f(p.launches24h);
-      $('#pl-serial').textContent = p.serialSharePct + '%';
-      $('#pl-fact').textContent = f(p.factoryWallets);
-      $('#pl-single').textContent = f(p.singleLaunchCreators);
-      $('#pulseNote').innerHTML = 'About <strong>' + f(p.perHour) + ' new tokens an hour</strong>, and ' + p.serialSharePct + '% come from wallets that launch 20 or more a day and rarely support any of them. OMEN reads every launch on-chain and tells you which to skip.';
+      $('#pl-ex').textContent = p.extraExemptPct + '%';
+      $('#pl-dump').textContent = p.devDumpedPct + '%';
+      $('#pl-grad').textContent = f(p.graduated24h);
+      $('#pulseNote').innerHTML = 'About <strong>' + f(p.perHour) + ' new tokens an hour</strong>. ' + f(p.extraExemptLaunches) + ' of today\'s launches let extra wallets skip the snipe tax (' + f(p.heavyExemptLaunches) + ' of them 10 or more wallets), and only ' + f(p.graduated24h) + ' graduated. OMEN reads every curve on-chain and tells you which to skip.';
     } catch (e) { lastPulse = 0; }
   }
   async function loadRadar(initial) {
-    if (S.busy || typeof ElyScan === 'undefined') return;
+    if (S.busy || typeof E() === 'undefined') return;
     S.busy = true;
     try {
       var fresh = {};
-      var opt = { limit: initial ? 30 : 40, onPartial: function (items, done, total) { prog('#radarProg', done / total); mergeItems(items.filter(function (x) { return !x.pending || !S.seen[x.token]; })); renderRadar(fresh); } };
+      var opt = { limit: initial ? 40 : 40 }; if (initial) prog('#radarProg', 0.3);
       if (!initial && S.head != null) opt.sinceBlock = S.head;
-      var r = await ElyScan.radar(opt);
+      var r = await E().radar(opt);
       r.items.forEach(function (x) { if (!S.seen[x.token]) { if (!initial) { fresh[x.token] = 1; notifyNew(x); } S.seen[x.token] = 1; } });
       mergeItems(r.items);
       S.head = r.head;
       renderRadar(fresh); renderBusy(r.busiest);
       $('#winTxt').textContent = ''; // the pulse strip above shows the 24h totals
-      setLive(true, S.paused ? 'Paused' : 'Live on Elysium');
+      setLive(true, S.paused ? 'Paused' : 'Live on Robinhood Chain');
       $('#updTxt').textContent = 'updated ' + new Date().toLocaleTimeString();
       prog('#radarProg', 1);
       renderPulse();
       // refresh the newest rows so countdowns, dumps and prices stay current
       if (!initial) {
         var top = S.items.slice(0, 12).filter(function (x) { return !fresh[x.token] && x.ageMin < 30; });
-        if (top.length) { var re = await ElyScan.radarEnrich(top); re.forEach(function (x) { checkWatchedDump(x); }); mergeItems(re); renderRadar(); }
+        if (top.length) { var re = await E().radarEnrich(top.map(function (x) { return x.token; })); re.forEach(function (x) { checkWatchedDump(x); }); mergeItems(re); renderRadar(); }
       }
     } catch (e) {
-      setLive(false, 'Elysium node busy, retrying… (' + (e && e.message ? e.message.slice(0, 60) : 'error') + ')');
+      setLive(false, 'Robinhood Chain RPC busy, retrying… (' + (e && e.message ? e.message.slice(0, 60) : 'error') + ')');
     } finally { S.busy = false; }
   }
   function schedule() {
@@ -495,7 +498,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     });
   });
   $('#q').addEventListener('input', function (e) { S.q = e.target.value.trim(); renderRadar(); });
-  $('#pauseBtn').addEventListener('click', function (e) { S.paused = !S.paused; e.target.setAttribute('aria-pressed', String(S.paused)); e.target.textContent = S.paused ? 'Resume' : 'Pause'; setLive(!S.paused, S.paused ? 'Paused' : 'Live on Elysium'); });
+  $('#pauseBtn').addEventListener('click', function (e) { S.paused = !S.paused; e.target.setAttribute('aria-pressed', String(S.paused)); e.target.textContent = S.paused ? 'Resume' : 'Pause'; setLive(!S.paused, S.paused ? 'Paused' : 'Live on Robinhood Chain'); });
   $('#moreBtn').addEventListener('click', function () { S.shown += 40; renderRadar(); });
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-creator]');
@@ -534,11 +537,11 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     if (!S.alerts || !S.tier.alerts || !('Notification' in window) || Notification.permission !== 'granted') return;
     try { var n = new Notification(title, { body: body, icon: '/favicon-64.png', tag: token || title }); n.onclick = function () { window.focus(); if (token) openToken(token); }; } catch (e) { /* ignore */ }
   }
-  function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Montra.', x.token); }
+  function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Pons V2.', x.token); }
   var dumpSeen = store('dumpSeen') || {};
   function checkWatchedDump(x) {
     if (!(isWatched(x.token) || isWatched(x.creator))) return;
-    if (x.creatorSoldPct >= 90 && x.creatorBuyPct >= 0.5 && !dumpSeen[x.token]) { dumpSeen[x.token] = 1; store('dumpSeen', dumpSeen); notify('Creator sold ' + (x.symbol || ''), 'The creator of ' + (x.symbol || short(x.token)) + ' sold or moved ' + Math.round(x.creatorSoldPct) + '% of their buy.', x.token); }
+    if (x.devSoldOfBuyPct >= 90 && x.devBoughtPct >= 0.5 && !dumpSeen[x.token]) { dumpSeen[x.token] = 1; store('dumpSeen', dumpSeen); notify('Creator sold ' + (x.symbol || ''), 'The creator of ' + (x.symbol || short(x.token)) + ' sold ' + Math.round(x.devSoldOfBuyPct) + '% of their buy.', x.token); }
   }
 
   /* ---------- token drawer (full scan) ---------- */
@@ -561,7 +564,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     $('#dBody').innerHTML = '<div class="progress" id="dProg"><i style="width:30%"></i></div><p class="muted mono" id="dLog" style="font-size:12px">Starting full scan…</p>';
     openDrawer();
     try {
-      var rep = await ElyScan.scan(ca, { onLog: function (m) { var l = $('#dLog'); if (l) l.textContent = m; var p = $('#dProg i'); if (p) p.style.width = Math.min(95, parseFloat(p.style.width) + 12) + '%'; } });
+      var rep = await E().scan(ca, { onLog: function (m) { var l = $('#dLog'); if (l) l.textContent = m; var p = $('#dProg i'); if (p) p.style.width = Math.min(95, parseFloat(p.style.width) + 12) + '%'; } });
       lastRep = rep;
       renderReport(rep);
     } catch (e) {
@@ -569,53 +572,52 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     }
   }
   function renderReport(r) {
-    var m = r.montra, h = r.holders, c = r.creator, s = r.sim, mk = r.market;
+    var p = r.pons, h = r.holders, s = r.sim || {}, mk = r.market || {}, addr = r.token.address;
+    r.scannedAt = Date.now();
     $('#dTitle').textContent = (r.token.symbol || '?') + (r.token.name && r.token.name !== r.token.symbol ? ' · ' + r.token.name : '');
-    $('#dSub').textContent = (r.kind === 'montra' ? 'Montra launch' : r.kind === 'contract' ? 'Custom contract' : 'Montra record mismatch') + ' · ' + r.address;
+    $('#dSub').textContent = (p ? (p.graduated ? 'Pons V2 · graduated' : 'Pons V2 · bonding curve') : 'Robinhood Chain token') + ' · ' + addr;
     var html = '';
-    html += '<div class="verdict">' + ring(r.score, r.verdict) + '<div><span class="badge ' + vclass(r.verdict) + '" style="min-width:auto;padding:6px 10px">' + esc(r.verdict) + '</span><p class="muted" style="margin:8px 0 0;font-size:14px">' + (r.ageHours != null ? 'Launched ' + ago(r.ageHours * 60) + ' ago · ' : '') + (mk ? usd(mk.liquidityUsd) + ' liquidity · ' + usd(mk.fdv) + ' FDV' : 'no market yet') + '</p></div></div>';
+    html += '<div class="verdict">' + ring(r.score, r.verdict) + '<div><span class="badge ' + vclass(r.verdict) + '" style="min-width:auto;padding:6px 10px">' + esc(r.verdict) + '</span><p class="muted" style="margin:8px 0 0;font-size:14px">' + (p && p.launchedAt ? 'Launched ' + ago((Date.now() - p.launchedAt) / 60000) + ' ago · ' : '') + (mk.mcapUsd != null ? usd(mk.mcapUsd) + ' market cap · ' : '') + (p && !p.graduated ? ethf(p.realQuote) + ' in the curve' : mk.liquidityUsd != null ? usd(mk.liquidityUsd) + ' liquidity' : '') + '</p></div></div>';
     html += '<div class="actions">' +
       '<button class="btn sm" type="button" id="shareBtn">Share scan card</button>' +
       '<button class="btn sm" type="button" id="watchTok">Watch token</button>' +
-      (m ? '<button class="btn sm" type="button" id="watchCre">Watch creator</button>' : '') +
-      '<a class="btn sm" href="/?q=' + r.address + '">Open in scanner</a>' +
-      (mk && mk.url ? '<a class="btn sm" href="' + esc(mk.url) + '" target="_blank" rel="noopener">Chart ↗</a>' : '') +
-      '<a class="btn sm" href="' + EXPLORER + '/token/' + r.address + '" target="_blank" rel="noopener">Explorer ↗</a></div>';
+      (p ? '<button class="btn sm" type="button" id="watchCre">Watch creator</button>' : '') +
+      '<a class="btn sm" href="/#' + addr + '">Open in scanner &amp; trade</a>' +
+      (mk.pairUrl ? '<a class="btn sm" href="' + esc(mk.pairUrl) + '" target="_blank" rel="noopener">Chart ↗</a>' : '') +
+      '<a class="btn sm" href="' + EXPLORER + '/token/' + addr + '" target="_blank" rel="noopener">Explorer ↗</a></div>';
     html += '<div class="dsec"><h3>What we found</h3><ul class="flaglist">' + r.flags.map(function (f) { return '<li><i class="sev ' + f.sev + '"></i><span>' + esc(f.text) + '</span>' + (f.pts ? '<span class="p">−' + f.pts + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
       (r.notes.length ? '<p class="note">' + r.notes.map(esc).join('<br>') + '</p>' : '') + '</div>';
-    if (m) {
-      html += '<div class="dsec"><h3>Montra launch</h3><dl class="kv">' +
-        '<dt>Trade fee</dt><dd>' + (m.feePct != null ? m.feePct + '% per buy and sell' : '—') + (m.feeAtLaunchPct != null && m.feeAtLaunchPct !== m.feePct ? ' (was ' + m.feeAtLaunchPct + '%)' : '') + '</dd>' +
-        '<dt>Anti-snipe</dt><dd>' + (m.sniper ? (m.sniper.activeNowPct ? '<b style="color:#E07B7B">live: ' + m.sniper.activeNowPct + '% on buys</b>' : 'ended') + ' (' + m.sniper.startPct + '% for ' + m.sniper.seconds + 's)' : 'off') + '</dd>' +
-        '<dt>Pair</dt><dd>' + esc(m.pairAsset) + '</dd>' +
-        '<dt>Price since launch</dt><dd>' + px(m.priceX) + (m.graduated ? ' · graduated' : m.gradProgressPct != null ? ' · ' + Math.round(m.gradProgressPct) + '% to graduation (16.8×)' : '') + '</dd>' +
-        '<dt>Creator first buy</dt><dd>' + (m.creatorBuyPct ? m.creatorBuyPct.toFixed(2) + '% of supply' : 'none') + '</dd>' +
-        '<dt>Fees go to</dt><dd>' + (m.holderRewards ? 'holders' : short(m.feeRecipient)) + '</dd>' +
-        '<dt>Launch tx</dt><dd><a href="' + EXPLORER + '/tx/' + m.launchTx + '" target="_blank" rel="noopener">' + short(m.launchTx) + ' ↗</a></dd></dl></div>';
+    if (p) {
+      html += '<div class="dsec"><h3>Insiders</h3><dl class="kv">' +
+        '<dt>Snipe-tax exempt</dt><dd>' + p.extraExempt + ' wallet' + (p.extraExempt === 1 ? '' : 's') + ' besides the creator</dd>' +
+        '<dt>Insiders bought</dt><dd>' + p1(p.insiders.boughtPct) + ' of supply · hold ' + p1(p.insiders.holdsPct) + ' now · sold ' + p1(p.insiders.soldOfBuyPct) + ' of their buy</dd>' +
+        '<dt>First 3 seconds</dt><dd>' + p1(p.open.pct) + ' of supply by ' + p.open.wallets + ' wallet' + (p.open.wallets === 1 ? '' : 's') + '</dd>' +
+        '<dt>Creator</dt><dd><button class="linkbtn" data-creator="' + p.creator.address + '">' + short(p.creator.address) + '</button> · bought ' + p1(p.creator.boughtPct) + ', sold ' + p1(p.creator.soldOfBuyPct) + ' of it · ' + (p.creator.launches != null ? p.creator.launches + ' Pons launches' : '') + '</dd></dl>' +
+        (p.exempt.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Exempt wallet</th><th>Role</th><th>Bought</th><th>Holds</th></tr></thead><tbody>' + p.exempt.slice(0, 12).map(function (x) { return '<tr><td><a href="' + EXPLORER + '/address/' + x.address + '" target="_blank" rel="noopener">' + short(x.address) + '</a></td><td>' + esc(x.role) + '</td><td>' + x.boughtPct.toFixed(2) + '%</td><td>' + x.holdsPct.toFixed(2) + '%</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
+      html += '<div class="dsec"><h3>Launch</h3><dl class="kv">' +
+        '<dt>Fees</dt><dd>' + (p.feeBps / 100).toFixed(1) + '% trade fee + ' + (p.creatorTaxBps / 100).toFixed(1) + '% creator tax</dd>' +
+        '<dt>Snipe tax</dt><dd>' + (p.snipe.nowBps ? '<b style="color:#E07B7B">live: ' + (p.snipe.nowBps / 100).toFixed(2) + '% on buys</b>' : 'ended') + ' (' + (p.snipe.startBps / 100).toFixed(0) + '% decaying over ' + p.snipe.seconds + ' s)</dd>' +
+        '<dt>Curve</dt><dd>' + (p.graduated ? 'graduated · liquidity locked forever in Uniswap v4' : ethf(p.realQuote) + ' of ' + ethf(p.threshold) + ' · ' + p1(p.progressPct) + ' to graduation') + '</dd>' +
+        '<dt>Trades</dt><dd>' + p.trades.buys + ' buys by ' + p.trades.buyers + ' wallets · ' + p.trades.sells + ' sells by ' + p.trades.sellers + '</dd>' +
+        (p.launchTx ? '<dt>Launch tx</dt><dd><a href="' + EXPLORER + '/tx/' + p.launchTx + '" target="_blank" rel="noopener">' + short(p.launchTx) + ' ↗</a></dd>' : '') + '</dl></div>';
     }
-    if (c) {
-      html += '<div class="dsec"><h3>Creator</h3><dl class="kv">' +
-        '<dt>Wallet</dt><dd><button class="linkbtn" data-creator="' + c.address + '">' + c.address + '</button></dd>' +
-        '<dt>Holds now</dt><dd>' + (c.holdsPct != null ? c.holdsPct.toFixed(2) + '% of supply' : '—') + '</dd>' +
-        (c.soldShare != null ? '<dt>Sold or moved</dt><dd>' + Math.min(100, c.soldShare).toFixed(0) + '% of what it received</dd>' : '') +
-        '<dt>Montra launches</dt><dd>' + (c.launches != null ? c.launches : '—') + ' (all time)</dd></dl></div>';
-    }
-    if (s) {
-      html += '<div class="dsec"><h3>Simulation</h3><p class="muted" style="font-size:14px;margin:0">' + (s.ran ? (s.leg1Ok ? (s.mode === 'pool' ? 'Buy from the pool: passed' : 'Transfer: passed') + (s.leg1TaxPct > 0.5 ? ' (' + s.leg1TaxPct.toFixed(1) + '% taken)' : '') : '<b style="color:#E07B7B">Buy failed</b>') + ' · ' + (s.leg2Ok ? (s.mode === 'pool' ? 'Sell back to the pool: passed' : 'Transfer back: passed') + (s.leg2TaxPct > 0.5 ? ' (' + s.leg2TaxPct.toFixed(1) + '% taken)' : '') : '<b style="color:#E07B7B">Sell failed</b>') : 'Could not run: ' + esc(s.error || '')) + '. Read-only call, nothing was sent.</p></div>';
+    if (s.ran) {
+      html += '<div class="dsec"><h3>Simulation</h3><p class="muted" style="font-size:14px;margin:0">' + (s.buyOk ? 'Buy 0.01 ETH on the ' + esc(s.venue || '') + ': passed' : '<b style="color:#E07B7B">Buy failed</b>') + ' · ' + (s.sellUntested ? 'Sell: the curve holds no ETH yet, so a sell cannot be tested' : s.sellOk ? 'Sell back: passed, round trip costs ' + (s.roundTripLossPct || 0).toFixed(1) + '%' : '<b style="color:#E07B7B">Sell failed</b>') + '. Read-only call, nothing was sent.</p></div>';
     }
     if (h && h.top && h.top.length) {
       html += '<div class="dsec"><h3>Top holders</h3><div class="tablewrap"><table class="t"><thead><tr><th>Wallet</th><th>Share</th><th>Label</th></tr></thead><tbody>' +
-        h.top.slice(0, 10).map(function (t) { return '<tr><td><a href="' + EXPLORER + '/address/' + t.address + '" target="_blank" rel="noopener">' + short(t.address) + '</a></td><td>' + t.pct.toFixed(2) + '%</td><td>' + esc(t.label || '') + (t.scam ? ' <span class="tag bad">flagged</span>' : '') + '</td></tr>'; }).join('') +
-        '</tbody></table></div><p class="dim" style="font-size:12px">Top 10 wallets (pools and burns excluded): ' + h.top10Pct.toFixed(1) + '% · in pools: ' + h.inPoolPct.toFixed(1) + '%</p></div>';
+        h.top.slice(0, 10).map(function (t) { return '<tr><td><a href="' + EXPLORER + '/address/' + t.address + '" target="_blank" rel="noopener">' + short(t.address) + '</a></td><td>' + t.pct.toFixed(2) + '%</td><td>' + esc(t.label || '') + (t.insider ? ' <span class="tag warn">insider</span>' : '') + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="dim" style="font-size:12px">Top 10 wallets (curve, pools, locker and burns excluded): ' + h.top10Pct.toFixed(1) + '%' + (h.count != null ? ' · ' + h.count.toLocaleString('en-US') + ' holders' : '') + '</p></div>';
     }
     if (r.copycats && r.copycats.length) {
-      html += '<div class="dsec"><h3>Same name or ticker</h3><ul class="board">' + r.copycats.slice(0, 6).map(function (x) { return '<li><a href="#token/' + x.address + '">' + esc(x.symbol) + ' · ' + short(x.address) + '</a><span class="pill">' + usd(x.liquidityUsd) + (x.olderThanThis ? ' · older' : '') + '</span></li>'; }).join('') + '</ul></div>';
+      html += '<div class="dsec"><h3>Same ticker today</h3><ul class="board">' + r.copycats.slice(0, 6).map(function (x) { return '<li><a href="#token/' + x.token + '">' + short(x.token) + '</a><span class="pill">creator ' + short(x.creator) + '</span></li>'; }).join('') + '</ul></div>';
     }
     html += '<p class="dim" style="font-size:12px;margin-top:20px">Scanned ' + new Date(r.scannedAt).toLocaleString() + ' · OMEN engine ' + esc(r.version) + '. Risk signals, not advice.</p>';
     $('#dBody').innerHTML = html;
+    r.address = addr;
     $('#shareBtn').addEventListener('click', function () { shareCard(r); });
-    $('#watchTok').addEventListener('click', function () { watch(r.address, r.token.symbol); });
-    if ($('#watchCre')) $('#watchCre').addEventListener('click', function () { watch(m.creator, 'creator of ' + r.token.symbol); });
+    $('#watchTok').addEventListener('click', function () { watch(addr, r.token.symbol); });
+    if ($('#watchCre')) $('#watchCre').addEventListener('click', function () { watch(p.creator.address, 'creator of ' + r.token.symbol); });
   }
 
   /* ---------- share card ---------- */
@@ -630,12 +632,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     g.fillStyle = col; g.fillRect(0, 0, 10, H);
     try { if (logoImg.complete && logoImg.naturalWidth) g.drawImage(logoImg, 60, 48, 166, 48); } catch (e) { /* ignore */ }
     g.font = '500 20px "JetBrains Mono", monospace'; g.fillStyle = '#7A8290'; g.textAlign = 'right';
-    g.fillText('TOKEN FORENSICS · ELYSIUM', W - 60, 80); g.textAlign = 'left';
+    g.fillText('PONS V2 FORENSICS · ROBINHOOD CHAIN', W - 60, 80); g.textAlign = 'left';
     g.font = '600 72px Inter, system-ui, sans-serif'; g.fillStyle = '#F4F4F5';
     var sym = '$' + (r.token.symbol || '?'); if (sym.length > 14) sym = sym.slice(0, 13) + '…';
     g.fillText(sym, 60, 210);
     g.font = '400 22px "JetBrains Mono", monospace'; g.fillStyle = '#8B93A1';
-    g.fillText(r.address.slice(0, 10) + '…' + r.address.slice(-8) + (r.kind === 'montra' ? '  ·  Montra launch' : ''), 60, 250);
+    g.fillText(r.address.slice(0, 10) + '…' + r.address.slice(-8) + (r.pons ? '  ·  Pons V2 launch' : ''), 60, 250);
     // score ring
     var cx = W - 190, cy = 250, rad = 104;
     g.lineWidth = 18; g.strokeStyle = '#1E2229'; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
@@ -663,7 +665,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   function shareCard(r) {
     var cv = drawCard(r); cv.style.display = 'block';
     var url = 'https://omenagent.pro/radar#token/' + r.address;
-    var text = 'OMEN scan of $' + (r.token.symbol || '?') + ' on Elysium: ' + r.score + '/100 ' + r.verdict + '.';
+    var text = 'OMEN scan of $' + (r.token.symbol || '?') + ' on Robinhood Chain: ' + r.score + '/100 ' + r.verdict + (r.pons ? ', ' + r.pons.extraExempt + ' snipe-tax-exempt wallets, insiders bought ' + p1(r.pons.insiders.boughtPct) : '') + '.';
     var box = document.createElement('div'); box.className = 'actions';
     box.innerHTML = '<button class="btn sm" type="button" data-a="dl">Download image</button><button class="btn sm" type="button" data-a="copy">Copy image</button>' +
       (navigator.share ? '<button class="btn sm" type="button" data-a="native">Share…</button>' : '') +
@@ -688,19 +690,20 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   async function runCreator(addr) {
     var id = ++creatorRun, out = $('#creatorOut');
     if (!isAddr(addr)) { out.innerHTML = '<p class="warnbox">Enter a valid 0x wallet address.</p>'; return; }
-    out.innerHTML = '<p class="muted">Reading every Montra launch from ' + short(addr) + '…</p>'; prog('#creatorProg', 0.1);
+    out.innerHTML = '<p class="muted">Reading every Pons V2 launch from ' + short(addr) + '…</p>'; prog('#creatorProg', 0.3);
     try {
-      var r = await ElyScan.creator(addr, { onPartial: function (d, n) { prog('#creatorProg', 0.1 + 0.9 * d / Math.max(1, n)); } });
+      var r = await E().creator(addr);
       if (id !== creatorRun) return;
       prog('#creatorProg', 1);
       var gcol = r.score >= 70 ? 'v-low' : r.score >= 40 ? 'v-mid' : 'v-high';
-      var html = '<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="grade ' + gcol + '">' + (r.launches ? r.grade : '—') + '</span><div style="flex:1;min-width:220px"><div class="mono dim" style="font-size:12px">' + r.address + '</div><p style="margin:6px 0 0">' + esc(r.summary) + '</p></div>' +
+      var summary = !r.launches ? 'This wallet has not launched a token on Pons V2.' : r.launches + ' Pons V2 launch' + (r.launches > 1 ? 'es' : '') + ', ' + r.launches24h + ' in the last 24h. ' + r.graduated + ' of the ' + r.recentChecked + ' most recent graduated and ' + r.deadRecent + ' went nowhere.';
+      var html = '<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="grade ' + gcol + '">' + (r.launches ? r.grade : '—') + '</span><div style="flex:1;min-width:220px"><div class="mono dim" style="font-size:12px">' + r.address + '</div><p style="margin:6px 0 0">' + esc(summary) + '</p></div>' +
         '<button class="btn sm" type="button" id="watchCreator">Watch creator</button></div>' +
-        '<div class="stats"><div class="stat"><b>' + r.launches + '</b><span>Launches (all)</span></div><div class="stat"><b>' + r.launches24h + '</b><span>In last 24h</span></div><div class="stat"><b>' + r.dumped + '/' + r.withCreatorBuy + '</b><span>Sold own buy</span></div><div class="stat"><b>' + r.dumpedFast + '</b><span>Sold within 1h</span></div><div class="stat"><b>' + r.abandoned + '/' + r.sampled + '</b><span>Went nowhere</span></div><div class="stat"><b>' + r.graduated + '</b><span>Graduated</span></div><div class="stat"><b>' + r.score + '</b><span>Reputation /100</span></div></div>' +
-        (r.sampled < r.launches ? '<p class="dim" style="font-size:12px;margin:0">Track record uses the ' + r.sampled + ' most recent launches.</p>' : '') + '</div>';
+        '<div class="stats"><div class="stat"><b>' + r.launches + '</b><span>Launches (all)</span></div><div class="stat"><b>' + r.launches24h + '</b><span>In last 24h</span></div><div class="stat"><b>' + r.graduated + '/' + r.recentChecked + '</b><span>Graduated</span></div><div class="stat"><b>' + r.deadRecent + '/' + r.recentChecked + '</b><span>Went nowhere</span></div><div class="stat"><b>' + r.score + '</b><span>Reputation /100</span></div></div>' +
+        (r.recentChecked < r.launches ? '<p class="dim" style="font-size:12px;margin:0">Graduation and "went nowhere" use the ' + r.recentChecked + ' most recent launches.</p>' : '') + '</div>';
       if (r.items.length) {
-        html += '<h2 style="margin-top:22px">Tokens</h2><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Launched</th><th>Creator buy</th><th>Sold</th><th>Price since launch</th><th>Quick risk</th></tr></thead><tbody>' +
-          r.items.map(function (x) { return '<tr><td><a href="#token/' + x.token + '">' + esc(x.symbol) + '</a><div class="dim" style="font-size:11px">' + short(x.token) + '</div></td><td>' + ago(x.ageMin) + ' ago</td><td>' + (x.creatorBuyPct ? x.creatorBuyPct.toFixed(2) + '%' : '—') + '</td><td>' + (x.creatorBuyPct >= 0.5 ? Math.round(x.creatorSoldPct) + '%' + (x.creatorSoldMins != null && x.creatorSoldPct >= 90 ? ' <span class="dim">in ' + ago(x.creatorSoldMins) + '</span>' : '') : '—') + '</td><td>' + px(x.priceX) + (x.graduated ? ' <span class="tag good">graduated</span>' : '') + '</td><td><span class="badge ' + vclass(x.verdict) + '" style="min-width:70px">' + x.score + '<small>' + vshort(x.verdict) + '</small></span></td></tr>'; }).join('') +
+        html += '<h2 style="margin-top:22px">Tokens</h2><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Launched</th><th>Curve</th><th>Market cap</th><th>Creator holds</th></tr></thead><tbody>' +
+          r.items.map(function (x) { return '<tr><td><a href="#token/' + x.token + '">' + esc(x.symbol) + '</a><div class="dim" style="font-size:11px">' + short(x.token) + '</div></td><td>' + (x.launchedAt ? ago((Date.now() - x.launchedAt) / 60000) + ' ago' : '—') + '</td><td>' + (x.graduated ? '<span class="tag good">graduated</span>' : p1(x.progressPct) + ' · ' + ethf(x.realQuoteEth)) + '</td><td>' + usd(x.mcapUsd) + '</td><td>' + p1(x.creatorHoldsPct) + '</td></tr>'; }).join('') +
           '</tbody></table></div>';
       }
       out.innerHTML = html;
@@ -714,22 +717,24 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   async function runWallet(addr) {
     var id = ++walletRun, out = $('#walletOut');
     if (!isAddr(addr)) { out.innerHTML = '<p class="warnbox">Enter a valid 0x wallet address.</p>'; return; }
-    out.innerHTML = ''; $('#walletLog').textContent = 'Starting…'; prog('#walletProg', 0.1);
+    out.innerHTML = ''; $('#walletLog').textContent = 'Starting…'; prog('#walletProg', 0.2);
     try {
-      var w = await ElyScan.wallet(addr, { onLog: function (m) { if (id === walletRun) { $('#walletLog').textContent = m; var el = $('#walletProg i'); prog('#walletProg', Math.min(0.9, (parseFloat(el.style.width) || 10) / 100 + 0.2)); } } });
+      var w = await E().wallet(addr, { onLog: function (m) { if (id === walletRun) { $('#walletLog').textContent = m; prog('#walletProg', 0.5); } } });
       if (id !== walletRun) return;
       prog('#walletProg', 1); $('#walletLog').textContent = '';
-      var html = '<div class="stats"><div class="stat"><b>' + usd(w.totalUsd) + '</b><span>Priced tokens</span></div><div class="stat"><b>' + w.hype.toFixed(4) + '</b><span>HYPE (gas)</span></div><div class="stat"><b>' + w.tokenCount + '</b><span>Tokens held</span></div><div class="stat"><b style="color:' + (w.riskyCount ? '#E07B7B' : 'inherit') + '">' + w.riskyCount + '</b><span>High-risk Montra tokens</span></div><div class="stat"><b style="color:' + (w.riskyApprovals ? '#E07B7B' : 'inherit') + '">' + w.riskyApprovals + '</b><span>Risky approvals</span></div></div>';
+      var risky = w.holdings.filter(function (t) { return t.quick && t.quick.verdict === 'HIGH RISK'; }).length;
+      var html = '<div class="stats"><div class="stat"><b>' + usd(w.totalUsd) + '</b><span>Priced value</span></div><div class="stat"><b>' + w.ethBalance.toFixed(4) + '</b><span>ETH (gas)</span></div><div class="stat"><b>' + w.holdings.length + '</b><span>Tokens held</span></div><div class="stat"><b style="color:' + (risky ? '#E07B7B' : 'inherit') + '">' + risky + '</b><span>High-risk Pons tokens</span></div><div class="stat"><b style="color:' + (w.riskyApprovals.length ? '#E07B7B' : 'inherit') + '">' + w.riskyApprovals.length + '</b><span>Risky approvals</span></div></div>';
       if (w.isContract) html += '<p class="note">This address is a contract (for example a smart wallet), not a plain wallet.</p>';
-      if (w.partial) html += '<p class="note">This wallet has a very long history; older tokens may be missing.</p>';
       html += '<h2 style="margin-top:18px">Holdings</h2>';
-      html += w.tokens.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Amount</th><th>Value</th><th>Risk</th></tr></thead><tbody>' + w.tokens.map(function (t) {
+      html += w.holdings.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Amount</th><th>Value</th><th>Risk</th></tr></thead><tbody>' + w.holdings.map(function (t) {
         var risk = t.quick ? '<span class="badge ' + vclass(t.quick.verdict) + '" style="min-width:70px">' + t.quick.score + '<small>' + vshort(t.quick.verdict) + '</small></span>' + (t.quick.flags[0] && t.quick.flags[0].pts ? '<div class="dim" style="font-size:11px;margin-top:4px">' + esc(t.quick.flags[0].text) + '</div>' : '') : '<button class="linkbtn" data-scan="' + t.token + '">Run full scan</button>';
-        return '<tr><td><a href="#token/' + t.token + '">' + esc(t.symbol) + '</a>' + (t.montra ? ' <span class="tag">Montra</span>' : '') + '<div class="dim" style="font-size:11px">' + short(t.token) + '</div></td><td>' + (t.amount >= 1e6 ? (t.amount / 1e6).toFixed(2) + 'M' : t.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })) + '</td><td>' + (t.valueUsd != null ? usd(t.valueUsd) : '<span class="dim">no price</span>') + '</td><td>' + risk + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<p class="muted">No Elysium tokens found in this wallet.</p>';
+        return '<tr><td><a href="#token/' + t.token + '">' + esc(t.symbol) + '</a>' + (t.pons ? ' <span class="tag">Pons V2</span>' : '') + '<div class="dim" style="font-size:11px">' + short(t.token) + '</div></td><td>' + (t.amount >= 1e6 ? (t.amount / 1e6).toFixed(2) + 'M' : t.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })) + '</td><td>' + (t.valueUsd != null ? usd(t.valueUsd) : '<span class="dim">no price</span>') + '</td><td>' + risk + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="muted">No Robinhood Chain tokens found in this wallet.</p>';
       html += '<h2 style="margin-top:22px">Open approvals</h2>';
-      html += w.approvals.length ? '<p class="muted" style="font-size:14px">A contract with an approval can move that token from this wallet. Remove approvals you no longer use from your wallet app (look for "token approvals" or "permissions").</p><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Spender</th><th>Allowance</th></tr></thead><tbody>' + w.approvals.map(function (a) {
-        return '<tr><td>' + esc(a.symbol || short(a.token)) + '</td><td><a href="' + EXPLORER + '/address/' + a.spender + '" target="_blank" rel="noopener">' + esc(a.spenderName || short(a.spender)) + '</a>' + (!a.spenderIsContract ? ' <span class="tag bad">wallet, not a contract</span>' : a.spenderRare ? ' <span class="tag warn">rarely used · check it</span>' : a.spenderApprovalsLastHour ? ' <span class="tag">widely used · ' + a.spenderApprovalsLastHour + ' approvals in the last hour</span>' : '') + '</td><td>' + (a.unlimited ? '<span class="tag ' + (a.spenderRare || !a.spenderIsContract ? 'bad' : '') + '">unlimited</span>' : 'limited') + '</td></tr>';
+      if (w.approvalsUnavailable) html += '<p class="muted">The explorer did not return this wallet\'s approvals in time. Try again in a minute.</p>';
+      else html += w.approvals.length ? '<p class="muted" style="font-size:14px">A contract with an approval can move that token from this wallet. Remove approvals you no longer use from your wallet app (look for "token approvals" or "permissions").</p><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Spender</th><th>Allowance</th></tr></thead><tbody>' + w.approvals.map(function (a) {
+        var bad = !a.spenderName && (a.unlimited || !a.spenderIsContract);
+        return '<tr><td>' + esc(a.symbol || short(a.token)) + '</td><td><a href="' + EXPLORER + '/address/' + a.spender + '" target="_blank" rel="noopener">' + esc(a.spenderName || short(a.spender)) + '</a>' + (!a.spenderIsContract ? ' <span class="tag bad">wallet, not a contract</span>' : a.spenderName ? ' <span class="tag good">known</span>' : ' <span class="tag warn">unknown contract · check it</span>') + '</td><td>' + (a.unlimited ? '<span class="tag ' + (bad ? 'bad' : '') + '">unlimited</span>' : 'limited') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="muted">No open token approvals found.</p>';
       out.innerHTML = html;
     } catch (e) { if (id === walletRun) { out.innerHTML = '<p class="warnbox">Could not read this wallet: ' + esc(e.message || e) + '</p>'; $('#walletLog').textContent = ''; prog('#walletProg', 1); } }
@@ -754,12 +759,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     var t = TIERS[0];
     if (!OMEN_TOKEN) t = Object.assign({}, TIERS[2], { refresh: 10 }); // launch period: Pass features open (10 s refresh keeps the public node happy)
     else if (S.account) {
-      try { var b = await ElyScan.balanceOf(OMEN_TOKEN, S.account); S.balance = b.amount; for (var i = TIERS.length - 1; i >= 0; i--) if (b.amount >= TIERS[i].min) { t = TIERS[i]; break; } } catch (e) { /* keep free */ }
+      try { var b = await E().balanceOf(OMEN_TOKEN, S.account); S.balance = b.amount; for (var i = TIERS.length - 1; i >= 0; i--) if (b.amount >= TIERS[i].min) { t = TIERS[i]; break; } } catch (e) { /* keep free */ }
     }
     S.tier = t; schedule(); renderPass(); renderWatch();
   }
   function renderPass() {
-    $('#passBanner').innerHTML = OMEN_TOKEN ? 'Tiers are based on the $OMEN balance of the connected wallet, read directly from Elysium.' : '<b>Launch period:</b> $OMEN is not live yet, so every Pass feature is open to everyone. Tiers switch on when the token launches.';
+    $('#passBanner').innerHTML = OMEN_TOKEN ? 'Tiers are based on the $OMEN balance of the connected wallet, read directly from Robinhood Chain.' : '<b>Open access:</b> every Pass feature is open to everyone right now. Tiers switch on when $OMEN is connected to the Pass.';
     $('#passGrid').innerHTML = TIERS.map(function (t) { return '<div class="card' + (t.id === S.tier.id ? ' active' : '') + '"><h3>' + t.name + (t.id === S.tier.id ? ' <span class="tag live">current</span>' : '') + '</h3><div class="mono dim" style="font-size:12px">' + (t.min ? 'Hold ' + t.min.toLocaleString('en-US') + ' $OMEN' : 'No token needed') + '</div><ul>' + t.perks.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>'; }).join('');
     $('#passMe').textContent = S.account ? (OMEN_TOKEN ? short(S.account) + ' holds ' + (S.balance != null ? S.balance.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—') + ' $OMEN · ' + S.tier.name + ' tier' : short(S.account) + ' connected · all features open during launch') : 'Connect a wallet to check your tier.';
     $('#passMiniTxt').innerHTML = esc(S.tier.name) + ' features: refresh every ' + S.tier.refresh + ' s, ' + S.tier.watch + ' watch slots' + (S.tier.alerts ? ', alerts' : '') + '. <a href="#pass">Details</a>';
@@ -773,7 +778,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     if (!OMEN_TOKEN) return;
     $('#selfScan').hidden = false;
     try {
-      var r = await ElyScan.scan(OMEN_TOKEN);
+      var r = await E().scan(OMEN_TOKEN);
       var top = r.flags.filter(function (f) { return f.pts > 0; }).slice(0, 2);
       $('#selfScanBody').innerHTML = '<div style="display:flex;gap:12px;align-items:center"><span class="badge ' + vclass(r.verdict) + '">' + r.score + '<small>' + vshort(r.verdict) + '</small></span><a href="#token/' + OMEN_TOKEN + '">Open the full $OMEN scan</a></div>' +
         (top.length ? '<p style="margin:8px 0 0">' + top.map(function (f) { return esc(f.text); }).join('<br>') + '</p>' : '<p style="margin:8px 0 0">No deductions in the full scan.</p>');
@@ -782,7 +787,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
 
   /* ---------- boot ---------- */
   function boot() {
-    if (typeof ElyScan === 'undefined') { setLive(false, 'Scanner engine failed to load. Refresh the page.'); return; }
+    if (typeof E() === 'undefined') { setLive(false, 'Scanner engine failed to load. Refresh the page.'); return; }
     route(); refreshPass(); renderWatch(); selfScan();
     document.addEventListener('visibilitychange', function () { if (!document.hidden && $('#p-radar').classList.contains('on')) loadRadar(false); });
   }
