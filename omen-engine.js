@@ -763,6 +763,21 @@
       return { token: x.token, symbol: nm[i].symbol, name: nm[i].name, launchedAt: x.ts || null, graduated: big(res(rs[5 * i + 2])) === 1n, progressPct: thr > 0n ? Math.min(100, pctOf(real, thr)) : null,
         realQuoteEth: eth(real), creatorHoldsPct: pctOf(big(res(rs[5 * i + 4])), C.SUPPLY), mcapUsd: priceEth && usd ? priceEth * 1e9 * usd : null };
     });
+    // creator behaviour per launch: wallets exempted from the snipe tax (read for every recent launch),
+    // insider share and creator selling (from today's index when the launch is in it)
+    const exl = await rpcBatch(recent.slice(0, 15).map(x => ['eth_getLogs', [{ address: x.curve, topics: [C.T_EXEMPT], fromBlock: '0x' + x.block.toString(16), toBlock: '0x' + Math.min(head, x.block + 6000).toString(16) }]]));
+    let rigged = 0, dumped = 0, judged = 0;
+    items.forEach((it, i) => {
+      const lg = i < 15 ? res(exl[i]) : null;
+      const ex = Array.isArray(lg) ? new Set(lg.map(l => tAddr(l.topics[1]))) : null;
+      if (ex) { ex.delete(a); it.extraExempt = ex.size; }
+      const L = IDX.byToken.get(it.token); const m = L ? insiderMetrics(L) : null;
+      if (m) { it.extraExempt = m.extraExempt; it.insiderBoughtPct = m.insiderBoughtPct; it.creatorSoldPct = m.devBoughtPct >= 0.5 ? m.devSoldOfBuyPct : null; }
+      if (it.extraExempt == null && !m) return;
+      judged++;
+      if ((it.extraExempt || 0) >= 3 || (m && m.insiderBoughtPct >= 40)) { rigged++; it.rigged = true; }
+      if (it.creatorSoldPct != null && it.creatorSoldPct >= 90) { dumped++; it.dumped = true; }
+    });
     const grads = items.filter(x => x.graduated).length;
     const dead = items.filter(x => !x.graduated && x.realQuoteEth < 0.05 && x.launchedAt && Date.now() - x.launchedAt > 3600000).length;
     const day = Date.now() - 86400000;
@@ -771,10 +786,12 @@
     const n = all.length;
     if (n >= 50) score -= 45; else if (n >= 10) score -= 30; else if (n >= 3) score -= 10;
     if (items.length) score -= Math.round((dead / items.length) * 35);
+    if (judged) { score -= Math.round((rigged / judged) * 45); score -= Math.round((dumped / judged) * 35); }
     score += Math.min(20, grads * 10);
+    if (rigged && judged && rigged / judged >= 0.5) score = Math.min(score, 39);
     score = Math.max(0, Math.min(100, score));
     const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
-    return { address: a, launches: n, launches24h, graduated: grads, deadRecent: dead, recentChecked: items.length, items, score, grade, firstLaunchAt: all.length ? all[all.length - 1].ts : null, lastLaunchAt: all.length ? all[0].ts : null };
+    return { address: a, launches: n, launches24h, graduated: grads, deadRecent: dead, recentChecked: items.length, items, score, grade, rigged, dumped, judged, firstLaunchAt: all.length ? all[all.length - 1].ts : null, lastLaunchAt: all.length ? all[0].ts : null };
   }
 
   /* ---------------- wallet check ---------------- */
