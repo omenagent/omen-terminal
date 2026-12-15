@@ -1,4 +1,4 @@
-/* OMEN Trade Desk: non-custodial buy/sell of Pons V2 tokens on Robinhood Chain, on the bonding curve or, after graduation,
+/* OMEN Trade Desk: non-custodial buy/sell of Pons tokens on Robinhood Chain: Pons V3 and graduated V2 tokens in their locked Uniswap v4 pool, V2 tokens on their bonding curve,
    in the locked Uniswap v4 pool, with a browser stop-loss / take-profit watcher.
    OMEN never holds funds or keys: every trade is built here and signed in the user's own wallet. Needs omen-engine.js (window.OmenScan). */
 (function(){
@@ -48,8 +48,8 @@ async function send(tx,label){await ensureChain();
   try{await rpc('eth_estimateGas',[{from:account,...tx}])}catch(e){throw new Error(niceErr(e))}
   const hash=await eth().request({method:'eth_sendTransaction',params:[{from:account,...tx}]});return waitTx(hash,label)}
 /* ---------- token + venue ---------- */
-let T=null; /* {ca,sym,dec,mode:'curve'|'pool',curve,key,verdict,graduated} */
-const L=()=>({token:T.ca,curve:T.curve,graduated:T.mode==='pool',pairToken:ZERO});
+let T=null; /* {ca,sym,dec,mode:'curve'|'pool',curve,key,hook,v3,poolId,verdict} */
+const L=()=>({token:T.ca,curve:T.curve,graduated:T.mode==='pool',v3:!!T.v3,hook:T.hook,pairToken:ZERO});
 async function quote(isBuy,amt){if(!T||!T.mode||amt<=0n)return 0n;return isBuy?E().quoteBuy(L(),amt,account||undefined):E().quoteSell(L(),amt,account||undefined)}
 function swapCalldata(zeroForOne,amtIn,minOut){
   const k=T.key,cin=zeroForOne?k.c0:k.c1,cout=zeroForOne?k.c1:k.c0;
@@ -96,9 +96,9 @@ function css(){if($('tdCss'))return;const s=document.createElement('style');s.id
 #tradeDesk .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:860px){#tradeDesk .tgrid{grid-template-columns:minmax(0,1fr)}}`;document.head.appendChild(s)}
 function render(){const box=$('tradeDesk');if(!box)return;css();
-  if(!T){box.innerHTML=`<p style="color:var(--mute);margin:0">Scan a token first. Pons V2 launches priced in ETH can be bought and sold here with your own wallet, on the bonding curve or in the locked Uniswap v4 pool after graduation.</p>`;return}
-  if(!T.mode){box.innerHTML=`<p style="margin:0"><b>$${esc(T.sym)}</b> ${esc(T.why||'is not a Pons V2 launch priced in ETH, so OMEN cannot route this trade.')}</p><p class="fine">You can trade it on the Uniswap app or the pool's own page${T.url?` (<a href="${esc(T.url)}" target="_blank" rel="noopener">DexScreener</a>)`:''}. Always check the contract address first.</p>`;return}
-  const risky=/HIGH/.test(T.verdict||'');const venue=T.mode==='curve'?'Pons V2 bonding curve':'Uniswap v4 · locked pool';
+  if(!T){box.innerHTML=`<p style="color:var(--mute);margin:0">Scan a token first. Pons launches priced in ETH can be bought and sold here with your own wallet: Pons V3 and graduated V2 tokens in their locked Uniswap v4 pool, V2 tokens on their bonding curve.</p>`;return}
+  if(!T.mode){box.innerHTML=`<p style="margin:0"><b>$${esc(T.sym)}</b> ${esc(T.why||'is not a Pons launch priced in ETH, so OMEN cannot route this trade.')}</p><p class="fine">You can trade it on the Uniswap app or the pool's own page${T.url?` (<a href="${esc(T.url)}" target="_blank" rel="noopener">DexScreener</a>)`:''}. Always check the contract address first.</p>`;return}
+  const risky=/HIGH/.test(T.verdict||'');const venue=T.mode==='curve'?'Pons V2 bonding curve':T.v3?'Pons V3 · Uniswap v4 locked pool':'Uniswap v4 · locked pool';
   box.innerHTML=`<div class="tgrid"><div>
     <div class="row" style="margin-top:0;justify-content:space-between"><div class="seg"><button id="tdBuy" class="${side==='buy'?'on':''}">Buy</button><button id="tdSell" class="sell ${side==='sell'?'on':''}">Sell</button></div>
       <span class="mono" style="color:var(--dim);font-size:12px">$${esc(T.sym)} / ETH · ${esc(venue)}${T.feeTxt?' · '+esc(T.feeTxt):''}</span></div>
@@ -134,7 +134,7 @@ async function updQuote(){const el=$('tdQuote');if(!el||!T||!T.mode)return;const
   el.innerHTML='<span>You receive</span><span>quoting…</span>';
   try{const out=await quote(side==='buy',amt);const min=out*BigInt(Math.round((100-slip)*100))/10000n;lastQuote={side,amt,out,min};
     const outDec=side==='buy'?T.dec:18,sym=side==='buy'?'$'+T.sym:'ETH';
-    let snipe='';if(side==='buy'&&T.mode==='curve'){try{const bps=Number(u(await call(T.curve,'0xd7e1ef39'+A(account||'0x00000000000000000000000000000000000b0b0b'))));if(bps>0)snipe=`<span>Snipe tax now</span><span style="color:var(--crimson)">${(bps/100).toFixed(2)}% · wait a few seconds</span>`}catch(e){}}
+    let snipe='';if(side==='buy'&&(T.mode==='curve'||T.v3)){try{const bps=Number(u(T.v3?await call(T.hook,'0xea5fd183'+T.poolId.slice(2)+W(1)):await call(T.curve,'0xd7e1ef39'+A(account||'0x00000000000000000000000000000000000b0b0b'))));if(bps>0)snipe=`<span>Snipe tax now</span><span style="color:var(--crimson)">${(bps/100).toFixed(2)}% · wait a few seconds</span>`}catch(e){}}
     el.innerHTML=`<span>You receive (est.)</span><span>${fromUnits(out,outDec)} ${esc(sym)}</span><span>Minimum after ${slip}% slippage</span><span>${fromUnits(min,outDec)} ${esc(sym)}</span>`+(T.feeTxt?`<span>Fees included</span><span>${esc(T.feeTxt)}</span>`:'')+snipe}
   catch(e){lastQuote=null;el.innerHTML=`<span>Quote</span><span style="color:var(--crimson)">${esc(niceErr(e))}</span>`}}
 async function go(){if(busyT)return;
@@ -188,10 +188,12 @@ function onScan(d){stopWatch();fired=false;
   if(!d||!d.rep){T=null;render();return}
   const r=d.rep,p=r.pons,best=r.market&&r.market.pairs&&r.market.pairs[0];
   T={ca:r.token.address,sym:r.token.symbol||'?',dec:r.token.decimals||18,verdict:r.verdict,url:best?best.url:null,mode:null};
-  if(p&&p.native){T.mode=p.graduated?'pool':'curve';T.curve=p.curve;T.key=p.graduated?E().poolKey(r.token.address,ZERO):null;
+  if(p&&p.native&&p.v3){T.mode='pool';T.v3=true;T.hook=E().C.HOOK3;T.curve=null;T.key=E().poolKey(r.token.address,ZERO,T.hook);T.poolId=p.poolId;
+    T.feeTxt=`${(p.feeBps/100).toFixed(1)}% Pons fee${p.creatorTaxBps?' + '+(p.creatorTaxBps/100).toFixed(1)+'% creator tax':''}`}
+  else if(p&&p.native){T.mode=p.graduated?'pool':'curve';T.v3=false;T.hook=E().C.HOOK;T.curve=p.curve;T.key=p.graduated?E().poolKey(r.token.address,ZERO,T.hook):null;
     T.feeTxt=p.graduated?'pool fee taken by the Pons hook':`${(p.feeBps/100).toFixed(1)}% fee${p.creatorTaxBps?' + '+(p.creatorTaxBps/100).toFixed(1)+'% creator tax':''}`}
   else if(p)T.why='is priced in a pair asset other than ETH. OMEN routes ETH-priced Pons launches only.';
-  else T.why='is not a Pons V2 launch, so OMEN does not route its trades.';
+  else T.why='is not a Pons launch, so OMEN does not route its trades.';
   side='buy';render()}
 addEventListener('omen:scan',e=>onScan(e.detail));
 if(eth()&&eth().on){eth().on('accountsChanged',a=>{account=a&&a[0]||null;render()});eth().on('chainChanged',()=>render())}

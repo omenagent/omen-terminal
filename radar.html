@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OMEN Radar · Live Pons V2 launch scanner for Robinhood Chain</title>
-<meta name="description" content="Every new Pons V2 launch on Robinhood Chain, checked live: wallets exempted from the snipe tax, insider and bundle buys, creator sells and serial launchers. Creator records and wallet checks. Free, read-only.">
+<title>OMEN Radar · Live Pons V3 launch scanner for Robinhood Chain</title>
+<meta name="description" content="Every new Pons launch on Robinhood Chain, V3 and V2, checked live: the creator's tax-free opening buy, first-second snipers, creator sells and serial launchers. Creator records and wallet checks. Free, read-only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OMEN">
-<meta property="og:title" content="OMEN Radar · Live Pons V2 launch scanner">
-<meta property="og:description" content="Every new Pons V2 launch on Robinhood Chain, checked live: exempt wallets, insider buys, creator sells.">
+<meta property="og:title" content="OMEN Radar · Live Pons V3 launch scanner">
+<meta property="og:description" content="Every new Pons launch on Robinhood Chain, checked live: creator opening buys, snipers, creator sells.">
 <meta property="og:image" content="https://omenagent.pro/og.png?v=2">
 <meta property="og:url" content="https://omenagent.pro/radar">
 <meta name="twitter:card" content="summary_large_image">
@@ -203,14 +203,14 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <!-- ========== RADAR ========== -->
   <section class="page" id="p-radar" aria-labelledby="h-radar">
     <h1 id="h-radar">Launch Radar</h1>
-    <p class="lead">Every new Pons V2 launch on Robinhood Chain, checked as it lands: did the creator let wallets skip the 99% snipe tax, how much did insiders grab in the first seconds, did the creator already sell, and how many tokens has this wallet launched today.</p>
+    <p class="lead">Every new Pons launch on Robinhood Chain, V3 and V2, checked as it lands: how much did the creator take in the tax-free opening buy, who grabbed supply in the first seconds, did the creator already sell, and how many tokens has this wallet launched today.</p>
     <div class="pulse" id="pulse" aria-live="polite">
-      <div><b id="pl-n">…</b><span>Pons V2 launches in the last 24h</span></div>
-      <div><b id="pl-ex" class="warn">…</b><span>let extra wallets skip the snipe tax</span></div>
-      <div><b id="pl-dump" class="bad">…</b><span>creators already sold their own buy</span></div>
-      <div><b id="pl-grad">…</b><span>graduated to a locked Uniswap v4 pool</span></div>
+      <div><b id="pl-n">…</b><span>Pons launches in the last 24h</span></div>
+      <div><b id="pl-ex" class="warn">…</b><span>of V3 launches: creator took 10%+ tax-free</span></div>
+      <div><b id="pl-dump" class="bad">…</b><span>of V3 creators already sold their opening buy</span></div>
+      <div><b id="pl-grad">…</b><span>launched on Pons V3</span></div>
     </div>
-    <p class="pulsenote" id="pulseNote">Most launches are set up for the people who launched them. OMEN reads every curve on-chain and tells you which ones to skip.</p>
+    <p class="pulsenote" id="pulseNote">Most launches are set up for the people who launched them. OMEN reads every launch on-chain and tells you which ones to skip.</p>
     <div class="status" aria-live="polite">
       <span><i class="dot" id="liveDot"></i><span id="liveTxt">Connecting to Robinhood Chain…</span></span>
       <span id="winTxt"></span>
@@ -220,7 +220,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       <button class="chip" data-f="all" aria-pressed="true">All</button>
       <button class="chip" data-f="low" aria-pressed="false">Low risk only</button>
       <button class="chip" data-f="hidehigh" aria-pressed="false">Hide high risk</button>
-      <button class="chip" data-f="exempt" aria-pressed="false">Exempt wallets</button>
+      <button class="chip" data-f="exempt" aria-pressed="false">Big creator buy</button>
       <button class="chip" data-f="dumped" aria-pressed="false">Creator sold</button>
       <button class="chip" data-f="clean" aria-pressed="false">No insiders</button>
       <button class="chip" data-f="watch" aria-pressed="false">Watchlist</button>
@@ -230,12 +230,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     <div class="grid">
       <div>
         <div class="progress" id="radarProg" aria-hidden="true"><i></i></div>
-        <ul class="list" id="radarList" aria-label="Newest Pons V2 launches">
-          <li class="lhead" aria-hidden="true"><span>Token</span><span>Age</span><span>Exempt</span><span>What we found</span><span>Creator</span><span>Mcap · curve</span><span>Risk</span></li>
+        <ul class="list" id="radarList" aria-label="Newest Pons launches">
+          <li class="lhead" aria-hidden="true"><span>Token</span><span>Age</span><span>Insiders</span><span>What we found</span><span>Creator</span><span>Mcap · pool</span><span>Risk</span></li>
           <li class="empty" id="radarEmpty">Loading the newest launches…</li>
         </ul>
         <div class="more"><button class="btn sm" id="moreBtn" type="button" hidden>Load older launches</button></div>
-        <p class="note">Quick checks use the curve's own events: snipe-tax exemptions, every buy and sell, and the creator's launches today. Open a token for the full scan (holders, insiders' current balances, creator history, simulated buy and sell). Ratings are risk signals, not advice.</p>
+        <p class="note">Quick checks read the launch on-chain: on V3 the creator's tax-free opening buy and every buy and sell in the pool, on V2 the curve's snipe-tax exemptions and trades, plus the creator's launches today. Open a token for the full scan (holders, insiders' current balances, creator history, simulated buy and sell). Ratings are risk signals, not advice.</p>
       </div>
       <aside>
         <div class="card">
@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <!-- ========== CREATORS ========== -->
   <section class="page" id="p-creators" aria-labelledby="h-creators">
     <h1 id="h-creators">Creator reputation</h1>
-    <p class="lead">Paste a creator wallet to see every token it launched on Pons V2, how many reached graduation, how many went nowhere, and how much of each it still holds.</p>
+    <p class="lead">Paste a creator wallet to see every token it launched on Pons (V3 and V2), how many went nowhere, how often it sold its own buy, and how much of each it still holds.</p>
     <form class="form" id="creatorForm">
       <input class="field" id="creatorIn" placeholder="0x… creator wallet" aria-label="Creator wallet address" autocomplete="off" spellcheck="false">
       <button class="btn primary" type="submit">Check creator</button>
@@ -315,7 +315,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
 
 <footer>
   <div class="wrap">
-    <p>Data comes straight from Robinhood Chain (public RPC) and its Blockscout explorer, plus DexScreener for graduated tokens. Nothing is signed or sent; simulations run as read-only calls. OMEN ratings are automated risk signals, not financial advice: a clean scan does not mean a token is safe. OMEN is not affiliated with Robinhood or Pons.</p>
+    <p>Data comes straight from Robinhood Chain (public RPC) and its Blockscout explorer, plus DexScreener for 24h volume. Nothing is signed or sent; simulations run as read-only calls. OMEN ratings are automated risk signals, not financial advice: a clean scan does not mean a token is safe. OMEN is not affiliated with Robinhood or Pons.</p>
     <p><a href="/">← OMEN scanner</a></p>
   </div>
 </footer>
@@ -370,7 +370,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   function showTab(tab) {
     $$('section.page').forEach(function (s) { s.classList.toggle('on', s.id === 'p-' + tab); });
     $$('.navlinks a[data-tab]').forEach(function (a) { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.title = { radar: 'OMEN Radar · Live Pons V2 launch scanner for Robinhood Chain', creators: 'Creator record · OMEN', wallet: 'Wallet check · OMEN', pass: 'OMEN Pass' }[tab] || document.title;
+    document.title = { radar: 'OMEN Radar · Live Pons V3 launch scanner for Robinhood Chain', creators: 'Creator record · OMEN', wallet: 'Wallet check · OMEN', pass: 'OMEN Pass' }[tab] || document.title;
   }
   window.addEventListener('hashchange', route);
 
@@ -390,8 +390,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     var f = S.filter;
     if (f === 'low' && x.verdict !== 'LOW RISK') return false;
     if (f === 'hidehigh' && x.verdict === 'HIGH RISK') return false;
-    if (f === 'exempt' && !(x.extraExempt > 0)) return false;
-    if (f === 'clean' && (x.extraExempt > 0 || x.insiderBoughtPct >= 10)) return false;
+    if (f === 'exempt' && !(x.extraExempt > 0 || (x.openBuyPct || 0) >= 10 || x.sameBlockWallets > 0)) return false;
+    if (f === 'clean' && (x.extraExempt > 0 || x.insiderBoughtPct >= 10 || x.sameBlockWallets > 0)) return false;
     if (f === 'dumped' && !(x.flags || []).some(function (g) { return g.key === 'dumped'; })) return false;
     if (f === 'watch' && !isWatched(x.creator) && !isWatched(x.token)) return false;
     if (S.q) { var q = S.q.toLowerCase(); if ((x.symbol || '').toLowerCase().indexOf(q) < 0 && x.token.indexOf(q) < 0 && x.creator.indexOf(q) < 0) return false; }
@@ -407,18 +407,19 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     return out.join('');
   }
   function rowHTML(x, fresh) {
-    var mkt = (x.mcapUsd != null ? usd(x.mcapUsd) : '—') + '<small>' + (x.graduated ? 'graduated' : x.progressPct != null ? p1(x.progressPct) + ' to graduation' : '') + ' · ' + x.buys + ' buys · ' + x.sells + ' sells</small>';
-    var ex = x.extraExempt ? '<b style="color:' + (x.extraExempt >= 3 ? '#E07B7B' : '#D99B26') + '">' + x.extraExempt + '</b><small>' + p1(x.insiderBoughtPct) + ' bought</small>' : '0<small>' + (x.insiderBoughtPct >= 1 ? 'creator ' + p1(x.devBoughtPct) : 'none') + '</small>';
+    var mkt = (x.mcapUsd != null ? usd(x.mcapUsd) : '—') + '<small>' + (x.v3 ? (x.ethInPool != null ? ethf(x.ethInPool) + ' in pool' : 'V3 pool') : x.graduated ? 'graduated' : x.progressPct != null ? p1(x.progressPct) + ' to graduation' : '') + ' · ' + x.buys + ' buys · ' + x.sells + ' sells</small>';
+    var ob = x.openBuyPct || 0;
+    var ex = x.v3 ? '<b style="color:' + (ob >= 25 ? '#E07B7B' : ob >= 10 ? '#D99B26' : 'inherit') + '">' + p1(ob) + '</b><small>creator buy' + (x.sameBlockWallets ? ' · ' + x.sameBlockWallets + ' in block' : '') + '</small>' : x.extraExempt ? '<b style="color:' + (x.extraExempt >= 3 ? '#E07B7B' : '#D99B26') + '">' + x.extraExempt + '</b><small>' + p1(x.insiderBoughtPct) + ' bought</small>' : '0<small>' + (x.insiderBoughtPct >= 1 ? 'creator ' + p1(x.devBoughtPct) : 'none') + '</small>';
     var cre = '<button class="linkbtn" data-creator="' + x.creator + '" title="Creator track record">' + short(x.creator) + '</button><small>' + (x.creatorLaunches || 1) + ' launch' + ((x.creatorLaunches || 1) > 1 ? 'es' : '') + ' · 24h' + (isWatched(x.creator) ? ' · watched' : '') + '</small>';
     return '<li class="row' + (fresh ? ' new' : '') + '" tabindex="0" data-token="' + x.token + '" aria-label="' + esc((x.symbol || '') + ', ' + (x.verdict || 'checking')) + '">' +
-      '<div class="sym"><b>' + esc(x.symbol || '…') + '</b><span>' + (x.native ? 'ETH' : 'pair asset') + ' · ' + short(x.token) + '</span></div>' +
+      '<div class="sym"><b>' + esc(x.symbol || '…') + '</b><span>' + (x.v3 ? 'V3' : 'V2') + ' · ' + (x.native ? 'ETH' : 'pair asset') + ' · ' + short(x.token) + '</span></div>' +
       '<div class="cell age">' + ago(x.ageMin) + '</div>' +
       '<div class="cell fee">' + ex + '</div>' +
       '<div class="flagcell"><div class="flags">' + flagChips(x) + '</div></div>' +
       '<div class="cell creator">' + cre + '</div>' +
       '<div class="cell mkt">' + mkt + '</div>' +
       '<div class="score"><span class="badge ' + vclass(x.verdict) + '">' + x.score + '<small>' + vshort(x.verdict) + '</small></span></div>' +
-      '<div class="meta">' + ago(x.ageMin) + ' old · ' + x.extraExempt + ' exempt · creator ' + short(x.creator) + ' (' + (x.creatorLaunches || 1) + ' in 24h) · ' + (x.mcapUsd != null ? usd(x.mcapUsd) + ' mcap' : '') + '</div>' +
+      '<div class="meta">' + ago(x.ageMin) + ' old · ' + (x.v3 ? 'V3 · creator buy ' + p1(x.openBuyPct || 0) : x.extraExempt + ' exempt') + ' · creator ' + short(x.creator) + ' (' + (x.creatorLaunches || 1) + ' in 24h) · ' + (x.mcapUsd != null ? usd(x.mcapUsd) + ' mcap' : '') + '</div>' +
       '</li>';
   }
   function renderRadar(freshSet) {
@@ -449,10 +450,10 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       var p = await E().pulse();
       var f = function (n) { return Number(n).toLocaleString('en-US'); };
       $('#pl-n').textContent = f(p.launches24h);
-      $('#pl-ex').textContent = p.extraExemptPct + '%';
-      $('#pl-dump').textContent = p.devDumpedPct + '%';
-      $('#pl-grad').textContent = f(p.graduated24h);
-      $('#pulseNote').innerHTML = 'About <strong>' + f(p.perHour) + ' new tokens an hour</strong>. ' + f(p.extraExemptLaunches) + ' of today\'s launches let extra wallets skip the snipe tax (' + f(p.heavyExemptLaunches) + ' of them 10 or more wallets), and only ' + f(p.graduated24h) + ' graduated. OMEN reads every curve on-chain and tells you which to skip.';
+      $('#pl-ex').textContent = (p.v3OpenBigPct != null ? p.v3OpenBigPct : 0) + '%';
+      $('#pl-dump').textContent = (p.devDumpedV3Pct != null ? p.devDumpedV3Pct : p.devDumpedPct) + '%';
+      $('#pl-grad').textContent = f(p.v3Launches != null ? p.v3Launches : 0);
+      $('#pulseNote').innerHTML = 'About <strong>' + f(p.perHour) + ' new tokens an hour</strong>. On V3, ' + f(p.v3OpenBuyLaunches || 0) + ' creators made a tax-free opening buy and about ' + (p.devDumpedV3Pct || 0) + '% of them have already sold it. On V2, ' + f(p.extraExemptLaunches) + ' of ' + f(p.v2Launches || 0) + ' launches let extra wallets skip the snipe tax and ' + f(p.graduated24h) + ' graduated. OMEN reads every launch on-chain and tells you which to skip.';
     } catch (e) { lastPulse = 0; }
   }
   async function loadRadar(initial) {
@@ -537,7 +538,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     if (!S.alerts || !S.tier.alerts || !('Notification' in window) || Notification.permission !== 'granted') return;
     try { var n = new Notification(title, { body: body, icon: '/favicon-64.png?v=2', tag: token || title }); n.onclick = function () { window.focus(); if (token) openToken(token); }; } catch (e) { /* ignore */ }
   }
-  function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Pons V2.', x.token); }
+  function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Pons ' + (x.v3 ? 'V3' : 'V2') + '.', x.token); }
   var dumpSeen = store('dumpSeen') || {};
   function checkWatchedDump(x) {
     if (!(isWatched(x.token) || isWatched(x.creator))) return;
@@ -575,9 +576,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     var p = r.pons, h = r.holders, s = r.sim || {}, mk = r.market || {}, addr = r.token.address;
     r.scannedAt = Date.now();
     $('#dTitle').textContent = (r.token.symbol || '?') + (r.token.name && r.token.name !== r.token.symbol ? ' · ' + r.token.name : '');
-    $('#dSub').textContent = (p ? (p.graduated ? 'Pons V2 · graduated' : 'Pons V2 · bonding curve') : 'Robinhood Chain token') + ' · ' + addr;
+    $('#dSub').textContent = (p ? (p.v3 ? 'Pons V3 · Uniswap v4 pool' : p.graduated ? 'Pons V2 · graduated' : 'Pons V2 · bonding curve') : 'Robinhood Chain token') + ' · ' + addr;
     var html = '';
-    html += '<div class="verdict">' + ring(r.score, r.verdict) + '<div><span class="badge ' + vclass(r.verdict) + '" style="min-width:auto;padding:6px 10px">' + esc(r.verdict) + '</span><p class="muted" style="margin:8px 0 0;font-size:14px">' + (p && p.launchedAt ? 'Launched ' + ago((Date.now() - p.launchedAt) / 60000) + ' ago · ' : '') + (mk.mcapUsd != null ? usd(mk.mcapUsd) + ' market cap · ' : '') + (p && !p.graduated ? ethf(p.realQuote) + ' in the curve' : mk.liquidityUsd != null ? usd(mk.liquidityUsd) + ' liquidity' : '') + '</p></div></div>';
+    html += '<div class="verdict">' + ring(r.score, r.verdict) + '<div><span class="badge ' + vclass(r.verdict) + '" style="min-width:auto;padding:6px 10px">' + esc(r.verdict) + '</span><p class="muted" style="margin:8px 0 0;font-size:14px">' + (p && p.launchedAt ? 'Launched ' + ago((Date.now() - p.launchedAt) / 60000) + ' ago · ' : '') + (mk.mcapUsd != null ? usd(mk.mcapUsd) + ' market cap · ' : '') + (p && p.v3 ? ethf(p.ethInPool) + ' in the pool' : p && !p.graduated ? ethf(p.realQuote) + ' in the curve' : mk.liquidityUsd != null ? usd(mk.liquidityUsd) + ' liquidity' : '') + '</p></div></div>';
     html += '<div class="actions">' +
       '<button class="btn sm" type="button" id="shareBtn">Share scan card</button>' +
       '<button class="btn sm" type="button" id="watchTok">Watch token</button>' +
@@ -589,20 +590,21 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       (r.notes.length ? '<p class="note">' + r.notes.map(esc).join('<br>') + '</p>' : '') + '</div>';
     if (p) {
       html += '<div class="dsec"><h3>Insiders</h3><dl class="kv">' +
-        '<dt>Snipe-tax exempt</dt><dd>' + p.extraExempt + ' wallet' + (p.extraExempt === 1 ? '' : 's') + ' besides the creator</dd>' +
+        (p.v3 ? '<dt>Creator opening buy</dt><dd>' + p1(p.openBuy ? p.openBuy.pct : 0) + ' of supply' + (p.openBuy && p.openBuy.eth != null ? ' for ' + ethf(p.openBuy.eth) : '') + ' · no fee, no snipe tax</dd><dt>Launch block</dt><dd>' + p.open.sameBlockWallets + ' other wallet' + (p.open.sameBlockWallets === 1 ? '' : 's') + ' bought in the launch block</dd>'
+          : '<dt>Snipe-tax exempt</dt><dd>' + p.extraExempt + ' wallet' + (p.extraExempt === 1 ? '' : 's') + ' besides the creator</dd>') +
         '<dt>Insiders bought</dt><dd>' + p1(p.insiders.boughtPct) + ' of supply · hold ' + p1(p.insiders.holdsPct) + ' now · sold ' + p1(p.insiders.soldOfBuyPct) + ' of their buy</dd>' +
-        '<dt>First 3 seconds</dt><dd>' + p1(p.open.pct) + ' of supply by ' + p.open.wallets + ' wallet' + (p.open.wallets === 1 ? '' : 's') + '</dd>' +
+        '<dt>' + (p.v3 ? 'Snipers, first 3 s' : 'First 3 seconds') + '</dt><dd>' + p1(p.open.pct) + ' of supply by ' + p.open.wallets + ' wallet' + (p.open.wallets === 1 ? '' : 's') + '</dd>' +
         '<dt>Creator</dt><dd><button class="linkbtn" data-creator="' + p.creator.address + '">' + short(p.creator.address) + '</button> · bought ' + p1(p.creator.boughtPct) + ', sold ' + p1(p.creator.soldOfBuyPct) + ' of it · ' + (p.creator.launches != null ? p.creator.launches + ' Pons launches' : '') + '</dd></dl>' +
-        (p.exempt.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Exempt wallet</th><th>Role</th><th>Bought</th><th>Holds</th></tr></thead><tbody>' + p.exempt.slice(0, 12).map(function (x) { return '<tr><td><a href="' + EXPLORER + '/address/' + x.address + '" target="_blank" rel="noopener">' + short(x.address) + '</a></td><td>' + esc(x.role) + '</td><td>' + x.boughtPct.toFixed(2) + '%</td><td>' + x.holdsPct.toFixed(2) + '%</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
+        (p.exempt.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>' + (p.v3 ? 'Wallet' : 'Exempt wallet') + '</th><th>Role</th><th>Bought</th><th>Holds</th></tr></thead><tbody>' + p.exempt.slice(0, 12).map(function (x) { return '<tr><td><a href="' + EXPLORER + '/address/' + x.address + '" target="_blank" rel="noopener">' + short(x.address) + '</a></td><td>' + esc(x.role) + '</td><td>' + x.boughtPct.toFixed(2) + '%</td><td>' + x.holdsPct.toFixed(2) + '%</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
       html += '<div class="dsec"><h3>Launch</h3><dl class="kv">' +
         '<dt>Fees</dt><dd>' + (p.feeBps / 100).toFixed(1) + '% trade fee + ' + (p.creatorTaxBps / 100).toFixed(1) + '% creator tax</dd>' +
         '<dt>Snipe tax</dt><dd>' + (p.snipe.nowBps ? '<b style="color:#E07B7B">live: ' + (p.snipe.nowBps / 100).toFixed(2) + '% on buys</b>' : 'ended') + ' (' + (p.snipe.startBps / 100).toFixed(0) + '% decaying over ' + p.snipe.seconds + ' s)</dd>' +
-        '<dt>Curve</dt><dd>' + (p.graduated ? 'graduated · liquidity locked forever in Uniswap v4' : ethf(p.realQuote) + ' of ' + ethf(p.threshold) + ' · ' + p1(p.progressPct) + ' to graduation') + '</dd>' +
+        '<dt>' + (p.v3 ? 'Pool' : 'Curve') + '</dt><dd>' + (p.v3 ? 'Uniswap v4 · ' + ethf(p.ethInPool) + ' in the pool · liquidity locked forever from launch' : p.graduated ? 'graduated · liquidity locked forever in Uniswap v4' : ethf(p.realQuote) + ' of ' + ethf(p.threshold) + ' · ' + p1(p.progressPct) + ' to graduation') + '</dd>' +
         '<dt>Trades</dt><dd>' + p.trades.buys + ' buys by ' + p.trades.buyers + ' wallets · ' + p.trades.sells + ' sells by ' + p.trades.sellers + '</dd>' +
         (p.launchTx ? '<dt>Launch tx</dt><dd><a href="' + EXPLORER + '/tx/' + p.launchTx + '" target="_blank" rel="noopener">' + short(p.launchTx) + ' ↗</a></dd>' : '') + '</dl></div>';
     }
     if (s.ran) {
-      html += '<div class="dsec"><h3>Simulation</h3><p class="muted" style="font-size:14px;margin:0">' + (s.buyOk ? 'Buy 0.01 ETH on the ' + esc(s.venue || '') + ': passed' : '<b style="color:#E07B7B">Buy failed</b>') + ' · ' + (s.sellUntested ? 'Sell: the curve holds no ETH yet, so a sell cannot be tested' : s.sellOk ? 'Sell back: passed, round trip costs ' + (s.roundTripLossPct || 0).toFixed(1) + '%' : '<b style="color:#E07B7B">Sell failed</b>') + '. Read-only call, nothing was sent.</p></div>';
+      html += '<div class="dsec"><h3>Simulation</h3><p class="muted" style="font-size:14px;margin:0">' + (s.buyOk ? 'Buy 0.01 ETH on the ' + esc(s.venue || '') + ': passed' : '<b style="color:#E07B7B">Buy failed</b>') + ' · ' + (s.sellUntested ? 'Sell: the ' + (p && p.v3 ? 'pool' : 'curve') + ' holds almost no ETH, so a sell cannot be tested' : s.sellOk ? 'Sell back: passed, round trip costs ' + (s.roundTripLossPct || 0).toFixed(1) + '%' : '<b style="color:#E07B7B">Sell failed</b>') + '. Read-only call, nothing was sent.</p></div>';
     }
     if (h && h.top && h.top.length) {
       html += '<div class="dsec"><h3>Top holders</h3><div class="tablewrap"><table class="t"><thead><tr><th>Wallet</th><th>Share</th><th>Label</th></tr></thead><tbody>' +
@@ -637,7 +639,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     var sym = '$' + (r.token.symbol || '?'); if (sym.length > 14) sym = sym.slice(0, 13) + '…';
     g.fillText(sym, 60, 210);
     g.font = '400 22px "JetBrains Mono", monospace'; g.fillStyle = '#8B93A1';
-    g.fillText(r.address.slice(0, 10) + '…' + r.address.slice(-8) + (r.pons ? '  ·  Pons V2 launch' : ''), 60, 250);
+    g.fillText(r.address.slice(0, 10) + '…' + r.address.slice(-8) + (r.pons ? '  ·  Pons ' + (r.pons.v3 ? 'V3' : 'V2') + ' launch' : ''), 60, 250);
     // score ring
     var cx = W - 190, cy = 250, rad = 104;
     g.lineWidth = 18; g.strokeStyle = '#1E2229'; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
@@ -665,7 +667,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   function shareCard(r) {
     var cv = drawCard(r); cv.style.display = 'block';
     var url = 'https://omenagent.pro/radar#token/' + r.address;
-    var text = 'OMEN scan of $' + (r.token.symbol || '?') + ' on Robinhood Chain: ' + r.score + '/100 ' + r.verdict + (r.pons ? ', ' + r.pons.extraExempt + ' snipe-tax-exempt wallets, insiders bought ' + p1(r.pons.insiders.boughtPct) : '') + '.';
+    var text = 'OMEN scan of $' + (r.token.symbol || '?') + ' on Robinhood Chain: ' + r.score + '/100 ' + r.verdict + (r.pons ? (r.pons.v3 ? ', creator opening buy ' + p1(r.pons.openBuy ? r.pons.openBuy.pct : 0) + ', creator sold ' + p1(r.pons.creator.soldOfBuyPct) + ' of it' : ', ' + r.pons.extraExempt + ' snipe-tax-exempt wallets, insiders bought ' + p1(r.pons.insiders.boughtPct)) : '') + '.';
     var box = document.createElement('div'); box.className = 'actions';
     box.innerHTML = '<button class="btn sm" type="button" data-a="dl">Download image</button><button class="btn sm" type="button" data-a="copy">Copy image</button>' +
       (navigator.share ? '<button class="btn sm" type="button" data-a="native">Share…</button>' : '') +
@@ -690,20 +692,20 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   async function runCreator(addr) {
     var id = ++creatorRun, out = $('#creatorOut');
     if (!isAddr(addr)) { out.innerHTML = '<p class="warnbox">Enter a valid 0x wallet address.</p>'; return; }
-    out.innerHTML = '<p class="muted">Reading every Pons V2 launch from ' + short(addr) + '…</p>'; prog('#creatorProg', 0.3);
+    out.innerHTML = '<p class="muted">Reading every Pons launch (V3 and V2) from ' + short(addr) + '…</p>'; prog('#creatorProg', 0.3);
     try {
       var r = await E().creator(addr);
       if (id !== creatorRun) return;
       prog('#creatorProg', 1);
       var gcol = r.score >= 70 ? 'v-low' : r.score >= 40 ? 'v-mid' : 'v-high';
-      var summary = !r.launches ? 'This wallet has not launched a token on Pons V2.' : r.launches + ' Pons V2 launch' + (r.launches > 1 ? 'es' : '') + ', ' + r.launches24h + ' in the last 24h. ' + r.graduated + ' of the ' + r.recentChecked + ' most recent graduated and ' + r.deadRecent + ' went nowhere.' + (r.judged ? ' ' + r.rigged + ' of ' + r.judged + ' checked launches let extra wallets skip the snipe tax or gave insiders 40%+ of supply' + (r.dumped ? ', and in ' + r.dumped + ' the creator sold 90%+ of their buy.' : '.') : '');
+      var summary = !r.launches ? 'This wallet has not launched a token on Pons.' : r.launches + ' Pons launch' + (r.launches > 1 ? 'es' : '') + ' (' + (r.launchesV3 || 0) + ' on V3, ' + (r.launchesV2 || 0) + ' on V2), ' + r.launches24h + ' in the last 24h. ' + (r.launchesV2 ? r.graduated + ' graduated and ' : '') + r.deadRecent + ' of the ' + r.recentChecked + ' most recent went nowhere.' + (r.judged ? ' ' + r.rigged + ' of ' + r.judged + ' checked launches were rigged (a creator buy of 25%+, wallets in the launch block, exempt wallets or insiders with 40%+ of supply)' + (r.dumped ? ', and in ' + r.dumped + ' the creator sold 90%+ of their buy.' : '.') : '');
       var html = '<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="grade ' + gcol + '">' + (r.launches ? r.grade : '—') + '</span><div style="flex:1;min-width:220px"><div class="mono dim" style="font-size:12px">' + r.address + '</div><p style="margin:6px 0 0">' + esc(summary) + '</p></div>' +
         '<button class="btn sm" type="button" id="watchCreator">Watch creator</button></div>' +
         '<div class="stats"><div class="stat"><b>' + r.launches + '</b><span>Launches (all)</span></div><div class="stat"><b>' + r.launches24h + '</b><span>In last 24h</span></div><div class="stat"><b>' + r.graduated + '/' + r.recentChecked + '</b><span>Graduated</span></div><div class="stat"><b>' + r.deadRecent + '/' + r.recentChecked + '</b><span>Went nowhere</span></div><div class="stat"><b>' + (r.launches ? r.score : '—') + '</b><span>Reputation /100</span></div></div>' +
         (r.recentChecked < r.launches ? '<p class="dim" style="font-size:12px;margin:0">Graduation and "went nowhere" use the ' + r.recentChecked + ' most recent launches.</p>' : '') + '</div>';
       if (r.items.length) {
-        html += '<h2 style="margin-top:22px">Tokens</h2><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Launched</th><th>Curve</th><th>Market cap</th><th>Creator holds</th></tr></thead><tbody>' +
-          r.items.map(function (x) { return '<tr><td><a href="#token/' + x.token + '">' + esc(x.symbol) + '</a><div class="dim" style="font-size:11px">' + short(x.token) + '</div></td><td>' + (x.launchedAt ? ago((Date.now() - x.launchedAt) / 60000) + ' ago' : '—') + '</td><td>' + (x.graduated ? '<span class="tag good">graduated</span>' : p1(x.progressPct) + ' · ' + ethf(x.realQuoteEth)) + (x.rigged ? ' <span class="tag bad">' + (x.extraExempt ? x.extraExempt + ' exempt' : 'insiders') + '</span>' : '') + (x.dumped ? ' <span class="tag bad">creator sold</span>' : '') + '</td><td>' + usd(x.mcapUsd) + '</td><td>' + p1(x.creatorHoldsPct) + '</td></tr>'; }).join('') +
+        html += '<h2 style="margin-top:22px">Tokens</h2><div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Launched</th><th>Pool / curve</th><th>Market cap</th><th>Creator holds</th></tr></thead><tbody>' +
+          r.items.map(function (x) { return '<tr><td><a href="#token/' + x.token + '">' + esc(x.symbol) + '</a><div class="dim" style="font-size:11px">' + short(x.token) + '</div></td><td>' + (x.launchedAt ? ago((Date.now() - x.launchedAt) / 60000) + ' ago' : '—') + '</td><td>' + (x.version === 3 ? '<span class="tag">V3</span> ' + ethf(x.ethInPool) + ' in pool' + (x.openBuyPct != null ? ' · creator buy ' + p1(x.openBuyPct) : '') : x.graduated ? '<span class="tag good">graduated</span>' : p1(x.progressPct) + ' · ' + ethf(x.realQuoteEth)) + (x.rigged ? ' <span class="tag bad">' + (x.extraExempt ? x.extraExempt + ' exempt' : 'insiders') + '</span>' : '') + (x.dumped ? ' <span class="tag bad">creator sold</span>' : '') + '</td><td>' + usd(x.mcapUsd) + '</td><td>' + p1(x.creatorHoldsPct) + '</td></tr>'; }).join('') +
           '</tbody></table></div>';
       }
       out.innerHTML = html;
@@ -728,7 +730,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
       html += '<h2 style="margin-top:18px">Holdings</h2>';
       html += w.holdings.length ? '<div class="tablewrap"><table class="t"><thead><tr><th>Token</th><th>Amount</th><th>Value</th><th>Risk</th></tr></thead><tbody>' + w.holdings.map(function (t) {
         var risk = t.quick ? '<span class="badge ' + vclass(t.quick.verdict) + '" style="min-width:70px">' + t.quick.score + '<small>' + vshort(t.quick.verdict) + '</small></span>' + (t.quick.flags[0] && t.quick.flags[0].pts ? '<div class="dim" style="font-size:11px;margin-top:4px">' + esc(t.quick.flags[0].text) + '</div>' : '') : '<button class="linkbtn" data-scan="' + t.token + '">Run full scan</button>';
-        return '<tr><td><a href="#token/' + t.token + '">' + esc(t.symbol) + '</a>' + (t.pons ? ' <span class="tag">Pons V2</span>' : '') + '<div class="dim" style="font-size:11px">' + short(t.token) + '</div></td><td>' + (t.amount >= 1e6 ? (t.amount / 1e6).toFixed(2) + 'M' : t.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })) + '</td><td>' + (t.valueUsd != null ? usd(t.valueUsd) : '<span class="dim">no price</span>') + '</td><td>' + risk + '</td></tr>';
+        return '<tr><td><a href="#token/' + t.token + '">' + esc(t.symbol) + '</a>' + (t.pons ? ' <span class="tag">Pons ' + (t.version === 3 ? 'V3' : 'V2') + '</span>' : '') + '<div class="dim" style="font-size:11px">' + short(t.token) + '</div></td><td>' + (t.amount >= 1e6 ? (t.amount / 1e6).toFixed(2) + 'M' : t.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })) + '</td><td>' + (t.valueUsd != null ? usd(t.valueUsd) : '<span class="dim">no price</span>') + '</td><td>' + risk + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="muted">No Robinhood Chain tokens found in this wallet.</p>';
       html += '<h2 style="margin-top:22px">Open approvals</h2>';
       if (w.approvalsUnavailable) html += '<p class="muted">The explorer did not return this wallet\'s approvals in time. Try again in a minute.</p>';
