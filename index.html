@@ -117,6 +117,12 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.03;letter-spacing:-.025em;font
 .quick .lbl{font:12px var(--mono);color:var(--dim);margin-right:4px}
 .chip{height:34px;padding:0 12px;border:1px solid var(--line);background:rgba(14,16,19,.85);border-radius:5px;font:12px var(--mono);color:var(--ink)}
 .chip:hover{border-color:var(--slate)}
+.omenca{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font:12px var(--mono);color:var(--dim)}
+.omenca b{color:#39FFC1;font-weight:600}
+.omenca code{color:var(--ink);word-break:break-all}
+.omenca button{height:28px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:5px;font:12px var(--mono);color:var(--ink);cursor:pointer}
+.omenca button:hover,.omenca a:hover{border-color:var(--slate)}
+.omenca a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:5px;padding:5px 10px}
 .chip i{font-style:normal;color:var(--dim);margin-left:6px}
 .status{margin-top:12px;font:12px var(--mono);color:var(--mute);min-height:18px}
 .status.err{color:var(--crimson)}
@@ -313,12 +319,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </form>
       <div class="quick">
         <span class="lbl">Quick-Scan</span>
+        <button class="chip" data-ca="0x675a65dffbcad39baaed3733045844a46a4208af">$OMEN<i>our token</i></button>
         <button class="chip" data-ca="0x39dbed3a2bd333467115de45665cc57f813c4571">PONS<i>RH</i></button>
         <button class="chip" data-ca="0x0dd955cd129c807150e493dbf52e7f3a638121a8">ADAM<i>V3 · creator took 67%</i></button>
         <button class="chip" data-ca="0x0dab3e05d7fe29ca1bd586d0173071275389e9c6">BEAT<i>V2 · bundled launch</i></button>
       </div>
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <div class="pulseline" id="pulseLine"><span class="dot"></span>Reading today's Pons launches…</div>
+      <div class="omenca" id="omenCa"><b>$OMEN</b><code>0x675a65dffbcad39baaed3733045844a46a4208af</code><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('0x675a65dffbcad39baaed3733045844a46a4208af').then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy CA',1500)})">Copy CA</button><a href="https://dexscreener.com/robinhood/0x97ae7cb538facece1e44ddbb726b240e7570a56352e2f9581088ace5f8caa9f8" target="_blank" rel="noopener">Chart</a><a href="/radar#pass">OMEN Pass</a></div>
     </div>
   </section>
 
@@ -472,6 +480,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <details><summary>Where does the data come from?</summary><p>Contract data, pool and curve events and balances come straight from the public Robinhood Chain RPC <code>rpc.mainnet.chain.robinhood.com</code>. Holder lists and token profiles come from the official Blockscout explorer, 24h volume from DexScreener, and the ETH price from Blockscout. Your browser calls these directly; OMEN has no server in between. No demo data.</p></details>
         <details><summary>Can I trade on OMEN?</summary><p>Yes, in the Trade Desk under every scan. Pons V3 tokens and graduated V2 tokens trade through the official Uniswap v4 Universal Router on Robinhood Chain; V2 tokens still on the bonding curve trade directly on their curve. Each trade is dry-run first and then signed in your own wallet. A sell asks your wallet to approve exactly the amount you sell.</p></details>
         <details><summary>How do stop loss and take profit work?</summary><p>After you buy, or after you mark tokens you already hold as a position, OMEN quotes the value of the whole position every few seconds. When the loss reaches your stop loss or the gain reaches your take profit, OMEN builds the sell, beeps and notifies you, and your wallet asks you to confirm it. The watcher lives in your browser tab: if the tab or computer is closed, nothing is sold. OMEN can never sell without your signature.</p></details>
+        <details><summary>What is $OMEN?</summary><p>$OMEN is the OMEN utility token, launched on Pons V3 on Robinhood Chain. Contract: <code>0x675a65dffbcad39baaed3733045844a46a4208af</code>. Holding it unlocks the <a href="/radar#pass">OMEN Pass</a> (faster radar, bigger watchlist, alerts); OMEN only reads your public balance. The scanner stays free for everyone. $OMEN is not an investment product and OMEN makes no promise about its price. Run a scan on it yourself: the engine treats it like any other token.</p></details>
         <details><summary>Can I share a scan?</summary><p>Yes. The address bar updates to <code>#0x…</code> after every scan, so the link opens the same token for anyone. Use Copy link, Share on X, Telegram, or Share card for an image you can post.</p></details>
         <details><summary>Does Sign In take custody of anything?</summary><p>No. Sign In only reads your public wallet address. OMEN never holds funds and never asks for a seed phrase or private key; the only transactions it asks you to sign are trades and approvals you start yourself in the Trade Desk.</p></details>
       </div>

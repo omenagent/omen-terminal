@@ -292,6 +292,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   <section class="page" id="p-pass" aria-labelledby="h-pass">
     <h1 id="h-pass">OMEN Pass</h1>
     <p class="lead">Holding $OMEN unlocks a faster radar, a bigger watchlist and alerts. OMEN only reads your public balance: you never sign, approve or send anything to use the Pass.</p>
+    <p class="mono" style="font-size:13px;margin:0 0 12px;word-break:break-all">$OMEN contract: <a href="https://robinhoodchain.blockscout.com/token/0x675a65dffbcad39baaed3733045844a46a4208af" target="_blank" rel="noopener">0x675a65dffbcad39baaed3733045844a46a4208af</a> · <a href="https://dexscreener.com/robinhood/0x97ae7cb538facece1e44ddbb726b240e7570a56352e2f9581088ace5f8caa9f8" target="_blank" rel="noopener">Chart</a> · <a href="#token/0x675a65dffbcad39baaed3733045844a46a4208af">Scan $OMEN</a></p>
     <div class="warnbox" id="passBanner"></div>
     <div class="passgrid" id="passGrid"></div>
     <div class="card" style="margin-top:14px">
@@ -325,7 +326,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
 (function () {
   'use strict';
   /* ---------- config ---------- */
-  var OMEN_TOKEN = null; // set to the $OMEN token address when Pass tiers go live
+  var OMEN_TOKEN = '0x675a65dffbcad39baaed3733045844a46a4208af'; // $OMEN on Pons V3 (Robinhood Chain), launched 16 Dec 2026
   var TIERS = [
     { id: 'free', name: 'Free', min: 0, refresh: 30, watch: 3, alerts: false, depth: 60, perks: ['Radar refresh every 30 s', 'Watch 3 wallets or tokens', 'Full scans, creator and wallet checks'] },
     { id: 'holder', name: 'Holder', min: 100000, refresh: 10, watch: 25, alerts: true, depth: 150, perks: ['Radar refresh every 10 s', 'Watch 25 wallets or tokens', 'Browser alerts for watched creators', 'Longer radar history'] },
