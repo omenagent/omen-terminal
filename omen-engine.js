@@ -434,7 +434,7 @@
     const f = []; const add = (sev, key, text, pts) => f.push({ sev, key, text, pts });
     if (x.extraExempt >= 10) add('high', 'exempt', `Creator let ${x.extraExempt} extra wallets skip the snipe tax`, 25);
     else if (x.extraExempt >= 3) add('med', 'exempt', `${x.extraExempt} extra wallets skip the snipe tax`, 12);
-    else if (x.extraExempt >= 1) add('low', 'exempt', `${x.extraExempt} extra wallet${x.extraExempt > 1 ? 's' : ''} skip the snipe tax`, 4);
+    else if (x.extraExempt >= 1) add('low', 'exempt', `${x.extraExempt} extra wallet${x.extraExempt > 1 ? 's skip' : ' skips'} the snipe tax`, 4);
     if (x.insiderBoughtPct >= 40) add('high', 'insiders', `Creator and exempt wallets bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 35);
     else if (x.insiderBoughtPct >= 20) add('med', 'insiders', `Creator and exempt wallets bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 18);
     else if (x.insiderBoughtPct >= 10) add('low', 'insiders', `Insiders bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 6);
