@@ -9,17 +9,17 @@
 <meta property="og:site_name" content="OMEN">
 <meta property="og:title" content="OMEN Radar · Live Pons V2 launch scanner">
 <meta property="og:description" content="Every new Pons V2 launch on Robinhood Chain, checked live: exempt wallets, insider buys, creator sells.">
-<meta property="og:image" content="https://omenagent.pro/og.png">
+<meta property="og:image" content="https://omenagent.pro/og.png?v=2">
 <meta property="og:url" content="https://omenagent.pro/radar">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://omenagent.pro/og.png">
+<meta name="twitter:image" content="https://omenagent.pro/og.png?v=2">
 <link rel="canonical" href="https://omenagent.pro/radar">
 <meta name="theme-color" content="#08090A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
 :root{
   --obsidian:#08090A;--carbon:#0E1013;--carbon2:#121519;--line:#1E2229;--line2:#2A2F38;
@@ -182,7 +182,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
 <a class="skiplink" href="#main">Skip to content</a>
 <header>
   <div class="wrap nav">
-    <a class="logo" href="/" aria-label="OMEN home"><img src="/omen-logo.png" width="111" height="32" alt="OMEN"></a>
+    <a class="logo" href="/" aria-label="OMEN home"><img src="/omen-logo.png?v=2" width="150" height="32" alt="OMEN"></a>
     <nav class="navlinks" aria-label="Sections">
       <a href="/">Scanner</a><a href="#radar" data-tab="radar">Radar</a><a href="#creators" data-tab="creators">Creators</a><a href="#wallet" data-tab="wallet">Wallet check</a><a href="#pass" data-tab="pass">OMEN Pass</a>
     </nav>
@@ -192,7 +192,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   </div>
 </header>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="mnav-head"><img src="/omen-logo.png" width="111" height="32" alt="OMEN"><button class="mnav-close" id="closeMenu" type="button" aria-label="Close menu">×</button></div>
+  <div class="mnav-head"><img src="/omen-logo.png?v=2" width="150" height="32" alt="OMEN"><button class="mnav-close" id="closeMenu" type="button" aria-label="Close menu">×</button></div>
   <ul>
     <li><a href="/">Scanner</a></li><li><a href="#radar">Launch Radar</a></li><li><a href="#creators">Creators</a></li><li><a href="#wallet">Wallet check</a></li><li><a href="#pass">OMEN Pass</a></li>
   </ul>
@@ -535,7 +535,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   });
   function notify(title, body, token) {
     if (!S.alerts || !S.tier.alerts || !('Notification' in window) || Notification.permission !== 'granted') return;
-    try { var n = new Notification(title, { body: body, icon: '/favicon-64.png', tag: token || title }); n.onclick = function () { window.focus(); if (token) openToken(token); }; } catch (e) { /* ignore */ }
+    try { var n = new Notification(title, { body: body, icon: '/favicon-64.png?v=2', tag: token || title }); n.onclick = function () { window.focus(); if (token) openToken(token); }; } catch (e) { /* ignore */ }
   }
   function notifyNew(x) { if (isWatched(x.creator)) notify('Watched creator launched ' + (x.symbol || 'a token'), short(x.creator) + ' just launched a new token on Pons V2.', x.token); }
   var dumpSeen = store('dumpSeen') || {};
@@ -621,7 +621,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
   }
 
   /* ---------- share card ---------- */
-  var logoImg = new Image(); logoImg.src = '/omen-logo.png';
+  var logoImg = new Image(); logoImg.src = '/omen-logo.png?v=2';
   function drawCard(r) {
     var cv = $('#card'), g = cv.getContext('2d'), W = 1200, H = 630;
     var col = r.verdict === 'LOW RISK' ? '#2E9E6B' : r.verdict === 'ELEVATED RISK' ? '#D99B26' : '#C94A4A';
@@ -630,7 +630,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;colo
     for (var x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     for (var y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     g.fillStyle = col; g.fillRect(0, 0, 10, H);
-    try { if (logoImg.complete && logoImg.naturalWidth) g.drawImage(logoImg, 60, 48, 166, 48); } catch (e) { /* ignore */ }
+    try { if (logoImg.complete && logoImg.naturalWidth) g.drawImage(logoImg, 60, 48, 225, 48); } catch (e) { /* ignore */ }
     g.font = '500 20px "JetBrains Mono", monospace'; g.fillStyle = '#7A8290'; g.textAlign = 'right';
     g.fillText('PONS V2 FORENSICS · ROBINHOOD CHAIN', W - 60, 80); g.textAlign = 'left';
     g.font = '600 72px Inter, system-ui, sans-serif'; g.fillStyle = '#F4F4F5';
