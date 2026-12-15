@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OMEN — Pons V2 token forensics on Robinhood Chain</title>
-<meta name="description" content="OMEN checks every Pons V2 launch on Robinhood Chain: wallets exempted from the snipe tax, insider and bundle buys, creator sells, a real buy-and-sell simulation and holder concentration. Free, read-only, non-custodial.">
+<title>OMEN — Pons V3 token forensics on Robinhood Chain</title>
+<meta name="description" content="OMEN checks every Pons launch on Robinhood Chain, V3 and V2: the creator's tax-free opening buy, wallets in the launch block, first-second snipers, creator sells, a real buy-and-sell simulation and holder concentration. Free, read-only, non-custodial.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OMEN">
-<meta property="og:title" content="OMEN · Pons V2 forensics on Robinhood Chain">
-<meta property="og:description" content="See who skipped the snipe tax, who bought first and whether the creator already sold, before you buy any Pons V2 token on Robinhood Chain.">
+<meta property="og:title" content="OMEN · Pons V3 forensics on Robinhood Chain">
+<meta property="og:description" content="See how much the creator took tax-free, who sniped the first seconds and whether the creator already sold, before you buy any Pons token on Robinhood Chain.">
 <meta property="og:image" content="https://omenagent.pro/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="OMEN · Pons V2 forensics on Robinhood Chain">
-<meta name="twitter:description" content="See who skipped the snipe tax, who bought first and whether the creator already sold, before you buy any Pons V2 token.">
+<meta name="twitter:title" content="OMEN · Pons V3 forensics on Robinhood Chain">
+<meta name="twitter:description" content="See how much the creator took tax-free, who sniped the first seconds and whether the creator already sold, before you buy any Pons token.">
 <meta name="twitter:image" content="https://omenagent.pro/og.png?v=2">
 <link rel="canonical" href="https://omenagent.pro/">
 <meta name="theme-color" content="#08090A">
 <meta name="robots" content="index,follow">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OMEN","url":"https://omenagent.pro/","description":"OMEN checks every Pons V2 launch on Robinhood Chain: wallets exempted from the snipe tax, insider and bundle buys, creator sells, a real buy-and-sell simulation and holder concentration. Free, read-only, non-custodial.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/omenagent/omen-terminal"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"OMEN","url":"https://omenagent.pro/","description":"OMEN checks every Pons launch on Robinhood Chain, V3 and V2: the creator's tax-free opening buy, wallets in the launch block, first-second snipers, creator sells, a real buy-and-sell simulation and holder concentration. Free, read-only, non-custodial.","applicationCategory":"FinanceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/omenagent/omen-terminal"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -273,7 +273,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <body>
 <a class="skiplink" href="#scanner">Skip to scanner</a>
 <noscript><div class="noscript">OMEN needs JavaScript to fetch live market and security data. Please enable it to scan tokens.</div></noscript>
-<div id="intro" aria-label="OMEN"><button class="skip" type="button">Skip</button><div class="tile"><img src="/omen-mark.png?v=2" alt=""></div><h1><img src="/omen-wordmark.png" width="160" height="24" alt="OMEN"></h1><p>Pons V2 forensics on Robinhood Chain</p><div class="bar"><i></i></div></div>
+<div id="intro" aria-label="OMEN"><button class="skip" type="button">Skip</button><div class="tile"><img src="/omen-mark.png?v=2" alt=""></div><h1><img src="/omen-wordmark.png" width="160" height="24" alt="OMEN"></h1><p>Pons V3 forensics on Robinhood Chain</p><div class="bar"><i></i></div></div>
 <script>(function(){var el=document.getElementById('intro');if(!el)return;var seen=null;try{seen=sessionStorage.getItem('omenIntro')}catch(e){}if(seen||location.hash){el.remove();return}var root=document.documentElement;root.style.overflow='hidden';function done(){if(!el.parentNode||el.classList.contains('out'))return;el.classList.add('out');root.style.overflow='';try{sessionStorage.setItem('omenIntro','1')}catch(e){}setTimeout(function(){el.remove()},700)}el.querySelector('.skip').addEventListener('click',done);addEventListener('keydown',function(e){if(e.key==='Escape')done()});setTimeout(done,2900)})();</script>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -304,9 +304,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <main id="top">
   <section class="hero" id="scanner">
     <div class="wrap">
-      <span class="eyebrow"><span class="dot"></span>Live · Robinhood Chain · Pons V2</span>
+      <span class="eyebrow"><span class="dot"></span>Live · Robinhood Chain · Pons V3 &amp; V2</span>
       <h1>See who rigged the launch, before you buy.</h1>
-      <p class="lede">Hundreds of tokens launch on Pons V2 every day, and many are set up so a few wallets skip the 99% snipe tax and buy the supply first. Paste any Robinhood Chain token: OMEN reads the bonding curve on-chain and shows who was exempt, who bought in the first seconds, whether the creator already sold, and whether you can sell. Free, read-only, no wallet needed.</p>
+      <p class="lede">Hundreds of tokens launch on Pons every day. On Pons V3 the creator's opening buy pays no fee and no snipe tax, and most creators sell it within minutes. Paste any Robinhood Chain token: OMEN reads the pool on-chain and shows how much the creator took, who bought in the first seconds, whether the creator already sold, and whether you can sell. Works for V2 launches too. Free, read-only, no wallet needed.</p>
       <form class="scanner" id="scanForm" autocomplete="off">
         <input id="caInput" aria-label="Contract address or ticker" placeholder="0x… Robinhood Chain token address, or ticker" spellcheck="false">
         <button class="btn primary" id="scanBtn" type="submit">Run Scan</button>
@@ -314,11 +314,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="quick">
         <span class="lbl">Quick-Scan</span>
         <button class="chip" data-ca="0x39dbed3a2bd333467115de45665cc57f813c4571">PONS<i>RH</i></button>
-        <button class="chip" data-ca="0x8d059b48950dc9f9b7a21648cd390ecd023b7de7">STOCKPIT<i>graduated</i></button>
-        <button class="chip" data-ca="0x0dab3e05d7fe29ca1bd586d0173071275389e9c6">BEAT<i>bundled launch</i></button>
+        <button class="chip" data-ca="0x0dd955cd129c807150e493dbf52e7f3a638121a8">ADAM<i>V3 · creator took 67%</i></button>
+        <button class="chip" data-ca="0x0dab3e05d7fe29ca1bd586d0173071275389e9c6">BEAT<i>V2 · bundled launch</i></button>
       </div>
       <div class="status" id="status" role="status" aria-live="polite"></div>
-      <div class="pulseline" id="pulseLine"><span class="dot"></span>Reading today's Pons V2 launches…</div>
+      <div class="pulseline" id="pulseLine"><span class="dot"></span>Reading today's Pons launches…</div>
     </div>
   </section>
 
@@ -364,7 +364,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <div class="stat"><small>Price</small><b id="sPrice">—</b></div>
             <div class="stat"><small>Market cap</small><b id="sMc">—</b></div>
             <div class="stat"><small id="sLiqL">Liquidity</small><b id="sLiq">—</b></div>
-            <div class="stat"><small id="sProgL">To graduation</small><b id="sProg">—</b></div>
+            <div class="stat"><small id="sProgL">Creator opening buy</small><b id="sProg">—</b></div>
             <div class="stat"><small>Holders</small><b id="sHold">—</b></div>
             <div class="stat"><small>Age</small><b id="sAge">—</b></div>
           </div>
@@ -383,7 +383,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="col span-r">
           <div class="card" id="insiders">
             <div class="ct"><span>Insider check · snipe-tax exemptions</span><span class="mono">curve events</span></div>
-            <div id="insSum"><span style="color:var(--mute)">Scan a token to see which wallets skipped the snipe tax and how much they took.</span></div>
+            <div id="insSum"><span style="color:var(--mute)">Scan a token to see how much the creator and the first wallets took, and what they still hold.</span></div>
             <div id="insBox"></div>
           </div>
           <div class="card">
@@ -394,7 +394,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <div class="ct"><span>Top 10 wallet concentration</span><b class="mono" id="topPct" style="color:var(--ivory);font-size:14px">—</b></div>
             <div class="bar"><span id="topBar" style="width:0"></span></div>
             <ul class="holders" id="holders"></ul>
-            <p class="fine" id="topNote">Excludes the bonding curve, DEX pools, the Pons locker and burn addresses. Insiders are the creator, the fee wallet and every snipe-tax-exempt wallet.</p>
+            <p class="fine" id="topNote">Excludes pools, the bonding curve, Pons contracts and burn addresses. Insiders are the creator, the fee wallet, and on V2 every snipe-tax-exempt wallet, on V3 every wallet that bought in the launch block.</p>
             <div id="lpBox"></div>
           </div>
           <div class="card">
@@ -423,7 +423,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="card">
           <span class="mnum">01</span> <span class="tag live">Live</span>
           <h3>Insider map</h3>
-          <p>The creator, the fee wallet and every wallet the creator let skip the 99% snipe tax: what they bought, what they still hold.</p>
+          <p>The creator, the fee wallet and the first wallets in: on V3 the tax-free opening buy and the first-second snipers, on V2 every wallet the creator let skip the 99% snipe tax. What they bought, what they still hold.</p>
           <div class="kv" id="m1"><span>Last target</span><span>—</span></div>
         </div>
         <div class="card">
@@ -444,7 +444,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
   <section id="trade">
     <div class="wrap">
-      <div class="sh"><div><h2>Trade Desk</h2><p class="sub">Buy and sell the token you just scanned with your own wallet: on its Pons V2 bonding curve, or in its locked Uniswap v4 pool after graduation. Set a stop loss and a take profit and OMEN watches the price live while this tab is open.</p></div></div>
+      <div class="sh"><div><h2>Trade Desk</h2><p class="sub">Buy and sell the token you just scanned with your own wallet: in its locked Uniswap v4 pool (Pons V3 and graduated V2 tokens), or on its Pons V2 bonding curve. Set a stop loss and a take profit and OMEN watches the price live while this tab is open.</p></div></div>
       <div class="card" id="tradeDesk"><p style="color:var(--mute);margin:0">Loading Trade Desk…</p></div>
       <p class="fine">Non-custodial: OMEN never holds your funds or keys, and every trade needs your own signature in your wallet. New tokens are very risky; only trade what you can afford to lose. Not financial advice.</p>
     </div>
@@ -455,19 +455,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="card" id="changelog">
         <h2 style="font-size:24px;margin-bottom:18px">What's new</h2>
         <ul class="cl">
+          <li><div class="ver">v3.0.0<small>15 Dec 2026</small></div><div><b>Pons V3</b><p>OMEN now reads Pons V3, where every launch trades in its own Uniswap v4 pool from the first block and there is no bonding curve. Every V3 scan shows the creator's tax-free opening buy, wallets that bought in the launch block, the snipers of the first three seconds and their sells, the ETH in the pool, and a real buy-and-sell simulation. The Launch Radar, the pulse, creator records, the wallet check and the Trade Desk cover V3 and V2 together.</p></div></li>
           <li><div class="ver">v2.0.0<small>Dec 2026</small></div><div><b>Robinhood Chain and Pons V2</b><p>OMEN now reads every Pons V2 launch on Robinhood Chain straight from the bonding curve: wallets the creator exempted from the 99% snipe tax, what insiders bought and still hold, who bought in the first three seconds, whether the creator sold, the creator's full launch history, and a real buy-and-sell simulation on the curve or the graduated Uniswap v4 pool. The Launch Radar watches every new launch live, and the Trade Desk buys and sells on the curve or the pool from your own wallet.</p></div></li>
           <li><div class="ver">v0.1–v1.x<small>Nov 2026</small></div><div><b>Foundation</b><p>The terminal itself: a deterministic 0–100 score with an itemised breakdown, honeypot short-circuit, copycat detection, holder concentration that leaves out pools and burn wallets, shareable scan links and cards, a watchlist per wallet, the Agent Desk, the Trade Desk with a browser stop loss and take profit, legal pages, the mobile menu and accessibility work.</p></div></li>
         </ul>
       </div>
       <div class="card" id="faq">
         <h2 style="font-size:24px;margin-bottom:18px">FAQ</h2>
-        <details open><summary>What does OMEN check on a Pons V2 launch?</summary><p>Every Pons V2 token starts on its own bonding curve, and the curve logs everything: each buy, each sell, and each wallet the creator exempted from the snipe tax. OMEN reads those events over the Robinhood Chain RPC and shows who was exempt, how much of the supply the creator and those wallets bought and still hold, how much was bought in the first three seconds and by how many wallets, whether the creator sold, the creator tax, and the creator's other launches. It then simulates a real buy and sell on the curve, or on the Uniswap v4 pool after graduation, without sending anything.</p></details>
-        <details><summary>What is the snipe tax, and why do exemptions matter?</summary><p>Every Pons V2 launch opens with a 99% tax on buys that falls to zero within a few seconds, so bots cannot grab the supply in the first block. The creator can exempt up to 32 wallets of their choice. Those wallets can buy the opening supply with no tax and sell it to later buyers. In September 2026 an on-chain analyst linked bundles of exempt wallets to launches that extracted millions from buyers. OMEN lists every exempt wallet and what it did.</p></details>
-        <details><summary>Is a genuine Pons V2 token safe?</summary><p>The token contract itself is safe in a narrow sense: every Pons V2 token uses the same template with no owner, no mint, no transfer tax and no blacklist, and graduated liquidity is locked forever. OMEN confirms the template on every scan. But the risk on Pons is not the code, it is the people: insiders who bought cheap, creators who sell, and launches that never find buyers. That is what the score measures.</p></details>
-        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract. Creator and exempt wallets bought 40% or more of supply −35 (score capped at 40); 10 or more extra exempt wallets −25 (capped at 50), 3–9 −12 (capped at 70); creator sold 90% or more of their buy −30 (capped at 44); 30% or more bought by three or more wallets in the first 3 s −20 (capped at 55); serial launchers −6 to −25; insiders still holding 15% or more −8 to −15; creator tax 3% or more −4 to −10; top 10 wallets over 35% −8 to −15; a failed sell simulation sets the score to 0. Tokens a few minutes old cannot score above 89. 75 or more is Low risk, 45–74 Elevated, below 45 High.</p></details>
-        <details><summary>What about tokens that are not Pons launches?</summary><p>Any Robinhood Chain token can be scanned. For tokens that did not launch on Pons V2, OMEN uses GoPlus security data (honeypot, owner powers, taxes, proxy, verification), DexScreener liquidity and the Blockscout holder list.</p></details>
-        <details><summary>Where does the data come from?</summary><p>Contract data, curve events and balances come straight from the public Robinhood Chain RPC <code>rpc.mainnet.chain.robinhood.com</code>. Holder lists and token profiles come from the official Blockscout explorer, prices of graduated tokens from DexScreener, and the ETH price from Blockscout. Your browser calls these directly; OMEN has no server in between. No demo data.</p></details>
-        <details><summary>Can I trade on OMEN?</summary><p>Yes, in the Trade Desk under every scan. Tokens on the bonding curve are bought and sold directly on their Pons V2 curve; graduated tokens through the official Uniswap v4 Universal Router on Robinhood Chain. Each trade is dry-run first and then signed in your own wallet. A sell asks your wallet to approve exactly the amount you sell.</p></details>
+        <details open><summary>What does OMEN check on a Pons V3 launch?</summary><p>A Pons V3 launch deploys the token and puts the whole supply into its own Uniswap v4 pool, locked forever, in one transaction. The creator can add an opening buy in that same transaction, and that buy pays no fee and no snipe tax. OMEN reads the hook and every token transfer since launch: how much the creator took in the opening buy, who bought in the launch block, how much the snipers of the first three seconds took, who has sold, the creator tax and fee settings, the ETH in the pool, and the creator's other launches. It then simulates a real buy and sell in the pool without sending anything.</p></details>
+        <details><summary>And on a Pons V2 launch?</summary><p>Every Pons V2 token starts on its own bonding curve, and the curve logs everything: each buy, each sell, and each wallet the creator exempted from the snipe tax. OMEN reads those events over the Robinhood Chain RPC and shows who was exempt, how much of the supply the creator and those wallets bought and still hold, how much was bought in the first three seconds and by how many wallets, whether the creator sold, the creator tax, and the creator's other launches. It then simulates a real buy and sell on the curve, or on the Uniswap v4 pool after graduation, without sending anything.</p></details>
+        <details><summary>What is the snipe tax?</summary><p>Every Pons launch opens with a 99% tax on buys that falls to about 1% within three seconds, so bots cannot grab the supply in the first block. On V3 the creator's own opening buy skips it, which is why OMEN shows its size. On V2 the creator could also exempt other wallets, described next.</p></details>
+        <details><summary>Why do V2 exemptions matter?</summary><p>Every Pons V2 launch opens with a 99% tax on buys that falls to zero within a few seconds, so bots cannot grab the supply in the first block. The creator can exempt up to 32 wallets of their choice. Those wallets can buy the opening supply with no tax and sell it to later buyers. In September 2026 an on-chain analyst linked bundles of exempt wallets to launches that extracted millions from buyers. OMEN lists every exempt wallet and what it did.</p></details>
+        <details><summary>Is a genuine Pons token safe?</summary><p>The token contract itself is safe in a narrow sense: every Pons token, V3 and V2, uses the same template with no owner, no mint, no transfer tax and no blacklist, and pool liquidity is locked forever. OMEN confirms the template on every scan. But the risk on Pons is not the code, it is the people: insiders who bought cheap, creators who sell, and launches that never find buyers. That is what the score measures.</p></details>
+        <details><summary>How is the score calculated?</summary><p>Start at 100 and subtract. On V3: creator opening buy of 25% or more −25 (score capped at 50), 10% or more −12; two or more wallets buying in the launch block −18 (capped at 55). On both: creator and insider wallets bought 40% or more of supply −35 (capped at 40); 10 or more extra exempt wallets −25 (capped at 50), 3–9 −12 (capped at 70); creator sold 90% or more of their buy −30 (capped at 44); 30% or more bought by three or more wallets in the first 3 s −20 (capped at 55); serial launchers −6 to −25; insiders still holding 15% or more −8 to −15; creator tax 3% or more −4 to −10; top 10 wallets over 35% −8 to −15; a failed sell simulation sets the score to 0. Tokens a few minutes old cannot score above 89. 75 or more is Low risk, 45–74 Elevated, below 45 High.</p></details>
+        <details><summary>What about tokens that are not Pons launches?</summary><p>Any Robinhood Chain token can be scanned. For tokens that did not launch on Pons, OMEN uses GoPlus security data (honeypot, owner powers, taxes, proxy, verification), DexScreener liquidity and the Blockscout holder list.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Contract data, pool and curve events and balances come straight from the public Robinhood Chain RPC <code>rpc.mainnet.chain.robinhood.com</code>. Holder lists and token profiles come from the official Blockscout explorer, 24h volume from DexScreener, and the ETH price from Blockscout. Your browser calls these directly; OMEN has no server in between. No demo data.</p></details>
+        <details><summary>Can I trade on OMEN?</summary><p>Yes, in the Trade Desk under every scan. Pons V3 tokens and graduated V2 tokens trade through the official Uniswap v4 Universal Router on Robinhood Chain; V2 tokens still on the bonding curve trade directly on their curve. Each trade is dry-run first and then signed in your own wallet. A sell asks your wallet to approve exactly the amount you sell.</p></details>
         <details><summary>How do stop loss and take profit work?</summary><p>After you buy, or after you mark tokens you already hold as a position, OMEN quotes the value of the whole position every few seconds. When the loss reaches your stop loss or the gain reaches your take profit, OMEN builds the sell, beeps and notifies you, and your wallet asks you to confirm it. The watcher lives in your browser tab: if the tab or computer is closed, nothing is sold. OMEN can never sell without your signature.</p></details>
         <details><summary>Can I share a scan?</summary><p>Yes. The address bar updates to <code>#0x…</code> after every scan, so the link opens the same token for anyone. Use Copy link, Share on X, Telegram, or Share card for an image you can post.</p></details>
         <details><summary>Does Sign In take custody of anything?</summary><p>No. Sign In only reads your public wallet address. OMEN never holds funds and never asks for a seed phrase or private key; the only transactions it asks you to sign are trades and approvals you start yourself in the Trade Desk.</p></details>
@@ -478,7 +481,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="wrap">
       <div class="card" style="display:grid;gap:14px">
         <h2 style="font-size:24px">About OMEN</h2>
-        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source forensics tool for tokens on Robinhood Chain, built around Pons V2 launches. It reads the chain directly and turns what it finds into one transparent risk score: who was let past the snipe tax, who bought first, who already sold, and whether a sell actually works. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
+        <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is an independent, open-source forensics tool for tokens on Robinhood Chain, built around Pons launches (V3 and V2). It reads the chain directly and turns what it finds into one transparent risk score: how much the creator took tax-free, who bought first, who already sold, and whether a sell actually works. Every rule behind the score is listed in the FAQ, and the full source code is public.</p>
         <p style="color:var(--mute);margin:0;max-width:75ch">OMEN is not affiliated with Robinhood, Pons, Uniswap, DexScreener or any token it scans. It never holds funds and never asks for a seed phrase or private key. The only transactions it asks you to sign are trades you start yourself in the Trade Desk.</p>
         <div class="kv" style="max-width:640px"><span>Source code</span><span><a href="https://github.com/omenagent/omen-terminal" target="_blank" rel="noopener">github.com/omenagent/omen-terminal</a></span><span>Report a bug or a wrong score</span><span><a href="https://github.com/omenagent/omen-terminal/issues" target="_blank" rel="noopener">GitHub Issues</a></span><span>Network</span><span>Robinhood Chain · chain ID 4663 · ETH gas</span></div>
         <p class="fine" style="margin:0">Only trust links published here and in the GitHub repository. Anyone else claiming to be OMEN, or asking for your wallet keys, is not us.</p>
@@ -568,7 +571,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const EXPLORER='https://robinhoodchain.blockscout.com';
 const QUICK=[
   {sym:'PONS',chain:'RH',ca:'0x39dbed3a2bd333467115de45665cc57f813c4571'},
-  {sym:'STOCKPIT',chain:'PONS',ca:'0x8d059b48950dc9f9b7a21648cd390ecd023b7de7'},
+  {sym:'ADAM',chain:'PONS V3',ca:'0x0dd955cd129c807150e493dbf52e7f3a638121a8'},
   {sym:'BEAT',chain:'PONS',ca:'0x0dab3e05d7fe29ca1bd586d0173071275389e9c6'}];
 let current=null,chartOn=true,busy=false;
 
@@ -619,7 +622,7 @@ async function scan(q){
     if(/^0x/i.test(q)&&!isAddr(q))throw new Error('Not a valid address: a Robinhood Chain address is 0x followed by 40 hex characters.');
     const ca=isAddr(q)?q:await resolveTicker(q);
     status('Reading the token on Robinhood Chain…');
-    const rep=await OmenScan.scan(ca,{onLog:(m,c)=>{log(m,c);if(/^Pons V2: launch/.test(m))status('Pons V2 launch found: reading every buy, sell and snipe-tax exemption on the curve…');if(/^Simulation/.test(m))status('Simulating a buy and a sell…')}});
+    const rep=await OmenScan.scan(ca,{onLog:(m,c)=>{log(m,c);if(/^Pons V3: launch/.test(m))status('Pons V3 launch found: reading the pool, the opening buy and every buy and sell since launch…');if(/^Pons V2: launch/.test(m))status('Pons V2 launch found: reading every buy, sell and snipe-tax exemption on the curve…');if(/^Simulation/.test(m))status('Simulating a buy and a sell…')}});
     const sym=rep.token.symbol||'?';
     current={ca:rep.token.address,rep,sym,score:rep.score,cls:cls(rep.score),logo:''};
     renderAll(rep);
@@ -628,7 +631,7 @@ async function scan(q){
     setShare();remember();
     $('scanTime').textContent='Scanned '+now()+' · Robinhood Chain';
     const warn=(rep.notes||[]).join(' ');
-    status(rep.kind==='pons'?'Scan complete. '+esc(warn):'Scan complete. Not a Pons V2 launch, so the general token checks ran. '+esc(warn));
+    status(rep.kind==='pons'?'Scan complete. '+esc(warn):'Scan complete. Not a Pons launch, so the general token checks ran. '+esc(warn));
   }catch(e){
     const msg=e.wallet?`${esc(e.message)} <a href="/radar#wallet/${esc(q)}">Open Wallet check →</a>`:e.busy?`${esc(e.message)} <button class="toggle" id="retryScan">Retry</button>`:esc(e.message);
     status(msg,true);log('Scan failed: '+e.message,'bad');if($('retryScan'))$('retryScan').onclick=()=>scan(q);
@@ -657,11 +660,11 @@ function renderAll(r){
 function renderHead(r){
   const t=r.token,p=r.pons;
   $('tokName').textContent=`${t.name||t.symbol||'Unknown'} · $${t.symbol||'?'}`;
-  $('tokMeta').innerHTML=(p?(p.graduated?'Pons V2 · graduated to Uniswap v4':`Pons V2 · bonding curve ${p1(p.progressPct)}`):'Robinhood Chain token')+' · '+exA(t.address);
+  $('tokMeta').innerHTML=(p?(p.v3?'Pons V3 · Uniswap v4 pool, locked from launch':p.graduated?'Pons V2 · graduated to Uniswap v4':`Pons V2 · bonding curve ${p1(p.progressPct)}`):'Robinhood Chain token')+' · '+exA(t.address);
   const logos=[safeImg(ipfs(t.logo)),safeImg(r.market?.pairs?.[0]?.info?.imageUrl)].filter(Boolean);
   setIcon($('tokIcon'),logos,t.symbol,t.address);
   $('noLogo').textContent=logos.length?'':'No logo set by the creator';
-  $('offBadge').innerHTML=p&&r.token.template?'<div class="badge b-safe" style="margin-bottom:12px;font-size:12px">✓ GENUINE PONS V2 LAUNCH</div>':(!p&&r.kind==='token'?'':'');
+  $('offBadge').innerHTML=p&&r.token.template?`<div class="badge b-safe" style="margin-bottom:12px;font-size:12px">✓ GENUINE PONS ${p.v3?'V3':'V2'} LAUNCH</div>`:(!p&&r.kind==='token'?'':'');
 }
 function renderScore(r){
   $('score').textContent=r.score;
@@ -676,17 +679,17 @@ function renderStats(r){
   const m=r.market||{},p=r.pons;
   $('sPrice').textContent=price(m.priceUsd);
   $('sMc').textContent=usd(m.mcapUsd);
-  $('sLiq').textContent=p&&!p.graduated?ethf(p.realQuote):usd(m.liquidityUsd);
-  $('sLiqL').textContent=p&&!p.graduated?'ETH in curve':'Liquidity';
-  $('sProg').textContent=p?(p.graduated?'Graduated':p1(p.progressPct)):usd(m.volume24hUsd);
-  $('sProgL').textContent=p?'To graduation':'Volume 24h';
+  $('sLiq').textContent=p&&p.v3?ethf(p.ethInPool):p&&!p.graduated?ethf(p.realQuote):usd(m.liquidityUsd);
+  $('sLiqL').textContent=p&&p.v3?'ETH in pool':p&&!p.graduated?'ETH in curve':'Liquidity';
+  $('sProg').textContent=p?(p.v3?p1(p.openBuy?p.openBuy.pct:0):p.graduated?'Graduated':p1(p.progressPct)):usd(m.volume24hUsd);
+  $('sProgL').textContent=p?(p.v3?'Creator opening buy':'To graduation'):'Volume 24h';
   $('sHold').textContent=r.holders&&r.holders.count!=null?r.holders.count.toLocaleString():'—';
   $('sAge').textContent=p&&p.launchedAt?ago(p.launchedAt):m.createdAt?ago(m.createdAt):'—';
 }
 function renderFlow(r){
   const p=r.pons,tx=r.market&&r.market.txns&&r.market.txns.h24;
   let bu,se,label;
-  if(p&&!(p.graduated&&tx)){bu=p.trades.buys;se=p.trades.sells;label=`curve trades · ${p.trades.buyers} buyers`}
+  if(p&&!(p.graduated&&tx)){bu=p.trades.buys;se=p.trades.sells;label=`${p.v3?'trades since launch':'curve trades'} · ${p.trades.buyers} buyers`}
   else{bu=tx?tx.buys:0;se=tx?tx.sells:0;label='24h txns'}
   const tot=bu+se;$('buyBar').style.width=(tot?bu/tot*100:50)+'%';
   $('buys').textContent=`Buys ${bu.toLocaleString()} (${tot?(bu/tot*100).toFixed(1):'—'}%)`;
@@ -699,10 +702,14 @@ function renderChart(r){
   const box=$('chartBox'),m=r.market||{},p=r.pons;
   $('exLink').href=EXPLORER+'/token/'+r.token.address;
   if(m.pairAddress){chartSrc=`https://dexscreener.com/robinhood/${encodeURIComponent(m.pairAddress)}?embed=1&theme=dark&trades=0&info=0`;$('dsLink').href=m.pairUrl||chartSrc;$('dsLink').style.display='';$('pairLbl').textContent=`${r.token.symbol} · ${short(m.pairAddress)}`}
-  else{chartSrc=null;$('dsLink').style.display='none';$('pairLbl').textContent=p?'bonding curve':'no pool'}
+  else{chartSrc=null;$('dsLink').style.display='none';$('pairLbl').textContent=p?(p.v3?'Uniswap v4 pool':'bonding curve'):'no pool'}
   if(!chartOn){box.style.display='none';return}box.style.display='';
   if(chartSrc){const ex=box.querySelector('iframe');if(ex&&ex.dataset.src===chartSrc)return;
     box.innerHTML=`<div class="ph">Loading DexScreener chart…</div><iframe title="DexScreener live chart" loading="lazy" data-src="${esc(chartSrc)}" src="${esc(chartSrc)}"></iframe>`;return}
+  if(p&&p.v3){box.innerHTML=`<div class="ph" style="display:grid;gap:12px;align-content:center;justify-items:center;padding:28px">
+      <div style="font:13px var(--mono);color:var(--ink)">Pons V3 · Uniswap v4 pool, locked forever</div>
+      <div style="font:12px var(--mono);color:var(--mute)">${esc(ethf(p.ethInPool))} in the pool · price ${esc(price(m.priceUsd))}</div>
+      <div class="fine" style="max-width:46ch;text-align:center">DexScreener has not listed this pool yet. Price and ETH come straight from the pool contract.</div></div>`;return}
   if(p){const w=Math.max(1,Math.min(100,p.progressPct||0));
     box.innerHTML=`<div class="ph" style="display:grid;gap:14px;align-content:center;justify-items:center;padding:28px">
       <div style="font:13px var(--mono);color:var(--ink)">On the Pons V2 bonding curve</div>
@@ -720,7 +727,18 @@ const ICON={pass:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" s
 const row=(label,state,val)=>`<li><span>${ICON[state]}</span><span>${esc(label)}</span><span class="r" style="color:${state==='pass'?'var(--sage)':state==='fail'?'var(--crimson)':state==='warn'?'var(--amber)':'var(--dim)'}">${esc(val)}</span></li>`;
 function renderChecks(r){
   const p=r.pons,s=r.sim||{},rows=[];
-  if(p){
+  if(p&&p.v3){
+    $('gpChain').textContent='Pons V3 · on-chain';
+    rows.push(['Pons token template',r.token.template?'pass':'fail',r.token.template?'Genuine':'Mismatch']);
+    const ob=p.openBuy?p.openBuy.pct:0;rows.push(['Creator opening buy (tax-free)',ob>=25?'fail':ob>=10?'warn':'pass',ob?`${p1(ob)}${p.openBuy.eth!=null?' · '+ethf(p.openBuy.eth):''}`:'None']);
+    const sb=p.open.sameBlockWallets;rows.push(['Bought in the launch block',sb>=2?'fail':sb===1?'warn':'pass',sb?`${sb} wallet${sb===1?'':'s'}`:'Nobody']);
+    rows.push(['Snipers in the first 3 seconds',p.open.pct>=30?'fail':p.open.pct>=15?'warn':'pass',`${p1(p.open.pct)} · ${p.open.wallets} wallet${p.open.wallets===1?'':'s'}`]);
+    const c=p.creator;rows.push(['Creator sold their buy',c.boughtPct<0.5?'na':c.soldOfBuyPct>=90?'fail':c.soldOfBuyPct>=40?'warn':'pass',c.boughtPct<0.5?'No creator buy':p1(c.soldOfBuyPct)+' sold']);
+    rows.push(['Creator tax per trade',p.creatorTaxBps>=500?'fail':p.creatorTaxBps>=300?'warn':'pass',(p.creatorTaxBps/100).toFixed(1)+'%']);
+    rows.push(['Sell simulation',!s.ran?'na':s.sellUntested?'na':s.sellOk?'pass':'fail',!s.ran?'Not run':s.sellUntested?'Pool empty, untested':s.sellOk?`Works · round trip −${(s.roundTripLossPct||0).toFixed(1)}%`:'FAILED']);
+    rows.push(['Snipe tax right now',p.snipe.nowBps>0?'warn':'pass',(p.snipe.nowBps/100).toFixed(2)+'%']);
+    rows.push(['Liquidity','pass','Locked forever in v4 from launch']);
+  }else if(p){
     $('gpChain').textContent='Pons V2 · on-chain';
     rows.push(['Pons V2 token template',r.token.template?'pass':'fail',r.token.template?'Genuine':'Mismatch']);
     rows.push(['Wallets exempt from snipe tax',p.extraExempt>=3?'fail':p.extraExempt>=1?'warn':'pass',p.extraExempt?`${p.extraExempt} besides creator`:'None']);
@@ -743,15 +761,23 @@ function renderChecks(r){
 }
 function renderHolders(r){
   const h=r.holders;
-  if(!h||!h.top.length){$('topPct').textContent=h?'0%':'N/A';$('topBar').style.width='0';$('holders').innerHTML=`<li><span></span><span>${h?'No wallet holders yet: the curve holds the supply':'No holder list returned'}</span><span></span></li>`;return}
+  if(!h||!h.top.length){$('topPct').textContent=h?'0%':'N/A';$('topBar').style.width='0';$('holders').innerHTML=`<li><span></span><span>${h?'No wallet holders yet: the pool or curve holds the supply':'No holder list returned'}</span><span></span></li>`;return}
   $('topPct').textContent=h.top10Pct.toFixed(2)+'%';$('topBar').style.width=Math.min(100,h.top10Pct)+'%';
   $('topBar').style.background=h.top10Pct>50?'var(--crimson)':h.top10Pct>30?'var(--amber)':'var(--silver)';
   $('holders').innerHTML=h.top.map((x,i)=>`<li><span style="color:var(--dim)">${i+1}</span><span class="a" title="${esc(x.address)}">${exA(x.address)}${x.insider?' <span style="color:var(--amber)">insider</span>':''}${x.label?` <span style="color:var(--dim)">${esc(x.label)}</span>`:''}</span><span class="p">${x.pct.toFixed(2)}%</span></li>`).join('');
 }
 function renderInsiders(r){
   const p=r.pons;
-  if(!p){$('insSum').innerHTML='<span style="color:var(--mute)">Not a Pons V2 launch: there is no snipe-tax list to read.</span>';$('insBox').innerHTML='';return}
+  if(!p){$('insSum').innerHTML='<span style="color:var(--mute)">Not a Pons launch: there is no launch data to read.</span>';$('insBox').innerHTML='';return}
   const sev=v=>v>=20?'var(--crimson)':v>=10?'var(--amber)':'var(--ivory)';
+  if(p.v3){const ob=p.openBuy?p.openBuy.pct:0;
+    $('insSum').innerHTML=`<div class="stats" style="margin-bottom:12px">
+    <div class="stat"><small>Creator opening buy</small><b style="color:${sev(ob)}">${p1(ob)}</b></div>
+    <div class="stat"><small>Insiders bought</small><b style="color:${sev(p.insiders.boughtPct)}">${p1(p.insiders.boughtPct)}</b></div>
+    <div class="stat"><small>Insiders hold now</small><b style="color:${sev(p.insiders.holdsPct)}">${p1(p.insiders.holdsPct)}</b></div>
+    <div class="stat"><small>Snipers, first 3 s</small><b style="color:${sev(p.open.pct)}">${p1(p.open.pct)}</b></div></div>`;
+    const rows=p.exempt.slice(0,12);
+    $('insBox').innerHTML=`<ul class="holders">${rows.map(x=>`<li style="grid-template-columns:minmax(0,1fr) 62px 62px"><span class="a">${exA(x.address)} <span style="color:var(--dim)">${esc(x.role)}</span></span><span class="p" title="Bought">${x.boughtPct.toFixed(1)}%</span><span class="p" title="Holds now" style="color:${x.holdsPct>=5?'var(--amber)':'var(--mute)'}">${x.holdsPct.toFixed(1)}%</span></li>`).join('')}</ul><p class="fine">Pons V3 has no exemption list. OMEN reads the creator's tax-free opening buy, wallets that bought in the launch block, and the snipers of the first 3 seconds. Columns: share of supply bought, share held now.</p>`;return}
   $('insSum').innerHTML=`<div class="stats" style="margin-bottom:12px">
     <div class="stat"><small>Exempt wallets</small><b style="color:${p.extraExempt>=3?'var(--crimson)':p.extraExempt?'var(--amber)':'var(--ivory)'}">${p.extraExempt}</b></div>
     <div class="stat"><small>Insiders bought</small><b style="color:${sev(p.insiders.boughtPct)}">${p1(p.insiders.boughtPct)}</b></div>
@@ -768,12 +794,13 @@ function renderOrigin(r){
     kv.push(['Creator bought',`${p1(c.boughtPct)} · sold ${p1(c.soldOfBuyPct)} of it · holds ${p1(c.holdsPct)}`]);
     kv.push(['Launched',p.launchedAt?ago(p.launchedAt)+' ago':'—']);
     if(p.launchTx)kv.push(['Launch tx',exT(p.launchTx)]);
-    kv.push(['Bonding curve',exA(p.curve)]);
+    if(p.v3)kv.push(['Pool',`Uniswap v4 · ${esc(short(p.poolId))} · locked`]);else kv.push(['Bonding curve',exA(p.curve)]);
+    if(p.v3&&p.openBuy&&p.openBuy.pct)kv.push(['Opening buy',`${p1(p.openBuy.pct)} of supply${p.openBuy.eth!=null?' for '+ethf(p.openBuy.eth):''} · no fee, no snipe tax`]);
     kv.push(['Fee wallet',p.feeRecipient===p.deployer?'Creator':exA(p.feeRecipient)]);
     kv.push(['Pair asset',p.native?'ETH':exA(p.pairToken)]);
     kv.push(['Trading fee',(p.feeBps/100).toFixed(1)+'% + '+(p.creatorTaxBps/100).toFixed(1)+'% creator tax']);
     kv.push(['Snipe tax',`${(p.snipe.startBps/100).toFixed(0)}% decaying to 0 in ${p.snipe.seconds} s`]);
-    if(p.buybackEnabled)kv.push(['Buyback','On (bought tokens vest over 5 years)']);
+    if(p.buybackEnabled)kv.push(['Buyback',p.v3&&p.buybackVestingDays?`On (bought tokens vest over ${p.buybackVestingDays} days)`:'On (bought tokens vest over 5 years)']);
   }else{const g=r.security||{};
     kv.push(['Contract',exA(r.token.address)]);if(g.owner)kv.push(['Owner',/^0x0+$/.test(g.owner)?'Renounced':exA(g.owner)]);if(g.creator)kv.push(['Deployer',exA(g.creator)]);
     kv.push(['Pools on DexScreener',String((r.market.pairs||[]).length)]);}
@@ -782,15 +809,15 @@ function renderOrigin(r){
 }
 function renderDesk(r){
   const p=r.pons;
-  $('m1').innerHTML=p?`<span>Target</span><span>$${esc(r.token.symbol)}</span><span>Exempt wallets</span><span>${p.extraExempt}</span><span>Insiders bought</span><span>${p1(p.insiders.boughtPct)}</span><span>Insiders still hold</span><span>${p1(p.insiders.holdsPct)}</span><span>Insiders sold</span><span>${p1(p.insiders.soldOfBuyPct)} of their buy</span>`:'<span>Not a Pons V2 launch</span><span></span>';
+  $('m1').innerHTML=p?`<span>Target</span><span>$${esc(r.token.symbol)}</span>${p.v3?`<span>Creator opening buy</span><span>${p1(p.openBuy?p.openBuy.pct:0)}</span>`:`<span>Exempt wallets</span><span>${p.extraExempt}</span>`}<span>Insiders bought</span><span>${p1(p.insiders.boughtPct)}</span><span>Insiders still hold</span><span>${p1(p.insiders.holdsPct)}</span><span>Insiders sold</span><span>${p1(p.insiders.soldOfBuyPct)} of their buy</span>`:'<span>Not a Pons launch</span><span></span>';
   if(p){const t=p.trades,tot=t.buys+t.sells,bp=tot?t.buys/tot*100:50;
     $('m2').innerHTML=`<div class="radar"><span style="color:var(--mute)">Trades</span><div class="ratio"><span style="width:${bp.toFixed(1)}%"></span></div><span class="rr">${t.buys}/${t.sells}</span></div>
       <div class="radar"><span style="color:var(--mute)">Wallets</span><div class="ratio"><span style="width:${(t.buyers+t.sellers?t.buyers/(t.buyers+t.sellers)*100:50).toFixed(1)}%"></span></div><span class="rr">${t.buyers}/${t.sellers}</span></div>
-      <div class="radar"><span style="color:var(--mute)">ETH</span><div class="ratio"><span style="width:${(t.inEth+t.outEth?t.inEth/(t.inEth+t.outEth)*100:50).toFixed(1)}%"></span></div><span class="rr">${t.inEth.toFixed(2)}/${t.outEth.toFixed(2)}</span></div>
-      <p class="fine">Green is buying, red is selling, counted on the curve since launch.</p>`}
+      ${t.inEth!=null?`<div class="radar"><span style="color:var(--mute)">ETH</span><div class="ratio"><span style="width:${(t.inEth+t.outEth?t.inEth/(t.inEth+t.outEth)*100:50).toFixed(1)}%"></span></div><span class="rr">${t.inEth.toFixed(2)}/${t.outEth.toFixed(2)}</span></div>`:''}
+      <p class="fine">Green is buying, red is selling, counted ${p.v3?'in the pool':'on the curve'} since launch.</p>`}
   else{const tx=r.market&&r.market.txns;$('m2').innerHTML=tx?[['5m','m5'],['1h','h1'],['6h','h6'],['24h','h24']].map(([l,k])=>{const b=tx[k]?.buys||0,s=tx[k]?.sells||0,t=b+s;return `<div class="radar"><span style="color:var(--mute)">${l}</span><div class="ratio"><span style="width:${(t?b/t*100:50).toFixed(1)}%"></span></div><span class="rr">${b}/${s}</span></div>`}).join(''):'<span class="fine">No pool data.</span>'}
   if(p){const c=p.creator;$('m3').innerHTML=`<span>Creator</span><span>${esc(short(c.address))}</span><span>Pons launches</span><span>${c.launches??'—'}</span><span>Last 24h</span><span>${c.launches24h??'—'}</span><span>Sold own buy</span><span>${p1(c.soldOfBuyPct)}</span><span></span><span><a href="/radar#creators/${esc(c.address)}">Full record →</a></span>`}
-  else $('m3').innerHTML='<span>Not a Pons V2 launch</span><span></span>';
+  else $('m3').innerHTML='<span>Not a Pons launch</span><span></span>';
 }
 
 /* ---------- live pulse + ticker ---------- */
@@ -800,13 +827,14 @@ async function loadPulse(){
   try{pulseData=await OmenScan.pulse();try{sessionStorage.setItem('omenPulse',JSON.stringify({t:Date.now(),v:pulseData}))}catch(e){}drawPulse();ticker()}catch(e){$('pulseLine').textContent=''}
 }
 function drawPulse(){const p=pulseData;if(!p)return;
-  $('pulseLine').innerHTML=`<span class="dot"></span>Today on Pons V2: <b>${p.launches24h.toLocaleString()}</b> launches · <b style="color:var(--amber)">${p.extraExemptPct}%</b> let extra wallets skip the snipe tax · <b style="color:var(--crimson)">${p.devDumped}</b> creators already sold · <b style="color:var(--sage)">${p.graduated24h}</b> graduated · <a href="/radar">Live radar →</a>`}
+  $('pulseLine').innerHTML=p.v3Launches!=null?`<span class="dot"></span>Today on Pons: <b>${p.launches24h.toLocaleString()}</b> launches, <b>${p.v3Launches.toLocaleString()}</b> on V3 · <b style="color:var(--crimson)">${p.devDumpedV3Pct}%</b> of V3 creators already sold their opening buy · <b style="color:var(--amber)">${p.v3OpenBigPct}%</b> took 10%+ of supply tax-free · <a href="/radar">Live radar →</a>`
+    :`<span class="dot"></span>Today on Pons: <b>${p.launches24h.toLocaleString()}</b> launches · <b style="color:var(--crimson)">${p.devDumped}</b> creators already sold · <a href="/radar">Live radar →</a>`}
 async function ticker(){
   const items=[];
   try{const usd=await OmenScan.ethUsd();if(usd)items.push(`<span><b>ETH</b> ${esc(price(usd))}</span>`)}catch(e){}
   try{const d=await getJSON('https://api.dexscreener.com/tokens/v1/robinhood/'+QUICK[0].ca);const p=deepest(Array.isArray(d)?d:[]);
     if(p){const c=p.priceChange?.h24;items.push(`<span><b>$PONS</b> ${esc(price(p.priceUsd))} <span class="${c>0?'up':'dn'}">${esc(pct(c))}</span> · liq ${esc(usd(p.liquidity?.usd))} · vol ${esc(usd(p.volume?.h24))}</span>`)}}catch(e){}
-  if(pulseData)items.push(`<span><b>PONS V2 · 24H</b> ${pulseData.launches24h} launches · ${pulseData.extraExemptPct}% with exempt wallets · ${pulseData.graduated24h} graduated</span>`);
+  if(pulseData)items.push(`<span><b>PONS · 24H</b> ${pulseData.launches24h} launches · ${pulseData.v3Launches??'—'} on V3 · ${pulseData.devDumpedV3Pct??'—'}% of V3 creators sold</span>`);
   if(current)items.push(`<span><b>LAST SCAN</b> $${esc(current.sym)} · score ${current.score}</span>`);
   items.push(`<span><b>NETWORK</b> Robinhood Chain · ID 4663 · ${esc(now())}</span>`);
   $('ticker').innerHTML=items.join('')+items.join('');
@@ -876,7 +904,7 @@ function setShare(){
   const url=`${location.origin}${location.pathname}#${current.ca}`;
   try{history.replaceState(null,'','#'+current.ca)}catch(e){}
   const r=current.rep,p=r.pons;
-  const text=`$${current.sym} on Robinhood Chain: OMEN score ${r.score}/100 · ${r.verdict}`+(p?` · ${p.extraExempt} exempt wallets · insiders bought ${p1(p.insiders.boughtPct)}`:'');
+  const text=`$${current.sym} on Robinhood Chain: OMEN score ${r.score}/100 · ${r.verdict}`+(p?(p.v3?` · creator opening buy ${p1(p.openBuy?p.openBuy.pct:0)} · creator sold ${p1(p.creator.soldOfBuyPct)}`:` · ${p.extraExempt} exempt wallets · insiders bought ${p1(p.insiders.boughtPct)}`):'');
   $('shareX').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
   $('shareTg').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
   $('shareCard').href='/radar#token/'+current.ca;
@@ -913,7 +941,7 @@ terms:`<h3 id="legalTitle">Terms of Use</h3><p class="fine">Last updated 14 Dece
 <p>OMEN is a free tool that summarises public blockchain and market data. By using it you agree to these terms.</p>
 <p><b>Information only.</b> Scores, labels and every other output are automated estimates. They are not financial, investment, legal or tax advice and are not a recommendation to buy, sell or hold any asset.</p>
 <p><b>No warranty.</b> OMEN is provided as is. Data comes from the public Robinhood Chain RPC, the Robinhood Chain Blockscout explorer, DexScreener and GoPlus, and can be wrong, delayed, incomplete or unavailable. OMEN may miss risks or flag safe tokens.</p>
-<p><b>No custody.</b> OMEN never holds funds and never asks for seed phrases or private keys. It only asks you to sign trades you start yourself in the Trade Desk. Trades go from your wallet to the Pons V2 bonding curve or the Uniswap v4 contracts on Robinhood Chain, and OMEN cannot stop, change or reverse them. You are solely responsible for your wallet and your decisions.</p>
+<p><b>No custody.</b> OMEN never holds funds and never asks for seed phrases or private keys. It only asks you to sign trades you start yourself in the Trade Desk. Trades go from your wallet to the Uniswap v4 contracts or a Pons V2 bonding curve on Robinhood Chain, and OMEN cannot stop, change or reverse them. You are solely responsible for your wallet and your decisions.</p>
 <p><b>Independence.</b> OMEN is not affiliated with Robinhood, Pons, Uniswap, DexScreener, GoPlus or any token it scans.</p>
 <p><b>Limitation of liability.</b> To the fullest extent permitted by law, the OMEN team is not liable for any loss arising from use of, or reliance on, the site.</p>
 <p><b>Changes.</b> These terms and the site may change at any time. Continued use means you accept the current version.</p>`,
@@ -937,7 +965,7 @@ const routeLegal=()=>{const h=location.hash.slice(1);if(LEGAL[h])openLegal(h)};a
 /* ---------- wiring ---------- */
 $('scanForm').addEventListener('submit',e=>{e.preventDefault();scan($('caInput').value)});
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('caInput').value=b.dataset.ca;scan(b.dataset.ca)});
-log('OMEN Agent online · Robinhood Chain (chain ID 4663), Pons V2 launches. Sources: Robinhood Chain RPC, Blockscout, DexScreener, GoPlus.','inf');
+log('OMEN Agent online · Robinhood Chain (chain ID 4663), Pons V3 and V2 launches. Sources: Robinhood Chain RPC, Blockscout, DexScreener, GoPlus.','inf');
 let qp='';try{qp=(new URLSearchParams(location.search).get('q')||'').trim()}catch(e){}
 const first=qp||(isAddr(location.hash.slice(1))?location.hash.slice(1):'');routeLegal();renderMine();
 const boot=()=>{if(typeof OmenScan==='undefined')return setTimeout(boot,150);

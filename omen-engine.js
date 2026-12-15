@@ -1,4 +1,4 @@
-/*! OMEN · omen-engine.js — on-chain token forensics for Robinhood Chain (chain 4663) and Pons V2 launches.
+/*! OMEN · omen-engine.js — on-chain token forensics for Robinhood Chain (chain 4663) and Pons launches (V3 direct-to-pool and V2 bonding curve).
  *  No DOM access. Public API (window.OmenScan):
  *    scan(ca, {onLog}) -> Promise<report>          full forensic report for one token
  *    radar({limit, onPartial}) -> {head, items, windowLaunches, busiest}
@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.0.0';
+  const VERSION = '3.0.0';
   const RPC = 'https://rpc.mainnet.chain.robinhood.com';
   const BS = 'https://robinhoodchain.blockscout.com';
   const C = {
@@ -27,8 +27,20 @@
     STATE_VIEW: '0xf3334192d15450cdd385c8b70e03f9a6bd9e673b',
     UNIVERSAL_ROUTER: '0x204faca1764b154221e35c0d20abb3c525710498',
     PERMIT2: '0x000000000022d473030f116ddee9f6b43ac78ba3',
+    // Pons V3 (live since 1 Dec 2026): no bonding curve, every launch is its own Uniswap v4 pool, locked from the first block
+    FACTORY3: '0x134216de473810945cd63d6c874e7a5c42e64ced',     // V3 launch factory (proxy)
+    HOOK3: '0xb496109611aafb4f4b3792fff19f7bc80e5d65cc',        // V3 meme hook: fees, snipe tax, creator opening buy
+    DEPLOYER3: '0x28d15a7238b814f5b04e7a5f87ac498ba511f199',
+    EXECUTOR3: '0xf4448c66031f84937c3393a046e003fc96fac03e',
+    ESCROW3: '0xbb7cfc31ce0f041d8c63c6a21d8c1076e29ee95c',
+    LOCKER3: '0xa147624fd91da5586ed01506ddf598888e7a4631',
+    VAULT3: '0x18cdff81e5ae2a3ea6833f4b67450c6fdce6e980',
+    V3_START_BLOCK: 123303955,
+    T_LAUNCH3: '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331', // TokenLaunchedInstant(token, deployer, pairToken, configId, positionId, startTick)
+    T_OPENBUY3: '0x1c0648243112e55e683f574928aa13e0f1382a97229803d74099b327f11ab0b6', // hook: creator opening buy (poolId, creator; quoteIn, tokensOut)
+    T_SNIPESTART3: '0x21232fd3384be17be49950c4b6222fe24ccd3bf757dcca5d47c6965ab1e28d51', // hook: snipe tax started (poolId; startBps, seconds)
     V2_START_BLOCK: 26841846, // PonsV2LaunchFactory deployed 3 Aug 2026
-    TEMPLATE_SIZE: 3248, // bytes of runtime code of every Pons V2 token
+    TEMPLATE_SIZE: 3248, // bytes of runtime code of every Pons V2 and V3 token (same template)
     T_LAUNCH: '0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607',
     T_GRAD: '0x0a44ef75df69c534f43cd6c1aa3ef8983065fe5fe79ef9e79f6494e6f258c259',
     T_BUY: '0xec36bf571f136799e8dc0b0b8bea4b04d8bd3d43de838aab0d5fc21d4cbfc455',
@@ -37,7 +49,7 @@
     T_SNIPE: '0x3bc39a5562b28f5fe8f36cecabfbaa12bb969acf05717994709225fc412a9934',
     T_TRANSFER: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
     T_APPROVAL: '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925',
-    SUPPLY: 10n ** 27n, // every Pons V2 launch mints 1,000,000,000 tokens with 18 decimals
+    SUPPLY: 10n ** 27n, // every Pons launch mints 1,000,000,000 tokens with 18 decimals
     OPEN_SECONDS: 3     // the snipe-tax window: buys in these seconds are the "opening"
   };
   const ZERO = '0x0000000000000000000000000000000000000000';
@@ -272,9 +284,14 @@
       graduationThreshold: wBig(w[5]), poolFee: Number(wBig(w[6])), tickSpacing: Number(BigInt.asIntN(24, wBig(w[7]))), creatorTaxBps: Number(wBig(w[8])),
       buybackEnabled: wBig(w[9]) === 1n, phase: Number(wBig(w[10])), sweptQuote: wBig(w[11]), sweptTokens: wBig(w[12]), sweptAt: Number(wBig(w[13])) };
   }
+  // Pons launch record from the V3 or the V2 factory (same 15-word struct; on V3 the curve word is empty and the token trades in its pool from block one)
   async function launchInfo(token) {
-    const r = await call(C.FACTORY, '0x3cf28b5a' + pad(token)).catch(e => { if (e.busy) throw e; return null; });
-    return r ? decodeLaunched(r) : null;
+    const rs = await rpcBatch([ec(C.FACTORY3, '0x3cf28b5a' + pad(token)), ec(C.FACTORY, '0x3cf28b5a' + pad(token))]);
+    if (!rs[0] || !rs[1]) { const e = new Error('The Robinhood Chain node is busy right now. Try again in a few seconds.'); e.busy = true; throw e; }
+    const v3 = decodeLaunched(res(rs[0]) || '');
+    if (v3) return Object.assign(v3, { v3: true, version: 3, curve: null, hook: C.HOOK3, factory: C.FACTORY3, graduated: true, launchedAtSec: v3.sweptAt });
+    const v2 = decodeLaunched(res(rs[1]) || '');
+    return v2 ? Object.assign(v2, { v3: false, version: 2, hook: C.HOOK, factory: C.FACTORY }) : null;
   }
   const CURVE_VIEWS = [['reserves', '0x0902f1ac'], ['realQuote', '0x4f1f58fd'], ['threshold', '0x8b0bc501'], ['graduated', '0xe7c2b772'], ['ready', '0xc68360a5'],
     ['feeBps', '0x24a9d853'], ['taxBps', '0xc1bb8901'], ['launchedAt', '0xbf56b371'], ['snipeStart', '0x50e25ac2'], ['snipeSec', '0x6783774b'],
@@ -288,10 +305,10 @@
       snipeStartBps: Number(big(o.snipeStart)), snipeSeconds: Number(big(o.snipeSec)), snipeNowBps: Number(big(o.snipeNow)), sellable: big(o.sellable),
       native: big(o.native) === 1n, pairToken: o.pairToken ? wAddr(words(o.pairToken)[0] || pad(ZERO)) : ZERO };
   }
-  function poolKey(token, pairToken) {
+  function poolKey(token, pairToken, hook) {
     const a = lc(pairToken || ZERO), b = lc(token);
     const [c0, c1] = BigInt(a) < BigInt(b) ? [a, b] : [b, a];
-    return { c0, c1, fee: 0, ts: 200, hooks: C.HOOK };
+    return { c0, c1, fee: 0, ts: 200, hooks: lc(hook || C.HOOK) };
   }
   const keyHex = k => [pad(k.c0), pad(k.c1), W(k.fee), W(BigInt.asUintN(256, BigInt(k.ts))), pad(k.hooks)].join('');
   const poolIdOf = k => keccak256('0x' + keyHex(k));
@@ -299,8 +316,8 @@
   /* quotes: exact amounts from the contracts themselves (curve buy/sell or the v4 quoter), as an eth_call simulation */
   async function quoteBuy(L, amountIn, from) {
     from = from || SIM;
-    if (L.graduated) {
-      const k = poolKey(L.token, L.pairToken); const zf = lc(k.c0) === lc(L.pairToken || ZERO);
+    if (L.graduated || L.v3) {
+      const k = poolKey(L.token, L.pairToken, L.hook || (L.v3 ? C.HOOK3 : C.HOOK)); const zf = lc(k.c0) === lc(L.pairToken || ZERO);
       const r = await call(C.QUOTER, '0xaa9d21cb' + W(0x20) + keyHex(k) + W(zf ? 1 : 0) + W(amountIn) + W(0x100) + W(0));
       return wBig(words(r)[0]);
     }
@@ -318,8 +335,8 @@
   }
   async function quoteSell(L, amountIn, from) {
     from = from || SIM;
-    if (L.graduated) {
-      const k = poolKey(L.token, L.pairToken); const zf = lc(k.c0) === lc(L.token);
+    if (L.graduated || L.v3) {
+      const k = poolKey(L.token, L.pairToken, L.hook || (L.v3 ? C.HOOK3 : C.HOOK)); const zf = lc(k.c0) === lc(L.token);
       const r = await call(C.QUOTER, '0xaa9d21cb' + W(0x20) + keyHex(k) + W(zf ? 1 : 0) + W(amountIn) + W(0x100) + W(0));
       return wBig(words(r)[0]);
     }
@@ -327,28 +344,88 @@
     return wBig(words(r)[0]);
   }
 
-  // every Pons V2 launch by one wallet (factory logs filtered by the indexed deployer; one address + one topic value = 10M-block chunks)
+  // every Pons launch by one wallet, V2 and V3 (factory logs filtered by the indexed deployer; one address + one topic value = 10M-block chunks)
   async function launchesBy(dep, head) {
     head = head || Number(await rpc('eth_blockNumber', []));
-    const r = await getLogs({ address: C.FACTORY, topics: [C.T_LAUNCH, null, null, '0x' + pad(dep)] }, C.V2_START_BLOCK, head, { concurrency: 4 });
-    return r.logs.map(l => ({ token: tAddr(l.topics[1]), curve: tAddr(l.topics[2]), block: parseInt(l.blockNumber, 16) }));
+    const [r2, r3] = await Promise.all([
+      getLogs({ address: C.FACTORY, topics: [C.T_LAUNCH, null, null, '0x' + pad(dep)] }, C.V2_START_BLOCK, head, { concurrency: 4 }),
+      getLogs({ address: C.FACTORY3, topics: [C.T_LAUNCH3, null, '0x' + pad(dep)] }, C.V3_START_BLOCK, head, { concurrency: 2 })
+    ]);
+    const a = r2.logs.map(l => ({ token: tAddr(l.topics[1]), curve: tAddr(l.topics[2]), block: parseInt(l.blockNumber, 16), v3: false }))
+      .concat(r3.logs.map(l => ({ token: tAddr(l.topics[1]), curve: null, pairToken: tAddr(l.topics[3]), block: parseInt(l.blockNumber, 16), v3: true })));
+    return a.sort((x, y) => x.block - y.block);
   }
   // the launch record of one token: explorer first (indexed by topic1), RPC newest-first as a fallback
-  async function launchLogOf(token, head) {
-    const ll = await bsLogs({ address: C.FACTORY, topic0: C.T_LAUNCH, topic1: '0x' + pad(token), topic0_1_opr: 'and' }, 8000);
+  async function launchLogOf(token, head, v3) {
+    const F = v3 ? C.FACTORY3 : C.FACTORY, T = v3 ? C.T_LAUNCH3 : C.T_LAUNCH, START = v3 ? C.V3_START_BLOCK : C.V2_START_BLOCK;
+    const ll = await bsLogs({ address: F, topic0: T, topic1: '0x' + pad(token), topic0_1_opr: 'and' }, 8000);
     if (ll && ll.length) return ll[0];
     head = head || Number(await rpc('eth_blockNumber', []));
-    for (let b = head; b > C.V2_START_BLOCK; b -= 10000000) {
-      const a = Math.max(C.V2_START_BLOCK, b - 9999999);
-      const r = await rpc('eth_getLogs', [{ address: C.FACTORY, topics: [C.T_LAUNCH, '0x' + pad(token)], fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16) }]);
+    for (let b = head; b > START; b -= 10000000) {
+      const a = Math.max(START, b - 9999999);
+      const r = await rpc('eth_getLogs', [{ address: F, topics: [T, '0x' + pad(token)], fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16) }]);
       if (r && r.length) return r[0];
     }
     return null;
   }
 
+  /* ---------------- Pons V3 reads ---------------- */
+  const V3_SYS = new Set([ZERO, DEAD, C.POOL_MANAGER, C.HOOK3, C.FACTORY3, C.EXECUTOR3, C.LOCKER3, C.VAULT3, C.ESCROW3, C.DEPLOYER3].map(lc));
+  const v3PoolId = (token, pairToken) => poolIdOf(poolKey(token, pairToken, C.HOOK3));
+  // sqrt(1.0001^tick) as a float
+  const sqrtAt = t => Math.pow(1.0001, t / 2);
+  // live pool state: price, ETH sitting in the launch position, hook settings and the snipe tax a buy would pay now
+  async function v3State(list) {
+    const rs = await rpcBatch(list.flatMap(L => {
+      const id = (L.poolId || v3PoolId(L.token, L.pairToken)).slice(2);
+      const native = lc(L.pairToken || ZERO) === ZERO;
+      return [ec(C.STATE_VIEW, '0xc815641c' + id), ec(C.STATE_VIEW, '0xfa6793d5' + id), ec(C.HOOK3, '0xad091230' + id), ec(C.HOOK3, '0xea5fd183' + id + W(native ? 1 : 0))];
+    }));
+    return list.map((L, i) => {
+      const s0 = words(res(rs[4 * i]) || ''), lw = words(res(rs[4 * i + 2]) || '');
+      const sqrtX = wBig(s0[0]); const tick = s0.length ? Number(BigInt.asIntN(24, wBig(s0[1]))) : null;
+      const liq = big(res(rs[4 * i + 1]));
+      const native = lc(L.pairToken || ZERO) === ZERO;
+      const memeIs0 = lw.length ? wBig(lw[1]) === 1n : !native && BigInt(lc(L.token)) < BigInt(lc(L.pairToken));
+      let priceEth = null, ethInPool = null;
+      if (sqrtX > 0n && native) {
+        const sp = Number(sqrtX) / 2 ** 96;               // sqrt(tokens per ETH)
+        priceEth = 1 / (sp * sp);
+        const up = L.startTick != null ? L.startTick : 202000; // the launch position runs from the opening tick down (pool ticks are mirrored on native launches)
+        const sU = sqrtAt(up);
+        ethInPool = sp < sU ? (Number(liq) * (sU - sp) / (sp * sU)) / 1e18 : 0;
+      }
+      return { priceEth, ethInPool, tick, liquidity: liq, registered: lw.length ? wBig(lw[0]) === 1n : false, memecoinIsCurrency0: memeIs0,
+        creator: lw.length ? wAddr(lw[4]) : null, buybackRecipient: lw.length ? wAddr(lw[5]) : null, creatorTaxBps: lw.length ? Number(wBig(lw[6])) : 0,
+        protocolFeeShareBps: lw.length ? Number(wBig(lw[7])) : 0, buybackBurnBps: lw.length ? Number(wBig(lw[8])) : 0, hookFeeBps: lw.length ? Number(wBig(lw[9])) : 100,
+        buybackEnabled: lw.length ? wBig(lw[11]) === 1n : false, buybackVestingSeconds: lw.length ? Number(wBig(lw[12])) : 0, snipeNowBps: Number(big(res(rs[4 * i + 3]))) };
+    });
+  }
+  // token transfers tell who bought (PoolManager/hook -> wallet) and who sold (wallet -> PoolManager) on a V3 pool
+  function addTransferLog(L, l) {
+    const s = L.stats; const from = tAddr(l.topics[1]), to = tAddr(l.topics[2]); const amt = wBig(words(l.data)[0]);
+    const b = parseInt(l.blockNumber, 16); s.lastBlock = Math.max(s.lastBlock, b);
+    if ((from === lc(C.POOL_MANAGER) || from === lc(C.HOOK3)) && !V3_SYS.has(to)) {
+      s.buys++; s.buyers.add(to); s.bought.set(to, (s.bought.get(to) || 0n) + amt);
+      if (L.tx && l.transactionHash === L.tx) { s.openBuyTok = (s.openBuyTok || 0n) + amt; s.openBuyBy = to; }
+      // snipers: buys in the snipe-tax window other than the creator's opening buy
+      else if ((b - L.block) * BLOCK_SEC <= C.OPEN_SECONDS) { s.openTok += amt; s.openWallets.add(to); if (b === L.block) s.sameBlockWallets.add(to); }
+    } else if (to === lc(C.POOL_MANAGER) && !V3_SYS.has(from)) {
+      s.sells++; s.sellers.add(from); s.sold.set(from, (s.sold.get(from) || 0n) + amt);
+    }
+  }
+  async function v3Flow(L, head, cap) {
+    const from = L.flowTo != null ? L.flowTo + 1 : L.block;
+    if (from > head) return L;
+    const r = await getLogs({ address: L.token, topics: [C.T_TRANSFER] }, from, head, { cap: cap || 6000, concurrency: 3 });
+    for (const l of r.logs) addTransferLog(L, l);
+    L.flowTo = head; if (r.partial) L.flowPartial = true;
+    return L;
+  }
+
   /* ---------------- 24h launch index ---------------- */
   let BLOCK_SEC = 0.1024;
-  const IDX = { from: null, to: null, list: [], byCurve: new Map(), byToken: new Map(), byDeployer: new Map(), grads: new Set(), headTs: null, headBlock: null, busy: null };
+  const IDX = { from: null, to: null, list: [], byCurve: new Map(), byToken: new Map(), byDeployer: new Map(), byPool: new Map(), grads: new Set(), openBuys: new Map(), headTs: null, headBlock: null, busy: null };
   const blockTime = b => (IDX.headTs ? IDX.headTs + (b - IDX.headBlock) * BLOCK_SEC * 1000 : Date.now() - ((IDX.to || b) - b) * BLOCK_SEC * 1000);
   function newStats() { return { ex: new Set(), buys: 0, sells: 0, buyers: new Set(), sellers: new Set(), bought: new Map(), sold: new Map(), openTok: 0n, openWallets: new Set(), sameBlockWallets: new Set(), quoteIn: 0n, quoteOut: 0n, lastBlock: 0 }; }
   function addCurveLog(L, l) {
@@ -385,10 +462,24 @@
     const span = Math.round((hours * 3600) / BLOCK_SEC);
     const from = IDX.to == null ? Math.max(0, head - span) : IDX.to + 1;
     if (from > head) return head;
-    const [lr, gr] = await Promise.all([
+    const [lr, gr, l3, ob] = await Promise.all([
       getLogs({ address: C.FACTORY, topics: [C.T_LAUNCH] }, from, head),
-      getLogs({ address: C.FACTORY, topics: [C.T_GRAD] }, from, head)
+      getLogs({ address: C.FACTORY, topics: [C.T_GRAD] }, from, head),
+      getLogs({ address: C.FACTORY3, topics: [C.T_LAUNCH3] }, from, head),
+      getLogs({ address: C.HOOK3, topics: [C.T_OPENBUY3] }, from, head)
     ]);
+    for (const l of l3.logs) {
+      const token = tAddr(l.topics[1]); if (IDX.byToken.has(token)) continue;
+      const w = words(l.data);
+      const L = { v3: true, token, curve: null, deployer: tAddr(l.topics[2]), pairToken: tAddr(l.topics[3]), configId: Number(wBig(w[0])), positionId: wBig(w[1]),
+        startTick: Number(BigInt.asIntN(24, wBig(w[2]))), threshold: 0n, block: parseInt(l.blockNumber, 16), tx: l.transactionHash, stats: newStats() };
+      L.poolId = v3PoolId(token, L.pairToken);
+      IDX.list.push(L); IDX.byToken.set(token, L); IDX.byPool.set(L.poolId, L);
+      if (!IDX.byDeployer.has(L.deployer)) IDX.byDeployer.set(L.deployer, []);
+      IDX.byDeployer.get(L.deployer).push(token);
+    }
+    // creator opening buys on V3 (the hook swaps for the creator inside the launch transaction: no snipe tax, no fee)
+    for (const l of ob.logs) { const w = words(l.data); IDX.openBuys.set(lc(l.topics[1]), { creator: tAddr(l.topics[2]), quoteIn: wBig(w[0]), tokens: wBig(w[1]) }); }
     for (const l of lr.logs) {
       const token = tAddr(l.topics[1]); if (IDX.byToken.has(token)) continue;
       const w = words(l.data);
@@ -406,7 +497,7 @@
     IDX.to = head;
     // re-anchor the clock to the newest block we saw
     try { const b = await rpc('eth_getBlockByNumber', ['0x' + head.toString(16), false]); IDX.headTs = Number(b.timestamp) * 1000; IDX.headBlock = head; } catch (e) {}
-    IDX.partial = lr.partial || cr.partial;
+    IDX.partial = lr.partial || cr.partial || l3.partial;
     return head;
   }
 
@@ -429,33 +520,62 @@
     };
   }
 
+  /* V3: no exemption list exists. Insiders are the creator, the fee wallet and anyone who bought in the launch block itself (bundled with the launch). */
+  function v3Metrics(L, feeRecipient) {
+    const s = L.stats; const dep = lc(L.deployer), fr = lc(feeRecipient || L.deployer);
+    const ob = L.poolId ? IDX.openBuys.get(L.poolId) : null;
+    const openBuyTok = s.openBuyTok || (ob ? ob.tokens : 0n);
+    const insiders = new Set([dep, fr].concat([...s.sameBlockWallets]));
+    let insB = 0n, insS = 0n; for (const a of insiders) { insB += s.bought.get(a) || 0n; insS += s.sold.get(a) || 0n; }
+    let depB = s.bought.get(dep) || 0n; if (depB < openBuyTok && (!s.openBuyBy || s.openBuyBy === dep)) depB = openBuyTok;
+    const depS = s.sold.get(dep) || 0n;
+    if (insB < depB) insB = depB;
+    return {
+      v3: true, exemptCount: 0, extraExempt: 0, extraList: [],
+      openBuyPct: pctOf(openBuyTok, C.SUPPLY), openBuyEth: ob ? eth(ob.quoteIn) : null,
+      insiderBoughtPct: pctOf(insB, C.SUPPLY), insiderSoldOfBuyPct: insB > 0n ? Math.min(100, pctOf(insS, insB)) : 0, extraBoughtPct: 0,
+      devBoughtPct: pctOf(depB, C.SUPPLY), devSoldOfBuyPct: depB > 0n ? Math.min(100, pctOf(depS, depB)) : 0,
+      openPct: pctOf(s.openTok, C.SUPPLY), openWallets: s.openWallets.size, sameBlockWallets: s.sameBlockWallets.size,
+      buys: s.buys, sells: s.sells, buyers: s.buyers.size, sellers: s.sellers.size, quoteInEth: null, quoteOutEth: null, flowKnown: L.flowTo != null
+    };
+  }
+  const metricsOf = (L, fr) => (L.v3 ? v3Metrics(L, fr) : insiderMetrics(L, fr));
+
   /* ---------------- quick score (radar rows) ---------------- */
   function quickScore(x) {
     const f = []; const add = (sev, key, text, pts) => f.push({ sev, key, text, pts });
     if (x.extraExempt >= 10) add('high', 'exempt', `Creator let ${x.extraExempt} extra wallets skip the snipe tax`, 25);
     else if (x.extraExempt >= 3) add('med', 'exempt', `${x.extraExempt} extra wallets skip the snipe tax`, 12);
     else if (x.extraExempt >= 1) add('low', 'exempt', `${x.extraExempt} extra wallet${x.extraExempt > 1 ? 's skip' : ' skips'} the snipe tax`, 4);
-    if (x.insiderBoughtPct >= 40) add('high', 'insiders', `Creator and exempt wallets bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 35);
-    else if (x.insiderBoughtPct >= 20) add('med', 'insiders', `Creator and exempt wallets bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 18);
+    const insWho = x.v3 ? 'Creator and launch-block wallets' : 'Creator and exempt wallets';
+    if (x.insiderBoughtPct >= 40) add('high', 'insiders', `${insWho} bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 35);
+    else if (x.insiderBoughtPct >= 20) add('med', 'insiders', `${insWho} bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 18);
     else if (x.insiderBoughtPct >= 10) add('low', 'insiders', `Insiders bought ${x.insiderBoughtPct.toFixed(0)}% of supply`, 6);
     if (x.openPct >= 30 && x.openWallets >= 3) add('high', 'bundle', `${x.openPct.toFixed(0)}% of supply bought by ${x.openWallets} wallets in the first ${C.OPEN_SECONDS} s`, 20);
     else if (x.openPct >= 15 && x.openWallets >= 2) add('med', 'bundle', `${x.openPct.toFixed(0)}% bought in the first ${C.OPEN_SECONDS} s`, 10);
     if (x.devBoughtPct >= 0.5 && x.devSoldOfBuyPct >= 90) add('high', 'dumped', `Creator sold ${Math.round(x.devSoldOfBuyPct)}% of their buy`, 30);
     else if (x.devBoughtPct >= 0.5 && x.devSoldOfBuyPct >= 40) add('med', 'selling', `Creator sold ${Math.round(x.devSoldOfBuyPct)}% of their buy`, 12);
-    if (x.devBoughtPct >= 15) add('med', 'devbag', `Creator bought ${x.devBoughtPct.toFixed(0)}% of supply`, 10);
+    if (x.v3) {
+      if (x.openBuyPct >= 25) add('high', 'openbuy', `Creator took ${x.openBuyPct.toFixed(0)}% of supply in the tax-free opening buy`, 25);
+      else if (x.openBuyPct >= 10) add('med', 'openbuy', `Creator took ${x.openBuyPct.toFixed(0)}% in the tax-free opening buy`, 12);
+      if (x.sameBlockWallets >= 2) add('high', 'sameblock', `${x.sameBlockWallets} wallets bought in the launch block itself`, 18);
+    } else if (x.devBoughtPct >= 15) add('med', 'devbag', `Creator bought ${x.devBoughtPct.toFixed(0)}% of supply`, 10);
     const nL = x.creatorLaunches || 0;
     if (nL >= 10) add('high', 'serial', `Serial launcher: ${nL} tokens from this wallet in 24h`, 20);
     else if (nL >= 3) add('med', 'serial', `${nL} tokens from this wallet in 24h`, 8);
     if (x.creatorTaxBps >= 500) add('med', 'tax', `${(x.creatorTaxBps / 100).toFixed(1)}% creator tax on every trade`, 10);
     else if (x.creatorTaxBps >= 300) add('low', 'tax', `${(x.creatorTaxBps / 100).toFixed(1)}% creator tax on every trade`, 4);
-    if (x.ageMin > 30 && x.buyers <= 1) add('low', 'dead', 'No buyers besides the creator', 6);
-    if (x.graduated) add('good', 'grad', 'Graduated to a locked Uniswap v4 pool', 0);
+    if (x.ageMin > 30 && x.buyers <= 1 && (!x.v3 || x.flowKnown)) add('low', 'dead', 'No buyers besides the creator', 6);
+    if (x.v3) add('good', 'locked', 'Pons V3: liquidity locked in a Uniswap v4 pool from the first block', 0);
+    else if (x.graduated) add('good', 'grad', 'Graduated to a locked Uniswap v4 pool', 0);
     let s = 100 - f.reduce((a, b) => a + b.pts, 0);
     if (f.some(g => g.key === 'insiders' && g.sev === 'high')) s = Math.min(s, 40);
     if (f.some(g => g.key === 'dumped')) s = Math.min(s, 44);
     if (f.some(g => g.key === 'exempt' && g.sev === 'high')) s = Math.min(s, 50);
     else if (f.some(g => g.key === 'exempt' && g.sev === 'med')) s = Math.min(s, 70);
     if (f.some(g => g.key === 'bundle' && g.sev === 'high')) s = Math.min(s, 55);
+    if (f.some(g => g.key === 'openbuy' && g.sev === 'high')) s = Math.min(s, 50);
+    if (f.some(g => g.key === 'sameblock')) s = Math.min(s, 55);
     if (f.some(g => g.key === 'serial' && g.sev === 'high')) s = Math.min(s, 60);
     if (x.ageMin != null && x.ageMin < 10 && !f.some(g => g.sev === 'high')) { add('low', 'new', 'Launched minutes ago: buyers are still arriving', 0); s = Math.min(s, 89); }
     s = Math.max(0, Math.min(100, Math.round(s)));
@@ -473,6 +593,19 @@
     return tokens.map(t => SYM.get(t));
   }
   async function liveState(items) {
+    const v3i = items.map((L, i) => (L.v3 ? i : -1)).filter(i => i >= 0);
+    const v2i = items.map((L, i) => (L.v3 ? -1 : i)).filter(i => i >= 0);
+    const out = new Array(items.length);
+    if (v3i.length) { const st = await v3State(v3i.map(i => items[i])); v3i.forEach((i, k) => { out[i] = Object.assign(st[k], { graduated: false, realQuote: 0n }); }); }
+    if (v2i.length) { const st = await liveStateV2(v2i.map(i => items[i])); v2i.forEach((i, k) => { out[i] = st[k]; }); }
+    return out;
+  }
+  // load buyers/sellers for V3 launches (token transfers since launch), a few at a time
+  async function v3Flows(list, head, cap) {
+    const todo = list.filter(L => L.v3); let i = 0;
+    await Promise.all([0, 1, 2, 3].map(async () => { while (i < todo.length) { const L = todo[i++]; try { await v3Flow(L, head, cap); } catch (e) { if (e.busy) throw e; } } }));
+  }
+  async function liveStateV2(items) {
     const rs = await rpcBatch(items.flatMap(L => [ec(L.curve, '0x0902f1ac'), ec(L.curve, '0x4f1f58fd'), ec(L.curve, '0xc1bb8901'), ec(L.curve, '0xe7c2b772'), ec(L.curve, '0xd7e1ef39' + pad(SIM))]));
     return items.map((L, i) => {
       const rw = words(res(rs[5 * i]) || ''); const qr = wBig(rw[0]), tr = wBig(rw[1]);
@@ -481,13 +614,13 @@
   }
   function radarItem(L, nm, st, usd) {
     const ageMin = (Date.now() - blockTime(L.block)) / 60000;
-    const m = insiderMetrics(L);
-    const graduated = IDX.grads.has(L.token) || (st && st.graduated);
+    const m = metricsOf(L);
+    const graduated = !L.v3 && (IDX.grads.has(L.token) || (st && st.graduated));
     const x = Object.assign({}, m, { token: L.token, curve: L.curve, creator: L.deployer, symbol: nm ? nm.symbol : '?', name: nm ? nm.name : '', block: L.block, tx: L.tx,
       launchedAt: blockTime(L.block), ageMin, native: lc(L.pairToken) === ZERO, pairToken: L.pairToken, creatorLaunches: (IDX.byDeployer.get(L.deployer) || []).length,
       creatorTaxBps: st ? st.creatorTaxBps : 0, graduated, snipeNowPct: st ? st.snipeNowBps / 100 : 0,
-      progressPct: st && L.threshold > 0n ? Math.min(100, pctOf(st.realQuote, L.threshold)) : null,
-      priceEth: st ? st.priceEth : null });
+      progressPct: !L.v3 && st && L.threshold > 0n ? Math.min(100, pctOf(st.realQuote, L.threshold)) : null,
+      priceEth: st ? st.priceEth : null, v3: !!L.v3, version: L.v3 ? 3 : 2, ethInPool: L.v3 && st ? st.ethInPool : null });
     x.mcapUsd = x.priceEth && usd && x.native ? x.priceEth * 1e9 * usd : null;
     return Object.assign(x, quickScore(x));
   }
@@ -498,6 +631,7 @@
     if (opt.sinceBlock) list = list.filter(L => L.block > opt.sinceBlock);
     list = list.slice(0, opt.limit || 40);
     const usd = await ethUsd().catch(() => null);
+    await v3Flows(list, head, 3000);
     const nms = await names(list.map(L => L.token));
     const sts = await liveState(list);
     const items = list.map((L, i) => radarItem(L, nms[i], sts[i], usd));
@@ -508,6 +642,7 @@
     await syncIndex(24);
     const list = tokens.map(t => IDX.byToken.get(lc(t))).filter(Boolean);
     const usd = await ethUsd().catch(() => null);
+    await v3Flows(list, IDX.to, 3000);
     const [nms, sts] = await Promise.all([names(list.map(L => L.token)), liveState(list)]);
     return list.map((L, i) => radarItem(L, nms[i], sts[i], usd));
   }
@@ -515,24 +650,47 @@
     const head = await syncIndex(24);
     const cut = head - Math.round(86400 / BLOCK_SEC);
     const live = IDX.list.filter(L => L.block >= cut);
-    let extra = 0, extra10 = 0, ins40 = 0, dumped = 0, traded = 0, creators = new Set(), serial = 0;
-    for (const L of live) {
-      const m = insiderMetrics(L); creators.add(L.deployer);
+    const v2 = live.filter(L => !L.v3), v3 = live.filter(L => L.v3);
+    let extra = 0, extra10 = 0, ins40 = 0, dumped2 = 0, traded = 0, creators = new Set(), serial = 0;
+    for (const L of v2) {
+      const m = insiderMetrics(L);
       if (m.extraExempt >= 1) extra++; if (m.extraExempt >= 10) extra10++;
       if (m.insiderBoughtPct >= 40) ins40++;
-      if (m.devBoughtPct >= 0.5 && m.devSoldOfBuyPct >= 90) dumped++;
+      if (m.devBoughtPct >= 0.5 && m.devSoldOfBuyPct >= 90) dumped2++;
       if (m.buyers > 1) traded++;
-      if ((IDX.byDeployer.get(L.deployer) || []).length >= 3) serial++;
     }
-    const n = live.length || 1;
+    for (const L of live) { creators.add(L.deployer); if ((IDX.byDeployer.get(L.deployer) || []).length >= 3) serial++; }
+    // V3: the creator's tax-free opening buy, and whether the creator still holds it (balance read for every V3 launch with a buy of 0.5%+)
+    let open10 = 0, open25 = 0, withOpen = 0, dumped3 = 0;
+    const chk = [];
+    for (const L of v3) {
+      const ob = IDX.openBuys.get(L.poolId); if (!ob) continue;
+      const pct = pctOf(ob.tokens, C.SUPPLY);
+      if (pct >= 0.5) { withOpen++; chk.push({ L, ob }); }
+      if (pct >= 10) open10++; if (pct >= 25) open25++;
+    }
+    // a sample of the newest 120 launches older than 15 minutes keeps this to a few requests; the share is applied to every V3 launch with an opening buy
+    const old = head - Math.round(900 / BLOCK_SEC);
+    const sample = chk.filter(x => x.L.block < old).sort((p, q) => q.L.block - p.L.block).slice(0, 120);
+    let sampled = 0, sampleDumped = 0;
+    if (sample.length) {
+      const bs = await rpcBatch(sample.map(x => ec(x.L.token, '0x70a08231' + pad(x.ob.creator))), 40);
+      sample.forEach((x, i) => { const r = res(bs[i]); if (r == null) return; sampled++; if (big(r) * 10n < x.ob.tokens) sampleDumped++; });
+      if (sampled) dumped3 = Math.round((sampleDumped / sampled) * withOpen);
+    }
+    const n = live.length || 1, n2 = v2.length || 1, n3 = v3.length || 1;
     const grads = [...IDX.grads].length;
-    return { head, launches24h: live.length, perHour: Math.round(live.length / 24), creators24h: creators.size, graduated24h: grads,
-      extraExemptLaunches: extra, extraExemptPct: Math.round((extra / n) * 100), heavyExemptLaunches: extra10, insiderHeavyLaunches: ins40, insiderHeavyPct: Math.round((ins40 / n) * 100),
-      devDumped: dumped, devDumpedPct: Math.round((dumped / n) * 100), tradedLaunches: traded, serialLaunches: serial, partial: !!IDX.partial };
+    const dumped = dumped2 + dumped3;
+    return { head, launches24h: live.length, v2Launches: v2.length, v3Launches: v3.length, perHour: Math.round(live.length / 24), creators24h: creators.size, graduated24h: grads,
+      extraExemptLaunches: extra, extraExemptPct: Math.round((extra / n2) * 100), heavyExemptLaunches: extra10, insiderHeavyLaunches: ins40, insiderHeavyPct: Math.round((ins40 / n2) * 100),
+      v3OpenBuyLaunches: withOpen, v3OpenBig: open10, v3OpenBigPct: Math.round((open10 / n3) * 100), v3OpenHuge: open25,
+      devDumped: dumped, devDumpedPct: Math.round((dumped / n) * 100), devDumpedV2: dumped2, devDumpedV3: dumped3, devDumpedV3Pct: sampled ? Math.round((sampleDumped / sampled) * 100) : 0, v3DumpSample: sampled,
+      tradedLaunches: traded, serialLaunches: serial, partial: !!IDX.partial };
   }
 
   /* ---------------- full scan ---------------- */
-  const SYSTEM = new Set([ZERO, DEAD, C.POOL_MANAGER, C.LOCKER, C.BUYBACK_VAULT, C.FEE_ESCROW, C.HOOK, C.FACTORY, C.LAUNCH_ROUTER, C.GRAD_EXECUTOR, C.POSITION_MANAGER].map(lc));
+  const SYSTEM = new Set([ZERO, DEAD, C.POOL_MANAGER, C.LOCKER, C.BUYBACK_VAULT, C.FEE_ESCROW, C.HOOK, C.FACTORY, C.LAUNCH_ROUTER, C.GRAD_EXECUTOR, C.POSITION_MANAGER,
+    C.FACTORY3, C.HOOK3, C.DEPLOYER3, C.EXECUTOR3, C.ESCROW3, C.LOCKER3, C.VAULT3].map(lc));
   async function scan(caIn, opt) {
     opt = opt || {};
     const log = (m, cls) => { try { opt.onLog && opt.onLog(m, cls); } catch (e) {} };
@@ -548,12 +706,98 @@
     const backFactory = res(basics[4]) ? wAddr(words(res(basics[4]))[0] || '') : null, backCurve = res(basics[5]) ? wAddr(words(res(basics[5]))[0] || '') : null;
     // every Pons V2 token is deployed by the factory with the same code (only its own addresses are baked in) and points back to the factory and its curve
     const token = { address: ca, name: decStr(res(basics[0])), symbol: decStr(res(basics[1])), decimals: Number(big(res(basics[2]))) || 18, supply: big(res(basics[3])), codeHash, codeSize: (code.length - 2) / 2,
-      template: !!lt && backFactory === C.FACTORY && backCurve === lc(lt.curve) && (code.length - 2) / 2 === C.TEMPLATE_SIZE, logo: '', description: '', socials: '' };
+      template: !!lt && (code.length - 2) / 2 === C.TEMPLATE_SIZE && (lt.v3 ? backFactory === C.FACTORY3 && backCurve === C.FACTORY3 : backFactory === C.FACTORY && backCurve === lc(lt.curve)), logo: '', description: '', socials: '' };
     if (!res(basics[3])) flag('high', 'not_erc20', 'Does not answer totalSupply(): not a standard token', 40);
     const usdP = ethUsd().catch(() => null);
     const report = { kind: lt ? 'pons' : 'token', version: VERSION, chain: 'robinhood', token, market: {}, pons: null, holders: null, sim: { ran: false }, security: null, flags, notes, copycats: [] };
 
-    if (lt) {
+    if (lt && lt.v3) {
+      log('Pons V3: launch found in the V3 factory · trades in its own Uniswap v4 pool, locked from the first block', 'ok');
+      if (!token.template) flag('high', 'template', 'Registered by the Pons V3 factory but its code differs from the Pons token template', 40);
+      try {
+        const info = await call(ca, '0xabb1dc44');
+        token.logo = strAt(info, 1); token.description = strAt(info, 2); token.socials = strAt(info, 3);
+      } catch (e) { if (e.busy) throw e; }
+      const head = Number(await rpc('eth_blockNumber', []));
+      if (!IDX.headTs) await anchor(head);
+      const launchLog = await launchLogOf(ca, head, true);
+      const lw = launchLog ? words(launchLog.data) : [];
+      const launchBlock = launchLog ? parseInt(launchLog.blockNumber, 16) : Math.max(C.V3_START_BLOCK, head - Math.round((Date.now() / 1000 - (lt.launchedAtSec || 0)) / BLOCK_SEC) - 50);
+      const L = { v3: true, token: ca, curve: null, deployer: lc(lt.deployer), pairToken: lc(lt.pairToken), block: launchBlock, tx: launchLog ? launchLog.transactionHash : null,
+        startTick: lw.length > 2 ? Number(BigInt.asIntN(24, wBig(lw[2]))) : null, stats: newStats() };
+      L.poolId = v3PoolId(ca, L.pairToken);
+      log('RPC: reading the pool, the hook settings and every buy and sell since launch');
+      const [stArr, hl] = await Promise.all([v3State([L]), getLogs({ address: C.HOOK3, topics: [[C.T_OPENBUY3, C.T_SNIPESTART3], L.poolId] }, launchBlock, Math.min(head, launchBlock + 60), {})]);
+      const st = stArr[0];
+      let snipeStartBps = 9900, snipeSeconds = 3;
+      for (const l of hl.logs) {
+        const ww = words(l.data);
+        if (l.topics[0] === C.T_OPENBUY3) IDX.openBuys.set(L.poolId, { creator: tAddr(l.topics[2]), quoteIn: wBig(ww[0]), tokens: wBig(ww[1]) });
+        else { snipeStartBps = Number(wBig(ww[0])); snipeSeconds = Number(wBig(ww[1])); }
+      }
+      await v3Flow(L, head, 40000);
+      if (L.flowPartial) notes.push('This token has more transfers than OMEN reads in one scan; trade counts are a lower bound.');
+      const fr = lc(lt.feeRecipient);
+      const m = v3Metrics(L, fr);
+      const s = L.stats;
+      const early = [...s.openWallets].filter(a => a !== L.deployer).sort((a, b) => Number((s.bought.get(b) || 0n) - (s.bought.get(a) || 0n))).slice(0, 12);
+      const watch = [...new Set([L.deployer, fr].concat([...s.sameBlockWallets], early))].slice(0, 40);
+      const bal = await rpcBatch(watch.map(a => ec(ca, '0x70a08231' + pad(a))));
+      const holds = new Map(watch.map((a, i) => [a, big(res(bal[i]))]));
+      const insSet = new Set([L.deployer, fr].concat([...s.sameBlockWallets]));
+      let insHold = 0n; for (const a of insSet) insHold += holds.get(a) || 0n;
+      const role = a => (a === L.deployer ? 'creator' : a === fr ? 'fee wallet' : s.sameBlockWallets.has(a) ? 'launch block' : 'first 3 s');
+      const rows = watch.filter(a => a === L.deployer || (s.bought.get(a) || 0n) > 0n).map(a => ({ address: a, role: role(a), boughtPct: pctOf(s.bought.get(a) || 0n, C.SUPPLY), soldPct: pctOf(s.sold.get(a) || 0n, C.SUPPLY), holdsPct: pctOf(holds.get(a) || 0n, C.SUPPLY) }));
+      if (!rows.some(x => x.role === 'creator')) rows.unshift({ address: L.deployer, role: 'creator', boughtPct: m.devBoughtPct, soldPct: pctOf(s.sold.get(L.deployer) || 0n, C.SUPPLY), holdsPct: pctOf(holds.get(L.deployer) || 0n, C.SUPPLY) });
+      rows.sort((a, b) => (a.role === 'creator' ? -1 : b.role === 'creator' ? 1 : b.boughtPct - a.boughtPct));
+      let creatorLaunches = null, creatorRecent = [], creator24h = null;
+      try { const cls = await launchesBy(L.deployer, head); creatorLaunches = cls.length; creatorRecent = cls.slice(-12).reverse(); creator24h = cls.filter(x => x.block >= head - Math.round(86400 / BLOCK_SEC)).length; } catch (e) { if (e.busy) throw e; }
+      const usd = await usdP;
+      const native = L.pairToken === ZERO;
+      const launchedAt = lt.launchedAtSec ? lt.launchedAtSec * 1000 : blockTime(launchBlock);
+      report.pons = {
+        version: 3, v3: true, curve: null, deployer: L.deployer, feeRecipient: fr, pairToken: L.pairToken, native, poolId: L.poolId,
+        threshold: null, realQuote: st.ethInPool, ethInPool: st.ethInPool, progressPct: null, graduated: false, locked: true, phase: lt.phase,
+        feeBps: st.hookFeeBps, creatorTaxBps: st.creatorTaxBps, buybackEnabled: st.buybackEnabled, buybackVestingDays: st.buybackVestingSeconds ? Math.round(st.buybackVestingSeconds / 86400) : 0,
+        launchedAt, launchBlock, launchTx: L.tx,
+        snipe: { startBps: snipeStartBps, seconds: snipeSeconds, nowBps: st.snipeNowBps, taxPaidEth: null },
+        exempt: rows, extraExempt: 0, openBuy: { pct: m.openBuyPct, eth: m.openBuyEth },
+        insiders: { boughtPct: m.insiderBoughtPct, extraBoughtPct: 0, soldOfBuyPct: m.insiderSoldOfBuyPct, holdsPct: pctOf(insHold, C.SUPPLY) },
+        open: { pct: m.openPct, wallets: m.openWallets, sameBlockWallets: m.sameBlockWallets },
+        creator: { address: L.deployer, boughtPct: m.devBoughtPct, soldOfBuyPct: m.devSoldOfBuyPct, holdsPct: pctOf(holds.get(L.deployer) || 0n, C.SUPPLY), launches: creatorLaunches, launches24h: creator24h, recent: creatorRecent },
+        trades: { buys: m.buys, sells: m.sells, buyers: m.buyers, sellers: m.sellers, inEth: null, outEth: null }
+      };
+      log(`Pons V3: creator opening buy ${m.openBuyPct.toFixed(1)}% of supply (tax-free), ${m.openWallets} wallet${m.openWallets === 1 ? '' : 's'} bought ${m.openPct.toFixed(1)}% in the first ${C.OPEN_SECONDS} s, ${m.sameBlockWallets} in the launch block`, m.openBuyPct >= 10 || m.sameBlockWallets >= 2 || m.openPct >= 30 ? 'warn' : 'ok');
+      // market: price and ETH in the pool from the pool itself; volume from DexScreener when it lists the pool
+      const pairs = await dexPairs(ca).catch(() => []);
+      const best = pairs[0];
+      const priceUsd = st.priceEth && usd && native ? st.priceEth * usd : (best ? Number(best.priceUsd) || null : null);
+      report.market = {
+        source: 'pool', priceEth: st.priceEth, priceUsd, mcapUsd: priceUsd ? priceUsd * 1e9 : null,
+        liquidityEth: st.ethInPool, liquidityUsd: st.ethInPool != null && usd && native ? st.ethInPool * usd : (best && best.liquidity ? best.liquidity.usd : null),
+        volume24hUsd: best && best.volume ? best.volume.h24 : null, change24h: best && best.priceChange ? best.priceChange.h24 : null,
+        txns: best ? best.txns : null, pairUrl: best ? best.url : null, pairAddress: best ? best.pairAddress : null, ethUsd: usd, pairs
+      };
+      if (native) {
+        try {
+          const amt = 10n ** 16n;
+          const Lq = { token: ca, v3: true, hook: C.HOOK3, pairToken: L.pairToken };
+          const got = await quoteBuy(Lq, amt);
+          // the quoter cannot see the simulated buy, so test-sell a slice the pool can pay out today and scale it
+          let sellAmt = got, untested = false;
+          if (st.priceEth && st.ethInPool != null) {
+            const maxTok = BigInt(Math.floor((st.ethInPool * 0.4) / st.priceEth)) * 10n ** 18n;
+            if (maxTok < sellAmt) sellAmt = maxTok;
+          }
+          let back = 0n, sellOk = false;
+          if (sellAmt >= 10n ** 18n) { back = await quoteSell(Lq, sellAmt); sellOk = back > 0n; } else untested = true;
+          const backFull = sellOk ? (back * got) / sellAmt : 0n;
+          const loss = sellOk ? Math.max(0, 100 - Number((backFull * 10000n) / amt) / 100) : null;
+          report.sim = { ran: true, venue: 'Uniswap v4 pool', inEth: 0.01, tokens: Number(got) / 1e18, backEth: eth(backFull), buyOk: got > 0n, sellOk, sellUntested: untested, roundTripLossPct: loss };
+          log(untested ? 'Simulation: buy works; the pool holds almost no ETH, so a sell cannot be tested' : `Simulation: buy 0.01 ETH → sell back in the pool: ${sellOk ? 'sell works, round trip costs ' + loss.toFixed(1) + '%' : 'SELL FAILED'}`, sellOk || untested ? 'ok' : 'bad');
+        } catch (e) { if (e.busy) throw e; report.sim = { ran: true, buyOk: false, sellOk: false, error: (e.rpc && e.rpc.data) || e.message }; log('Simulation reverted: ' + String(e.message).slice(0, 80), 'warn'); }
+      } else notes.push('Priced in a non-ETH pair asset; the buy/sell simulation runs for ETH-quoted launches only.');
+    } else if (lt) {
       log('Pons V2: launch found in the factory · curve ' + short(lt.curve), 'ok');
       if (!token.template) flag('high', 'template', 'Registered by the Pons factory but its code differs from the Pons V2 token template', 40);
       // token profile (logo, description, socials)
@@ -635,7 +879,7 @@
         } catch (e) { if (e.busy) throw e; report.sim = { ran: true, buyOk: false, sellOk: false, error: (e.rpc && e.rpc.data) || e.message }; log('Simulation reverted: ' + String(e.message).slice(0, 80), 'warn'); }
       } else notes.push('Priced in a non-ETH pair asset; the buy/sell simulation runs for ETH-quoted launches only.');
     } else {
-      log('Not a Pons V2 launch: running the general token checks (GoPlus, DexScreener, explorer)');
+      log('Not a Pons launch: running the general token checks (GoPlus, DexScreener, explorer)');
       const [gp, pairs, bt] = await Promise.all([goplus(ca).catch(() => null), dexPairs(ca).catch(() => []), bsToken(ca).catch(() => null)]);
       report.security = gp ? normalizeGoplus(gp) : null;
       if (bt && bt.icon_url) token.logo = bt.icon_url;
@@ -665,7 +909,7 @@
     try {
       const [hs, cnt] = await Promise.all([bsHolders(ca), bsCounters(ca)]);
       if (hs) {
-        const sys = new Set(SYSTEM); if (report.pons) sys.add(report.pons.curve);
+        const sys = new Set(SYSTEM); if (report.pons && report.pons.curve) sys.add(report.pons.curve);
         (report.market.pairs || []).forEach(p => p.pairAddress && sys.add(lc(p.pairAddress)));
         const supply = token.supply > 0n ? token.supply : C.SUPPLY;
         const ins = new Set(report.pons ? [report.pons.deployer, report.pons.feeRecipient].concat(report.pons.exempt.map(x => x.address)) : []);
@@ -704,9 +948,19 @@
     if (p.extraExempt >= 10) { flag('high', 'exempt', `Creator let ${p.extraExempt} extra wallets skip the 99% snipe tax`, 25); caps.push(50); }
     else if (p.extraExempt >= 3) { flag('med', 'exempt', `${p.extraExempt} extra wallets were exempted from the snipe tax`, 12); caps.push(70); }
     else if (p.extraExempt >= 1) flag('low', 'exempt', `${p.extraExempt} extra wallet${p.extraExempt > 1 ? 's' : ''} exempted from the snipe tax`, 4);
+    if (p.v3) {
+      const ob = p.openBuy ? p.openBuy.pct : 0;
+      if (ob >= 25) { flag('high', 'openbuy', `Creator took ${ob.toFixed(1)}% of supply in the opening buy, with no snipe tax and no fee`, 25); caps.push(50); }
+      else if (ob >= 10) flag('med', 'openbuy', `Creator took ${ob.toFixed(1)}% of supply in the tax-free opening buy`, 12);
+      else if (ob >= 5) flag('low', 'openbuy', `Creator opening buy: ${ob.toFixed(1)}% of supply`, 4);
+      const sb = p.open.sameBlockWallets;
+      if (sb >= 2) { flag('high', 'sameblock', `${sb} wallets bought in the launch block itself, bundled with the launch`, 18); caps.push(55); }
+      else if (sb === 1) flag('med', 'sameblock', 'One wallet bought in the launch block itself', 8);
+    }
     const ib = p.insiders.boughtPct;
-    if (ib >= 40) { flag('high', 'insiders', `Creator and exempt wallets bought ${ib.toFixed(1)}% of supply`, 35); caps.push(40); }
-    else if (ib >= 20) flag('med', 'insiders', `Creator and exempt wallets bought ${ib.toFixed(1)}% of supply`, 18);
+    const insWho = p.v3 ? 'Creator and launch-block wallets' : 'Creator and exempt wallets';
+    if (ib >= 40) { flag('high', 'insiders', `${insWho} bought ${ib.toFixed(1)}% of supply`, 35); caps.push(40); }
+    else if (ib >= 20) flag('med', 'insiders', `${insWho} bought ${ib.toFixed(1)}% of supply`, 18);
     else if (ib >= 10) flag('low', 'insiders', `Insiders bought ${ib.toFixed(1)}% of supply`, 6);
     if (p.insiders.holdsPct >= 30) flag('high', 'insider_hold', `Insiders still hold ${p.insiders.holdsPct.toFixed(1)}% and can sell into buyers`, 15);
     else if (p.insiders.holdsPct >= 15) flag('med', 'insider_hold', `Insiders still hold ${p.insiders.holdsPct.toFixed(1)}%`, 8);
@@ -729,12 +983,18 @@
     if (r.sim.ran && r.sim.buyOk && !r.sim.sellOk && !r.sim.sellUntested) flag('high', 'honeypot', 'Simulated sell failed', 100);
     if (p.snipe.nowBps > 0) flag('med', 'snipe_live', `Snipe tax still live: a buy now pays ${(p.snipe.nowBps / 100).toFixed(1)}%`, 10);
     if (ageMin != null && ageMin > 60 && p.trades.buyers <= 1 && !p.graduated) flag('low', 'dead', 'No buyers besides the creator after an hour', 6);
+    if (p.v3 && p.feeRecipient && p.feeRecipient !== p.deployer) notes.push('Creator fees go to a different wallet than the creator (' + short(p.feeRecipient) + ').');
     if (r.copycats && r.copycats.length) flag('low', 'copycat', `${r.copycats.length} other launch${r.copycats.length > 1 ? 'es' : ''} today use the ticker $${r.token.symbol}`, 5);
     // good signs (no points, shown to the user)
-    if (r.token.template) flag('good', 'template', 'Official Pons V2 token template: no owner, no mint, no transfer tax, no blacklist', 0);
-    if (p.graduated) flag('good', 'grad', 'Graduated: liquidity sits in a permanently locked Uniswap v4 pool', 0);
-    else if (p.progressPct != null) notes.push(`Bonding curve ${p.progressPct.toFixed(1)}% of the way to graduation (${p.realQuote.toFixed(3)} of ${p.threshold.toFixed(2)} ETH).`);
-    if (!p.extraExempt) flag('good', 'no_exempt', 'No wallets exempted from the snipe tax besides the creator', 0);
+    if (r.token.template) flag('good', 'template', 'Official Pons token template: no owner, no mint, no transfer tax, no blacklist', 0);
+    if (p.v3) {
+      flag('good', 'locked', 'Pons V3: the full supply sits in a Uniswap v4 pool locked forever from the first block', 0);
+      if (!p.open.sameBlockWallets) flag('good', 'no_sameblock', 'Nobody bought in the launch block besides the creator', 0);
+    } else {
+      if (p.graduated) flag('good', 'grad', 'Graduated: liquidity sits in a permanently locked Uniswap v4 pool', 0);
+      else if (p.progressPct != null) notes.push(`Bonding curve ${p.progressPct.toFixed(1)}% of the way to graduation (${p.realQuote.toFixed(3)} of ${p.threshold.toFixed(2)} ETH).`);
+      if (!p.extraExempt) flag('good', 'no_exempt', 'No wallets exempted from the snipe tax besides the creator', 0);
+    }
     if (ageMin != null && ageMin < 10 && !r.flags.some(f => f.sev === 'high')) { flag('low', 'new', 'Launched minutes ago: buyers are still arriving', 0); caps.push(89); }
   }
 
@@ -756,30 +1016,52 @@
     const recent = all.slice(0, opt.limit || 25);
     const usd = await ethUsd().catch(() => null);
     const nm = await names(recent.map(x => x.token));
-    const rs = await rpcBatch(recent.flatMap(x => [ec(x.curve, '0x0902f1ac'), ec(x.curve, '0x4f1f58fd'), ec(x.curve, '0xe7c2b772'), ec(x.curve, '0x8b0bc501'), ec(x.token, '0x70a08231' + pad(a))]));
-    const items = recent.map((x, i) => {
+    recent.forEach(x => { if (x.v3) { x.pairToken = x.pairToken || ZERO; x.poolId = v3PoolId(x.token, x.pairToken); } });
+    const r2 = recent.filter(x => !x.v3), r3 = recent.filter(x => x.v3);
+    const rs = await rpcBatch(r2.flatMap(x => [ec(x.curve, '0x0902f1ac'), ec(x.curve, '0x4f1f58fd'), ec(x.curve, '0xe7c2b772'), ec(x.curve, '0x8b0bc501'), ec(x.token, '0x70a08231' + pad(a))]));
+    const st3 = r3.length ? await v3State(r3) : [];
+    const hold3 = r3.length ? await rpcBatch(r3.map(x => ec(x.token, '0x70a08231' + pad(a)))) : [];
+    const byTok = new Map();
+    r2.forEach((x, i) => {
       const rw = words(res(rs[5 * i]) || ''); const priceEth = wBig(rw[1]) > 0n ? Number(wBig(rw[0])) / Number(wBig(rw[1])) : null;
       const real = big(res(rs[5 * i + 1])), thr = big(res(rs[5 * i + 3]));
-      return { token: x.token, symbol: nm[i].symbol, name: nm[i].name, launchedAt: x.ts || null, graduated: big(res(rs[5 * i + 2])) === 1n, progressPct: thr > 0n ? Math.min(100, pctOf(real, thr)) : null,
-        realQuoteEth: eth(real), creatorHoldsPct: pctOf(big(res(rs[5 * i + 4])), C.SUPPLY), mcapUsd: priceEth && usd ? priceEth * 1e9 * usd : null };
+      byTok.set(x.token, { graduated: big(res(rs[5 * i + 2])) === 1n, progressPct: thr > 0n ? Math.min(100, pctOf(real, thr)) : null, realQuoteEth: eth(real),
+        creatorHoldsPct: pctOf(big(res(rs[5 * i + 4])), C.SUPPLY), mcapUsd: priceEth && usd ? priceEth * 1e9 * usd : null });
     });
-    // creator behaviour per launch: wallets exempted from the snipe tax (read for every recent launch),
-    // insider share and creator selling (from today's index when the launch is in it)
-    const exl = await rpcBatch(recent.slice(0, 15).map(x => ['eth_getLogs', [{ address: x.curve, topics: [C.T_EXEMPT], fromBlock: '0x' + x.block.toString(16), toBlock: '0x' + Math.min(head, x.block + 6000).toString(16) }]]));
+    r3.forEach((x, i) => {
+      const t = st3[i];
+      byTok.set(x.token, { v3: true, graduated: false, progressPct: null, realQuoteEth: t.ethInPool || 0, ethInPool: t.ethInPool, creatorHoldsPct: pctOf(big(res(hold3[i])), C.SUPPLY),
+        mcapUsd: t.priceEth && usd && lc(x.pairToken) === ZERO ? t.priceEth * 1e9 * usd : null });
+    });
+    const items = recent.map((x, i) => Object.assign({ token: x.token, symbol: nm[i].symbol, name: nm[i].name, launchedAt: x.ts || null, version: x.v3 ? 3 : 2 }, byTok.get(x.token) || {}));
+    // creator behaviour per launch. V2: wallets exempted from the snipe tax; V3: the tax-free opening buy (both read for the 15 newest launches),
+    // insider share and creator selling from today's index when the launch is in it
+    const chk = recent.slice(0, 15);
+    const exl = await rpcBatch(chk.map(x => ['eth_getLogs', [x.v3
+      ? { address: C.HOOK3, topics: [C.T_OPENBUY3, x.poolId], fromBlock: '0x' + x.block.toString(16), toBlock: '0x' + Math.min(head, x.block + 60).toString(16) }
+      : { address: x.curve, topics: [C.T_EXEMPT], fromBlock: '0x' + x.block.toString(16), toBlock: '0x' + Math.min(head, x.block + 6000).toString(16) }]]));
     let rigged = 0, dumped = 0, judged = 0;
     items.forEach((it, i) => {
       const lg = i < 15 ? res(exl[i]) : null;
-      const ex = Array.isArray(lg) ? new Set(lg.map(l => tAddr(l.topics[1]))) : null;
-      if (ex) { ex.delete(a); it.extraExempt = ex.size; }
-      const L = IDX.byToken.get(it.token); const m = L ? insiderMetrics(L) : null;
-      if (m) { it.extraExempt = m.extraExempt; it.insiderBoughtPct = m.insiderBoughtPct; it.creatorSoldPct = m.devBoughtPct >= 0.5 ? m.devSoldOfBuyPct : null; }
-      if (it.extraExempt == null && !m) return;
+      if (recent[i].v3) {
+        if (Array.isArray(lg)) {
+          const ob = lg[0] ? wBig(words(lg[0].data)[1]) : 0n; it.openBuyPct = pctOf(ob, C.SUPPLY);
+          if (ob > 0n && it.openBuyPct >= 0.5) it.creatorSoldPct = Math.max(0, Math.min(100, 100 - (it.creatorHoldsPct / it.openBuyPct) * 100));
+        }
+      } else {
+        const ex = Array.isArray(lg) ? new Set(lg.map(l => tAddr(l.topics[1]))) : null;
+        if (ex) { ex.delete(a); it.extraExempt = ex.size; }
+      }
+      const L = IDX.byToken.get(it.token); const m = L ? metricsOf(L) : null;
+      if (m && (!L.v3 || L.flowTo != null)) { if (!L.v3) it.extraExempt = m.extraExempt; it.insiderBoughtPct = m.insiderBoughtPct; it.sameBlockWallets = m.sameBlockWallets; it.creatorSoldPct = m.devBoughtPct >= 0.5 ? m.devSoldOfBuyPct : it.creatorSoldPct; }
+      if (it.extraExempt == null && it.openBuyPct == null && !m) return;
       judged++;
-      if ((it.extraExempt || 0) >= 3 || (m && m.insiderBoughtPct >= 40)) { rigged++; it.rigged = true; }
+      if ((it.extraExempt || 0) >= 3 || (it.openBuyPct || 0) >= 25 || (it.sameBlockWallets || 0) >= 2 || (m && m.insiderBoughtPct >= 40)) { rigged++; it.rigged = true; }
       if (it.creatorSoldPct != null && it.creatorSoldPct >= 90) { dumped++; it.dumped = true; }
     });
     const grads = items.filter(x => x.graduated).length;
-    const dead = items.filter(x => !x.graduated && x.realQuoteEth < 0.05 && x.launchedAt && Date.now() - x.launchedAt > 3600000).length;
+    const dead = items.filter(x => !x.graduated && (x.realQuoteEth || 0) < 0.05 && x.launchedAt && Date.now() - x.launchedAt > 3600000).length;
+    const v3n = all.filter(x => x.v3).length;
     const day = Date.now() - 86400000;
     const launches24h = all.filter(x => x.ts && x.ts >= day).length;
     let score = 100;
@@ -791,7 +1073,7 @@
     if (rigged && judged && rigged / judged >= 0.5) score = Math.min(score, 39);
     score = Math.max(0, Math.min(100, score));
     const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
-    return { address: a, launches: n, launches24h, graduated: grads, deadRecent: dead, recentChecked: items.length, items, score, grade, rigged, dumped, judged, firstLaunchAt: all.length ? all[all.length - 1].ts : null, lastLaunchAt: all.length ? all[0].ts : null };
+    return { address: a, launches: n, launchesV3: v3n, launchesV2: n - v3n, launches24h, graduated: grads, deadRecent: dead, recentChecked: items.length, items, score, grade, rigged, dumped, judged, firstLaunchAt: all.length ? all[all.length - 1].ts : null, lastLaunchAt: all.length ? all[0].ts : null };
   }
 
   /* ---------------- wallet check ---------------- */
@@ -807,14 +1089,17 @@
       const d = Number(t.token.decimals || 18); const amt = Number(BigInt(t.value)) / 10 ** d; const px = Number(t.token.exchange_rate) || null;
       return { token: lc(t.token.address_hash || t.token.address), symbol: t.token.symbol || '?', name: t.token.name || '', amount: amt, priceUsd: px, valueUsd: px ? px * amt : null, logo: t.token.icon_url || '' };
     });
-    // Pons V2 tokens: price from their curve when the explorer has none
-    const ponsInfo = await rpcBatch(holdings.map(h => ec(C.FACTORY, '0x3cf28b5a' + pad(h.token))));
-    const pons = holdings.map((h, i) => ({ h, L: decodeLaunched(res(ponsInfo[i]) || '') })).filter(x => x.L);
+    // Pons tokens (V3 pool or V2 curve): price from the pool or curve when the explorer has none
+    const ponsInfo = await rpcBatch(holdings.flatMap(h => [ec(C.FACTORY3, '0x3cf28b5a' + pad(h.token)), ec(C.FACTORY, '0x3cf28b5a' + pad(h.token))]));
+    const pons = holdings.map((h, i) => { const l3 = decodeLaunched(res(ponsInfo[2 * i]) || ''); const l2 = l3 ? null : decodeLaunched(res(ponsInfo[2 * i + 1]) || ''); return { h, L: l3 ? Object.assign(l3, { v3: true }) : l2 }; }).filter(x => x.L);
     if (pons.length) {
-      const rs = await rpcBatch(pons.map(x => ec(x.L.curve, '0x0902f1ac')));
-      pons.forEach((x, i) => { const rw = words(res(rs[i]) || ''); const pe = wBig(rw[1]) > 0n ? Number(wBig(rw[0])) / Number(wBig(rw[1])) : null; x.h.pons = true; x.h.curve = x.L.curve; x.h.creator = x.L.deployer; if (!x.h.priceUsd && pe && usd && x.L.pairToken === ZERO) { x.h.priceUsd = pe * usd; x.h.valueUsd = x.h.priceUsd * x.h.amount; } });
+      const p3 = pons.filter(x => x.L.v3), p2 = pons.filter(x => !x.L.v3);
+      const s3 = p3.length ? await v3State(p3.map(x => ({ token: x.h.token, pairToken: x.L.pairToken }))) : [];
+      p3.forEach((x, i) => { const pe = s3[i].priceEth; x.h.pons = true; x.h.version = 3; x.h.creator = x.L.deployer; if (!x.h.priceUsd && pe && usd && x.L.pairToken === ZERO) { x.h.priceUsd = pe * usd; x.h.valueUsd = x.h.priceUsd * x.h.amount; } });
+      const rs = await rpcBatch(p2.map(x => ec(x.L.curve, '0x0902f1ac')));
+      p2.forEach((x, i) => { const rw = words(res(rs[i]) || ''); const pe = wBig(rw[1]) > 0n ? Number(wBig(rw[0])) / Number(wBig(rw[1])) : null; x.h.pons = true; x.h.version = 2; x.h.curve = x.L.curve; x.h.creator = x.L.deployer; if (!x.h.priceUsd && pe && usd && x.L.pairToken === ZERO) { x.h.priceUsd = pe * usd; x.h.valueUsd = x.h.priceUsd * x.h.amount; } });
       // quick insider read for held Pons tokens from today's index
-      for (const x of pons) { const L = IDX.byToken.get(x.h.token); if (L) { const m = insiderMetrics(L); Object.assign(x.h, { quick: quickScore(Object.assign({}, m, { creatorLaunches: (IDX.byDeployer.get(L.deployer) || []).length, ageMin: (Date.now() - blockTime(L.block)) / 60000 })) }); } }
+      for (const x of pons) { const L = IDX.byToken.get(x.h.token); if (L && (!L.v3 || L.flowTo != null)) { const m = metricsOf(L); Object.assign(x.h, { quick: quickScore(Object.assign({}, m, { creatorLaunches: (IDX.byDeployer.get(L.deployer) || []).length, ageMin: (Date.now() - blockTime(L.block)) / 60000 })) }); } }
     }
     holdings.sort((x, y) => (y.valueUsd || 0) - (x.valueUsd || 0));
     // approvals still open: latest Approval per (token, spender), then the live allowance
@@ -837,7 +1122,7 @@
     return { raw, decimals: dec, amount: Number(raw) / 10 ** dec };
   }
 
-  const api = { VERSION, C, scan, radar, radarEnrich, pulse, creator, wallet, balanceOf, quickScore, syncIndex, launchInfo, launchesBy, curveState, quoteBuy, quoteSell, poolKey, poolIdOf, keyHex, ethUsd, dexPairs,
+  const api = { VERSION, C, scan, v3State, radar, radarEnrich, pulse, creator, wallet, balanceOf, quickScore, syncIndex, launchInfo, launchesBy, curveState, quoteBuy, quoteSell, poolKey, poolIdOf, keyHex, ethUsd, dexPairs,
     rpc, rpcBatch, getLogs, keccak256, _lim: LIM, _idx: IDX };
   if (typeof window !== 'undefined') window.OmenScan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
