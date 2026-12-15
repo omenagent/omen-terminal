@@ -990,7 +990,6 @@
     if (p.v3) {
       flag('good', 'locked', 'Pons V3: the full supply sits in a Uniswap v4 pool locked forever from the first block', 0);
       if (!p.open.sameBlockWallets) flag('good', 'no_sameblock', 'Nobody bought in the launch block besides the creator', 0);
-      if (p.ethInPool != null) notes.push(`${p.ethInPool.toFixed(3)} ETH sits in the locked pool position.`);
     } else {
       if (p.graduated) flag('good', 'grad', 'Graduated: liquidity sits in a permanently locked Uniswap v4 pool', 0);
       else if (p.progressPct != null) notes.push(`Bonding curve ${p.progressPct.toFixed(1)}% of the way to graduation (${p.realQuote.toFixed(3)} of ${p.threshold.toFixed(2)} ETH).`);
