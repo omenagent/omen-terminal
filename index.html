@@ -266,6 +266,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pulseline{margin-top:16px;font:12px/1.6 var(--mono);color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pulseline b{color:var(--ivory);font-weight:500}
 #insSum .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:680px){.dash .col{display:contents}.dash>.col>*{order:5}.dash>.col:first-child>.card{order:1}.dash .stats{order:2}#insiders{order:3}}
 </style>
 </head>
 <body>
@@ -619,6 +620,7 @@ async function scan(q){
     const sym=rep.token.symbol||'?';
     current={ca:rep.token.address,rep,sym,score:rep.score,cls:cls(rep.score),logo:''};
     renderAll(rep);
+    try{if(innerWidth<=680){const g=$('score').closest('.card');if(g&&g.getBoundingClientRect().top>innerHeight*0.6)g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}catch(_){}
     try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:{ca:current.ca,sym,rep}}))}catch(_){}
     setShare();remember();
     $('scanTime').textContent='Scanned '+now()+' · Robinhood Chain';
