@@ -612,6 +612,8 @@ async function scan(q){
   if(typeof OmenScan==='undefined'){status('The scan engine is still loading. Try again in a second.',true);return}
   busy=true;$('scanBtn').disabled=true;$('scanBtn').textContent='Scanning…';
   log(`Agent: scan requested for "${q}"`,'inf');
+  const t0=Date.now();let slowShown=false;
+  const slow=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('scanBtn').textContent='Scanning… '+s+'s';if(s>=12&&!slowShown){slowShown=true;status('Still reading: the public Robinhood Chain node is busy right now and OMEN keeps retrying. Most scans finish within 30 seconds.');log('Node busy: retrying requests (nothing is judged until every read succeeds).','warn')}},1000);
   try{
     if(/^0x/i.test(q)&&!isAddr(q))throw new Error('Not a valid address: a Robinhood Chain address is 0x followed by 40 hex characters.');
     const ca=isAddr(q)?q:await resolveTicker(q);
@@ -632,7 +634,7 @@ async function scan(q){
     resetView(q,e.wallet?'Wallet, not a token':'Scan failed');
     current=null;try{window.dispatchEvent(new CustomEvent('omen:scan',{detail:null}))}catch(_){}try{history.replaceState(null,'',location.pathname)}catch(_){}
   }
-  finally{busy=false;$('scanBtn').disabled=false;$('scanBtn').textContent='Run Scan'}
+  finally{clearInterval(slow);busy=false;$('scanBtn').disabled=false;$('scanBtn').textContent='Run Scan'}
 }
 const cls=s=>s>=75?'b-safe':s>=45?'b-caut':'b-crit';
 function resetView(q,title){
@@ -664,7 +666,7 @@ function renderScore(r){
   $('score').textContent=r.score;
   const arc=$('gArc');arc.style.strokeDashoffset=326.7*(1-r.score/100);
   const c=cls(r.score);arc.style.stroke=c==='b-safe'?'#2E9E6B':c==='b-caut'?'#D99B26':'#C94A4A';
-  $('verdict').className='badge '+c;$('verdict').textContent=r.score>=75?'LOW RISK':r.score>=45?'ELEVATED RISK · BE CAREFUL':'HIGH RISK · DO NOT APE';
+  $('verdict').className='badge '+c;$('verdict').textContent=r.score>=75?'LOW RISK':r.score>=45?'ELEVATED RISK · BE CAREFUL':'HIGH RISK · MAJOR RED FLAGS';
   const bad=r.flags.filter(f=>f.pts>0||f.sev==='low'),good=r.flags.filter(f=>f.sev==='good');
   $('deds').innerHTML=(bad.length?bad.map(f=>`<li><span>${esc(f.text)}</span><b>${f.pts?'−'+f.pts:'note'}</b></li>`).join(''):'<li class="ok"><span>No deductions</span><b>100</b></li>')
     +good.map(f=>`<li class="ok"><span>${esc(f.text)}</span><b>✓</b></li>`).join('');
